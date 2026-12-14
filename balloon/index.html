@@ -1482,6 +1482,13 @@ h1, h2, h3, p { margin: 0; }
     $("#solo-pump").classList.add("waiting");
     $("#solo-elapsed").textContent = "0.0";
     go("solo");
+    /* 화면이 보인 뒤에 한 번 더 계산 — 안 보이는 상태에서는 크기를 못 재서 풍선이 작게 나옵니다 */
+    requestAnimationFrame(function () {
+      if (SOLO.active) layoutLanes($("#solo-stage"), SOLO.lanes, $("#solo-body").clientHeight - 4);
+    });
+    setTimeout(function () {
+      if (SOLO.active) layoutLanes($("#solo-stage"), SOLO.lanes, $("#solo-body").clientHeight - 4);
+    }, 200);
     SOLO.startAt = Date.now() + 3200;
     soloCountdown(SOLO.startAt);
   }
