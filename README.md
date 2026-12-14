@@ -47,6 +47,9 @@
 
 ## 2. Firebase Realtime Database 만들기 (약 5분, 무료)
 
+> ✅ **이미 연결돼 있습니다.** `config.js` 에 HI lab 주소(`https://hi-lab-34a5e-default-rtdb.asia-southeast1.firebasedatabase.app`)가 들어 있어,
+> 아래 2번 과정은 **새 Firebase 프로젝트를 따로 만들 때만** 하면 됩니다. 바로 3번(배포)으로 가셔도 됩니다.
+
 점수를 주고받을 "게시판" 하나를 만드는 단계입니다. 한 번만 하면 계속 씁니다.
 
 1. <https://console.firebase.google.com> 접속 → **프로젝트 추가**
