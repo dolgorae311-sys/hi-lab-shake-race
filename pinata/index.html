@@ -294,11 +294,11 @@ h1, h2, h3, p { margin: 0; }
 .lane.hit .thud { animation: thudRing .42s ease-out; }
 @keyframes thudRing { from { opacity: .95; transform: translate(-50%,-50%) scale(.4); } to { opacity: 0; transform: translate(-50%,-50%) scale(2.2); } }
 /* 날아오는 콩주머니 */
-.bag { position: absolute; left: 50%; bottom: -2.6rem; width: 1.5rem; height: 1.5rem; border-radius: 44% 56% 52% 48%;
+.bag { position: absolute; left: 50%; bottom: -3.2rem; width: 1.5rem; height: 1.5rem; border-radius: 44% 56% 52% 48%;
   background: radial-gradient(circle at 35% 30%, #ff9d6d, #d8391c 70%, #8c1c0c);
   box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.4);
   z-index: 6; pointer-events: none; opacity: 0; }
-.lane .bag.fly { animation: bagFly .34s cubic-bezier(.3,.2,.7,1) forwards; }
+.lane .bag.fly { animation: bagFly .32s cubic-bezier(.3,.2,.7,1) forwards; }
 @keyframes bagFly {
   0% { opacity: 0; transform: translate(-50%, 0) scale(.45) rotate(0); }
   25% { opacity: 1; }
@@ -1261,7 +1261,7 @@ h1, h2, h3, p { margin: 0; }
         // 콩주머니 날리기 (증가율 제한)
         if (!S.popped[i] && size && fill > prev + 0.0005) {
           var lastT = S.lastHitAt[i] || 0;
-          if (t - lastT > 380) { S.lastHitAt[i] = t; throwBag(ln, i); }
+          if (t - lastT > 650) { S.lastHitAt[i] = t; throwBag(ln, i); }
         }
       }
       $("#p-count").textContent = live;
