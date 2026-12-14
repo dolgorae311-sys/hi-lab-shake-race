@@ -327,7 +327,7 @@ h1, h2, h3, p { margin: 0; }
 
 .countdown {
   position: fixed; inset: 0; z-index: 40; display: none;
-  align-items: center; justify-content: center;
+  align-items: center; justify-content: center; pointer-events: none;
   background: radial-gradient(circle at 50% 46%, rgba(255,122,48,.16), rgba(5,4,8,.86) 62%);
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
@@ -411,6 +411,70 @@ h1, h2, h3, p { margin: 0; }
 .suspense.on { display: flex; }
 .suspense .ring { width: 4.6rem; height: 4.6rem; border-radius: 50%; border: 3px solid rgba(255,255,255,.14); border-top-color: var(--accent); animation: spin 1s linear infinite; }
 .suspense p { font-size: 1.05rem; font-weight: 800; letter-spacing: .04em; color: var(--muted); }
+
+/* ---------------------------------------------------------------- 1인 체험 */
+#scr-solo {
+  padding: clamp(44px,4.4vh,56px) clamp(14px,2.2vw,34px) clamp(10px,1.8vh,22px);
+  gap: clamp(6px,1.2vh,14px);
+}
+.solo-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.solo-stage {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(6px,1.4vh,14px);
+}
+#solo-clock { font-size: clamp(3rem, 13vh, 8rem); }
+#scr-solo .clock-wrap { padding: .2rem 1rem; }
+#scr-solo .clock-halo { width: 52vh; height: 52vh; }
+.solo-stop {
+  position: relative; width: min(52vw, 15rem); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #ff9a53, #ff6a1e 62%, #d94b09 100%);
+  box-shadow: 0 0 0 10px rgba(255,122,48,.13), 0 0 0 22px rgba(255,122,48,.06),
+              0 22px 50px -12px rgba(255,90,20,.8), inset 0 2px 0 rgba(255,255,255,.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+  font-weight: 900; color: #2a0d00; transition: transform .09s ease, filter .2s ease;
+  animation: soloPulseBtn 1.5s ease-in-out infinite;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+@keyframes soloPulseBtn {
+  50% { box-shadow: 0 0 0 16px rgba(255,122,48,.10), 0 0 0 30px rgba(255,122,48,.04),
+        0 22px 60px -10px rgba(255,90,20,.9), inset 0 2px 0 rgba(255,255,255,.5); }
+}
+.solo-stop:active { transform: scale(.955); filter: brightness(1.08); }
+.solo-stop .big { font-size: clamp(1.8rem, 6vh, 2.8rem); letter-spacing: -.05em; line-height: 1.05; }
+.solo-stop .small { font-size: .84rem; font-weight: 850; opacity: .72; letter-spacing: .02em; }
+.solo-stop.waiting { opacity: .32; pointer-events: none; animation: none; filter: grayscale(.4) brightness(.95); }
+.solo-stop.done {
+  animation: none; background: radial-gradient(circle at 50% 34%, #79efb8, #2bbd80 66%, #128254); color: #04241a;
+  box-shadow: 0 0 0 10px rgba(95,227,161,.12), 0 22px 50px -12px rgba(43,189,128,.7), inset 0 2px 0 rgba(255,255,255,.5);
+}
+.solo-result {
+  display: none; flex: 1; min-height: 0; flex-direction: column;
+  align-items: center; gap: clamp(5px,1vh,12px); text-align: center;
+}
+.solo-result.on { display: flex; animation: fadeUp .3s ease both; }
+.solo-emoji { font-size: clamp(2rem,5.4vh,3rem); line-height: 1; animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+.solo-title { font-size: clamp(1.25rem,3.4vh,2rem); font-weight: 900; letter-spacing: -.04em; }
+.solo-card {
+  width: min(100%, 32rem); border-radius: 1.1rem; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
+  padding: .85rem 1rem; display: flex; flex-direction: column; gap: .55rem;
+}
+.solo-time { font-variant-numeric: tabular-nums; font-size: clamp(2.3rem,9vh,3.6rem); font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+.solo-time small { font-size: .3em; color: var(--accent-2); font-weight: 800; margin-left: .1em; letter-spacing: 0; }
+.solo-meta { display: flex; align-items: center; justify-content: center; gap: .4rem; flex-wrap: wrap; }
+.solo-tag {
+  font-size: .76rem; font-weight: 800; padding: .3em .75em; border-radius: 99px;
+  background: rgba(255,255,255,.08); border: 1px solid var(--line);
+}
+.solo-tag.gold { background: rgba(255,209,102,.14); border-color: rgba(255,209,102,.45); color: var(--gold); }
+.solo-tag.rank { color: var(--accent-2); border-color: rgba(255,122,48,.4); background: rgba(255,122,48,.12); }
+.solo-note { font-size: .8rem; color: var(--dim); line-height: 1.55; }
+.solo-list {
+  width: min(100%, 32rem); flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .3rem; padding-right: .15rem;
+}
+.rank-row.me { border-color: rgba(255,122,48,.55); background: rgba(255,122,48,.14); }
+.solo-btns { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; padding-top: .1rem; }
 
 /* ---------------------------------------------------------------- 기타 */
 #toast {
@@ -505,6 +569,7 @@ h1, h2, h3, p { margin: 0; }
       <button class="btn small ghost" id="btn-test">🔌 연결 테스트</button>
       <span class="spacer"></span>
       <span class="kbd-hint"><kbd>Space</kbd> 시작 · <kbd>M</kbd> 소리 · <kbd>F</kbd> 전체화면</span>
+      <button class="btn" id="btn-solo">📱 내가 직접 눌러보기</button>
       <button class="btn" id="btn-demo">🧪 데모로 먼저 해보기</button>
       <button class="btn primary" id="btn-live">🚦 라이브 방 열기</button>
     </div>
@@ -578,6 +643,44 @@ h1, h2, h3, p { margin: 0; }
     <div class="progress-wrap">
       <div class="progress"><i id="progress-bar"></i></div>
       <span class="progress-txt" id="progress-txt">0 / 0</span>
+    </div>
+  </section>
+
+  <!-- =============================== 1인 체험 =============================== -->
+  <section id="scr-solo" class="screen">
+    <div class="solo-top">
+      <span class="brandmark">HI lab <span>· 1인 체험</span></span>
+      <div style="display:flex;gap:.45rem;align-items:center">
+        <span class="pill-soft">🎯 목표 <b id="solo-target">10.00초</b></span>
+        <button class="btn small ghost" id="btn-solo-exit">← 처음으로</button>
+      </div>
+    </div>
+
+    <div class="solo-stage" id="solo-play">
+      <div class="clock-wrap">
+        <div class="clock-halo"></div>
+        <div class="clock" id="solo-clock">0.00<small>초</small></div>
+      </div>
+      <div class="clock-label" id="solo-label">시계를 보지 말고, 감으로 세어 보세요</div>
+      <button class="solo-stop waiting" id="solo-stop-btn" aria-label="지금! 멈추기">
+        <span class="big">지금!</span>
+        <span class="small">STOP</span>
+      </button>
+    </div>
+
+    <div class="solo-result" id="solo-result">
+      <div class="solo-emoji" id="solo-res-emoji">🏅</div>
+      <h2 class="solo-title" id="solo-res-title">11명 중 3위</h2>
+      <div class="solo-card">
+        <div class="solo-time" id="solo-res-time">10.02<small>초</small></div>
+        <div class="solo-meta" id="solo-res-meta"></div>
+        <div class="solo-note" id="solo-res-note"></div>
+      </div>
+      <div class="solo-list" id="solo-res-list"></div>
+      <div class="solo-btns">
+        <button class="btn primary" id="btn-solo-again">🔁 다시 하기</button>
+        <button class="btn ghost" id="btn-solo-home">⚙️ 처음으로</button>
+      </div>
     </div>
   </section>
 
@@ -771,12 +874,12 @@ h1, h2, h3, p { margin: 0; }
 
   /* ------------------------------------------------------------ 화면 */
   function go(screen) {
-    ["setup", "lobby", "run", "reveal"].forEach(function (k) {
+    ["setup", "lobby", "run", "reveal", "solo"].forEach(function (k) {
       var el = $("#scr-" + k);
       if (el) el.classList.toggle("on", k === screen);
     });
     document.body.setAttribute("data-phase", screen);
-    S.phase = screen === "run" ? S.phase : (screen === "lobby" ? "lobby" : screen === "reveal" ? "revealed" : "setup");
+    S.phase = screen === "run" ? S.phase : (screen === "lobby" ? "lobby" : screen === "reveal" ? "revealed" : screen === "solo" ? "solo" : "setup");
   }
 
   /* ------------------------------------------------------------ 서버 시계 */
@@ -1269,6 +1372,180 @@ h1, h2, h3, p { margin: 0; }
     startLobbyPoll();
   }
 
+  /* ------------------------------------------------------------ 1인 체험 */
+  var SOLO = {
+    active: false, phase: "idle",   // idle | countdown | run | over
+    startAt: 0, startPerf: 0, stopTime: 0,
+    bots: [], rows: [], mine: null,
+    cdTimer: 0, raf: 0, lateTimer: 0
+  };
+  var SOLO_NAMES = ["민준", "서준", "도윤", "예준", "시우", "하준", "지호", "준우", "건우", "현우"];
+
+  function soloMakeBots() {
+    var base = S.target, arr = [];
+    for (var i = 0; i < 10; i++) {
+      var g = (Math.random() + Math.random() + Math.random() - 1.5) * 1.6;
+      if (Math.random() < 0.1) g = (Math.random() - 0.5) * 0.06;   // 가끔 아주 정확한 사람
+      var st = Math.max(1.2, Math.min(14.5, base + g));
+      arr.push({
+        name: SOLO_NAMES[i % SOLO_NAMES.length],
+        stop: Math.round(st * 100) / 100,
+        diff: Math.round(Math.abs(st - base) * 1000) / 1000,
+        badge: badgeOf(Math.abs(st - base))
+      });
+    }
+    return arr;
+  }
+
+  function soloStart() {
+    Sound.init();
+    clearInterval(SOLO.cdTimer);
+    clearTimeout(SOLO.lateTimer);
+    cancelAnimationFrame(SOLO.raf);
+    SOLO.active = true;
+    SOLO.phase = "countdown";
+    SOLO.stopTime = 0; SOLO.rows = []; SOLO.mine = null;
+    SOLO.bots = soloMakeBots();
+
+    $("#solo-target").textContent = S.target.toFixed(2) + "초";
+    $("#solo-clock").className = "clock";
+    $("#solo-clock").innerHTML = '0.00<small>초</small>';
+    $("#solo-label").innerHTML = "시계를 보지 말고, 감으로 세어 보세요";
+    $("#solo-play").style.display = "";
+    $("#solo-result").classList.remove("on");
+    var b = $("#solo-stop-btn");
+    b.className = "solo-stop waiting";
+    b.innerHTML = '<span class="big">지금!</span><span class="small">STOP</span>';
+
+    go("solo");
+    document.body.setAttribute("data-phase", "run");
+    S.phase = "solo";
+    soloCountdown(Date.now() + 3200);
+  }
+
+  function soloCountdown(startAt) {
+    var cd = $("#countdown"), el = $("#cd-num");
+    cd.classList.add("on");
+    clearInterval(SOLO.cdTimer);
+    function step() {
+      var left = startAt - Date.now();
+      if (left <= 0) {
+        el.textContent = "GO!";
+        el.className = "num go";
+        Sound.go();
+        clearInterval(SOLO.cdTimer);
+        setTimeout(function () { cd.classList.remove("on"); el.className = "num"; }, 780);
+        soloBeginRun();
+        return;
+      }
+      var n = Math.ceil(left / 1000);
+      if (el.textContent !== String(n)) {
+        el.textContent = String(n); el.className = "num";
+        void el.offsetWidth; el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+        Sound.tick();
+      }
+    }
+    step();
+    SOLO.cdTimer = setInterval(step, 90);
+  }
+
+  function soloBeginRun() {
+    if (!SOLO.active) return;
+    SOLO.phase = "run";
+    SOLO.startPerf = performance.now();
+    $("#solo-label").innerHTML = "지금이에요! 감으로 <b>멈추세요</b>";
+    $("#solo-stop-btn").className = "solo-stop";
+    Sound.tone(880, .1, { gain: .1 });
+    soloClockLoop();
+    SOLO.lateTimer = setTimeout(function () { if (SOLO.phase === "run") soloStop(true); }, 20000);
+  }
+
+  function soloClockLoop() {
+    cancelAnimationFrame(SOLO.raf);
+    var el = $("#solo-clock");
+    function tick() {
+      if (SOLO.phase !== "run") return;
+      var t = Math.max(0, (performance.now() - SOLO.startPerf) / 1000);
+      if (t < 3) {
+        if (el.classList.contains("masked")) el.classList.remove("masked");
+        el.innerHTML = fmt(t) + "<small>초</small>";
+      } else if (!el.classList.contains("masked")) {
+        el.classList.add("masked");
+        el.innerHTML = '<span class="mask-num">??.??</span><small>초</small>';
+        Sound.tone(240, .22, { type: "sine", gain: .1, to: 120 });
+      }
+      SOLO.raf = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  function soloStop(tooLate) {
+    if (!SOLO.active || SOLO.phase !== "run") return;
+    var t = Math.max(0, (performance.now() - SOLO.startPerf) / 1000);
+    SOLO.phase = "over";
+    cancelAnimationFrame(SOLO.raf);
+    clearTimeout(SOLO.lateTimer);
+    SOLO.stopTime = t;
+    Sound.press();
+    try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
+    var b = $("#solo-stop-btn");
+    b.className = "solo-stop done";
+    b.innerHTML = '<span class="big">완료!</span><span class="small">기록 확인</span>';
+    soloReveal(t, tooLate);
+  }
+
+  function soloReveal(t, tooLate) {
+    var diff = Math.abs(t - S.target);
+    var badge = badgeOf(diff);
+    var rows = SOLO.bots.slice();
+    rows.push({
+      name: "나", me: true,
+      stop: Math.round(t * 100) / 100,
+      diff: Math.round(diff * 1000) / 1000,
+      badge: badge
+    });
+    rows.sort(function (a, b) { return a.diff - b.diff; });
+    rows.forEach(function (r, i) { r.rank = i + 1; });
+    var mine = null;
+    for (var i = 0; i < rows.length; i++) if (rows[i].me) { mine = rows[i]; break; }
+    SOLO.rows = rows; SOLO.mine = mine;
+
+    var emoji = diff <= 0.05 ? "🏅" : diff <= 0.2 ? "✨" : diff <= 0.5 ? "👏" : diff <= 1.5 ? "😊" : "😅";
+    $("#solo-res-emoji").textContent = emoji;
+    $("#solo-res-title").textContent = tooLate ? "너무 늦었어요!" : (rows.length + "명 중 " + mine.rank + "위!");
+    $("#solo-res-time").innerHTML = fmt(t) + "<small>초</small>";
+    $("#solo-res-meta").innerHTML =
+      '<span class="solo-tag rank">' + mine.rank + '위 / ' + rows.length + '명</span>' +
+      '<span class="solo-tag' + (badge === "신의 손가락" || badge === "인간 계측기" ? " gold" : "") + '">' + esc(badge) + '</span>' +
+      '<span class="solo-tag">목표 ' + S.target.toFixed(2) + '초</span>';
+    $("#solo-res-note").textContent = "목표와 " + (t >= S.target ? "+" : "−") + fmt(diff) + "초 차이 · 나와 가상 동기 10명의 기록입니다";
+    $("#solo-res-list").innerHTML = rows.map(function (r) {
+      return '<div class="rank-row' + (r.rank <= 3 ? " top" : "") + (r.me ? " me" : "") + '">' +
+        '<span class="no">' + r.rank + '</span>' +
+        '<span class="nm">' + esc(r.name) + '</span>' +
+        '<span class="tm">' + fmt(r.stop) + '초</span>' +
+        '<span class="df">' + (r.stop >= S.target ? "+" : "−") + fmt(r.diff) + '</span></div>';
+    }).join("");
+
+    $("#solo-play").style.display = "none";
+    $("#solo-result").classList.add("on");
+    if (diff <= 0.5) Sound.finish();
+    else Sound.tone(320, .2, { gain: .08 });
+  }
+
+  function soloExit() {
+    SOLO.active = false;
+    SOLO.phase = "idle";
+    clearInterval(SOLO.cdTimer);
+    clearTimeout(SOLO.lateTimer);
+    cancelAnimationFrame(SOLO.raf);
+    $("#countdown").classList.remove("on");
+    $("#solo-result").classList.remove("on");
+    $("#solo-play").style.display = "";
+    S.phase = "setup";
+    go("setup");
+  }
+
   /* ------------------------------------------------------------ 데모 */
   function demoPlayers() {
     var n = 22;
@@ -1363,6 +1640,12 @@ h1, h2, h3, p { margin: 0; }
   /* ------------------------------------------------------------ 이벤트 */
   function bind() {
     $("#btn-live").addEventListener("click", openLive);
+    $("#btn-solo").addEventListener("click", function () { Sound.init(); Sound.click(); soloStart(); });
+    $("#btn-solo-again").addEventListener("click", soloStart);
+    $("#btn-solo-home").addEventListener("click", soloExit);
+    $("#btn-solo-exit").addEventListener("click", soloExit);
+    $("#solo-stop-btn").addEventListener("click", function () { soloStop(false); });
+    $("#solo-stop-btn").addEventListener("touchstart", function (e) { e.preventDefault(); soloStop(false); }, { passive: false });
     $("#btn-demo").addEventListener("click", function () { Sound.init(); Sound.click(); openDemo(); });
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
     $("#btn-test").addEventListener("click", testConnection);
@@ -1412,6 +1695,13 @@ h1, h2, h3, p { margin: 0; }
 
     document.addEventListener("keydown", function (e) {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (SOLO.active) {
+        var soloKey = (e.key === " " || e.code === "Space" || e.key === "Enter");
+        if (soloKey && SOLO.phase === "run") { e.preventDefault(); soloStop(false); return; }
+        if (soloKey && SOLO.phase === "over") { e.preventDefault(); soloStart(); return; }
+        if (e.key === "Escape") { soloExit(); return; }
+        if (SOLO.phase === "countdown" || SOLO.phase === "run") return;
+      }
       if (e.key === " " || e.code === "Space") {
         e.preventDefault();
         if (S.phase === "lobby") startRound();
@@ -1462,6 +1752,10 @@ h1, h2, h3, p { margin: 0; }
   setConn(!!SR.getDbUrl());
   if (SR.getDbUrl()) {
     probeOnce().then(function (r) { S.offset = r.offset; setConn(true); }).catch(function () { setConn(false); });
+  }
+  // ?try=1 → 1인 직접 체험 모드를 바로 시작합니다
+  if (new URLSearchParams(location.search).get("try") === "1") {
+    setTimeout(soloStart, 80);
   }
 })();
 </script>
