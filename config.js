@@ -17,7 +17,7 @@
    ========================================================================== */
 window.SHAKE_RACE_CONFIG = {
   /* 예: "https://hi-lab-race-default-rtdb.asia-southeast1.firebasedatabase.app" */
-  databaseURL: "",
+  databaseURL: "https://hi-lab-34a5e-default-rtdb.asia-southeast1.firebasedatabase.app",
 
   /* 방 코드를 고정하고 싶을 때 (비워 두면 매번 새 4자리 코드를 만듭니다) */
   roomCode: "",
