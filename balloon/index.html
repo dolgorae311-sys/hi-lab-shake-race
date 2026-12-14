@@ -1524,6 +1524,7 @@ h1, h2, h3, p { margin: 0; }
     SOLO.phase = "play";
     SOLO.playStart = performance.now();
     $("#solo-pump").classList.remove("waiting");
+    var cd = $("#countdown"); if (cd) cd.classList.remove("on");
     soloLoop();
   }
 
