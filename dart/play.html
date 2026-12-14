@@ -478,6 +478,9 @@ h1, h2, h3, p { margin: 0; }
     ["join", "wait", "throw", "done"].forEach(function (k) {
       $("#v-" + k).classList.toggle("on", k === name);
     });
+    /* 입장 칸에 커서가 남아 있으면 키보드(←→·Space) 투척이 안 먹히니 풀어 줍니다 */
+    var ae = document.activeElement;
+    if (ae && /INPUT|TEXTAREA/.test(ae.tagName) && ae.blur) ae.blur();
   }
 
   function savedName() { return SR.ls.get("dart.name", "") || ""; }
