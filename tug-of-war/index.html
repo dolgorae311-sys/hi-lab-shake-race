@@ -1066,6 +1066,8 @@ h1, h2, h3, p { margin: 0; }
         if (S.mode === "live") {
           var raw = await SR.dbGet(SR.roomPath(S.room, "players"));
           var list = Object.keys(raw || {}).map(function (pid) { return Object.assign({ pid: pid }, raw[pid]); });
+          S.players = {};
+          list.forEach(function (p) { S.players[p.pid] = p; });
           var sums = { a: 0, b: 0 }, sizes = { a: 0, b: 0 };
           list.forEach(function (p) {
             var tm = num(p.team);
