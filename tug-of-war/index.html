@@ -306,6 +306,12 @@ h1, h2, h3, p { margin: 0; }
 .winner-card .score { font-variant-numeric: tabular-nums; color: var(--accent-2); font-weight: 850; font-size: clamp(1rem,2.2vh,1.4rem); position: relative; }
 .winner-card .members { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; max-width: 90%; position: relative; max-height: 22vh; overflow: hidden; }
 .winner-card .members span { padding: .22em .6em; border-radius: 99px; background: rgba(255,255,255,.1); border: 1px solid var(--line2); font-size: .78rem; font-weight: 650; }
+.stat-row { display: flex; gap: clamp(.6rem,1.6vw,1.4rem); justify-content: center; position: relative; margin-top: .2rem; }
+.stat { min-width: 6.5rem; padding: .55rem .8rem; border-radius: .8rem; background: rgba(0,0,0,.28); border: 1px solid var(--line2); text-align: center; }
+.stat b { display: block; font-size: clamp(1.1rem,2.6vh,1.6rem); font-weight: 900; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.stat span { font-size: .68rem; letter-spacing: .08em; color: var(--dim); font-weight: 800; text-transform: uppercase; }
+.mvp { position: relative; font-size: .86rem; color: var(--muted); font-weight: 700; }
+.mvp b { color: var(--gold); font-weight: 850; }
 .side-card { border: 1px solid var(--line); border-radius: 1.3rem; background: rgba(0,0,0,.22);
   padding: clamp(.8rem,1.6vh,1.2rem); display: flex; flex-direction: column; gap: .5rem; min-height: 0; }
 .side-card h4 { font-size: .74rem; font-weight: 850; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
@@ -530,6 +536,8 @@ h1, h2, h3, p { margin: 0; }
         <div class="trophy" id="res-trophy">🏆</div>
         <h3 id="res-team">1조</h3>
         <div class="score" id="res-score">우리 조의 승리!</div>
+        <div class="stat-row" id="res-stats"></div>
+        <div class="mvp" id="res-mvp"></div>
         <div class="members" id="res-members"></div>
       </div>
       <div class="side-card">
@@ -1197,6 +1205,22 @@ h1, h2, h3, p { margin: 0; }
     var members = Object.keys(S.players).filter(function (pid) { return num(S.players[pid].team) === winner; })
       .map(function (pid) { return S.players[pid].name; });
     $("#res-members").innerHTML = members.slice(0, 40).map(function (n) { return "<span>" + SR.esc(n) + "</span>"; }).join("");
+
+    var ids = Object.keys(S.players).filter(function (pid) { return num(S.players[pid].team) === winner; });
+    var total = 0, top = null;
+    ids.forEach(function (pid) {
+      var p = S.players[pid];
+      var pulls = num(p.tgm) === S.matchId ? num(p.pulls) : 0;
+      total += pulls;
+      if (!top || pulls > top.pulls) top = { name: p.name, pulls: pulls };
+    });
+    $("#res-stats").innerHTML =
+      '<div class="stat"><b>' + fmt1(a) + '</b><span>조 평균 힘</span></div>' +
+      '<div class="stat"><b>' + Math.round(total) + '회</b><span>총 당기기</span></div>' +
+      '<div class="stat"><b>' + ids.length + '명</b><span>참가 인원</span></div>';
+    $("#res-mvp").innerHTML = top && top.pulls > 0
+      ? '💪 최다 당기기 <b>' + SR.esc(top.name) + '</b> · ' + Math.round(top.pulls) + '회'
+      : "";
     $("#result-title").innerHTML = isChampion ? "🏆 <b>우승</b> 팀 발표" : "경기 결과";
     $("#res-note").textContent = isChampion ? "모든 경기가 끝났습니다. 우승을 축하해요!" :
       "다음 경기: " + (currentMatch() ? displayTeam(currentMatch().a) + " vs " + displayTeam(currentMatch().b) : "");
