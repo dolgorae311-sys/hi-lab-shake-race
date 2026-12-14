@@ -590,7 +590,7 @@ h1, h2, h3, p { margin: 0; }
       P.counting = false;
       if (P.phase !== "throw") {
         view("throw"); P.phase = "throw";
-        setTimeout(sizeWall, 40);
+        sizeWallSoon();
       }
       updateStats();
       checkAcks(m);
@@ -642,6 +642,7 @@ h1, h2, h3, p { margin: 0; }
         setTimeout(function () {
           box.classList.remove("on");
           view("throw"); P.phase = "throw"; P.started = true;
+          sizeWallSoon();
           updateStats();
         }, 520);
         return;
@@ -687,6 +688,7 @@ h1, h2, h3, p { margin: 0; }
   }
   function sizeWall() {
     var wrap = $(".board-wrap").getBoundingClientRect();
+    if (!wrap.width || !wrap.height) return;      /* 화면이 아직 안 보일 때는 건너뜁니다 */
     var w = Math.min(wrap.width, wrap.height * 1.30, 460);
     var h = w / 1.30;
     var inner = $("#pwall-inner");
@@ -695,6 +697,13 @@ h1, h2, h3, p { margin: 0; }
     $("#pwall").style.width = Math.round(w + 20) + "px";
     $("#pwall").style.height = Math.round(h + 20) + "px";
   }
+  /* 화면이 막 바뀌면 아직 크기가 0일 수 있어 몇 번 더 재 봅니다 */
+  function sizeWallSoon() {
+    [0, 60, 180, 420, 800].forEach(function (ms) {
+      setTimeout(function () { if (P.phase === "throw") sizeWall(); }, ms);
+    });
+  }
+
   function cellPoint(i) {
     var c = cub(i); if (!c) return { x: 0, y: 0, w: 10, h: 10 };
     var cr = c.getBoundingClientRect(), fr = $("#fxlayer").getBoundingClientRect();
@@ -1181,6 +1190,9 @@ h1, h2, h3, p { margin: 0; }
     bindPad();
     sizeWall();
     window.addEventListener("resize", sizeWall);
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { if (P.phase === "throw") sizeWall(); }).observe($(".board-wrap"));
+    }
     window.addEventListener("orientationchange", function () { setTimeout(sizeWall, 240); });
     poll();
 

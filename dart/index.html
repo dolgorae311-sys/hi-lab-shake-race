@@ -1890,7 +1890,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     soloPaint(); padPaint();
     go("solo");
     document.body.setAttribute("data-phase", "solo");
-    setTimeout(function () { sizeWall(SOLO.wall); }, 35);
+    [0, 40, 140, 360].forEach(function (ms) {
+      setTimeout(function () { if (SOLO.active) sizeWall(SOLO.wall); }, ms);
+    });
     Sound.init();
   }
   function soloPaint() {
