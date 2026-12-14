@@ -304,6 +304,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .solo-body { flex: 1; min-height: 0; display: flex; gap: clamp(10px,1.4vw,20px); }
 .solo-stage { flex: 1; min-width: 0; position: relative; display: grid; place-items: center; }
 #solo-wallhost { position: absolute; inset: 0; }
+.solo-reticle { position: absolute; width: 44px; height: 44px; border-radius: 50%; pointer-events: none; z-index: 12;
+  border: 2.5px solid #ffd166; box-shadow: 0 0 0 2px rgba(0,0,0,.45), 0 0 18px rgba(255,209,102,.85);
+  transform: translate(-50%,-50%); transition: left .06s linear, top .06s linear; display: none; }
+.solo-reticle.on { display: block; }
+.solo-reticle::before, .solo-reticle::after { content: ""; position: absolute; background: #ffd166; }
+.solo-reticle::before { left: 50%; top: -7px; width: 2px; height: 54px; transform: translateX(-50%); }
+.solo-reticle::after { top: 50%; left: -7px; height: 2px; width: 54px; transform: translateY(-50%); }
 .solo-side { flex: 0 0 clamp(170px,17vw,240px); display: flex; flex-direction: column; gap: .6em; }
 .solo-stat { display: flex; align-items: baseline; justify-content: space-between; gap: .5em; font-size: .8rem;
   color: var(--muted); font-weight: 700; padding: .45em .1em; border-bottom: 1px solid var(--line2); }
@@ -585,6 +592,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     <div class="solo-body">
       <div class="solo-stage" id="solo-stage">
         <div class="wall" id="solo-wallhost"></div>
+        <div class="solo-reticle" id="solo-reticle"></div>
         <div class="solo-result" id="solo-result">
           <div class="box">
             <div class="trophy" id="solo-res-trophy">🎯</div>
@@ -614,7 +622,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
     <div class="solo-foot">
       <button class="solo-throw" id="solo-throw"><span>🎯</span><span>던지기!</span></button>
-      <div class="solo-tip">풍선을 <b>클릭</b>하거나 <kbd>Space</kbd>를 누르면 그 칸으로 날아갑니다</div>
+      <div class="solo-tip">풍선을 직접 누르거나, 움직이는 과녁에 맞춰 <b>던지기!</b>를 누르세요</div>
     </div>
   </section>
 
@@ -1565,11 +1573,31 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
 
   /* ------------------------------------------------------------ 1인 체험 */
-  var SOLO = { active: false, phase: "idle", wall: null, left: 10, hits: 0, popped: {}, total: 10, aim: 9 };
+  var SOLO = { active: false, phase: "idle", wall: null, left: 10, hits: 0, popped: {}, total: 10, aim: 9, fx: 2.5, fy: 2.0, manualUntil: 0, raf: 0 };
   window.DART_SOLO = SOLO;
+  function soloSweep() {
+    if (!SOLO.active || SOLO.phase !== "play") { SOLO.raf = 0; $("#solo-reticle").classList.remove("on"); return; }
+    var t = performance.now() / 1000;
+    if (t > SOLO.manualUntil) {
+      SOLO.fx = 2.5 + 2.05 * Math.sin(t * 1.45);
+      SOLO.fy = 2.0 + 1.55 * Math.sin(t * 2.15 + 0.7);
+      SOLO.aim = clamp(Math.floor(SOLO.fy), 0, 3) * 5 + clamp(Math.floor(SOLO.fx), 0, 4);
+    }
+    var r = $("#solo-reticle");
+    if (SOLO.wall && SOLO.wall.inner) {
+      var ir = SOLO.wall.inner.getBoundingClientRect();
+      var sr = $("#solo-stage").getBoundingClientRect();
+      if (ir.width > 0 && ir.height > 0) {
+        r.style.left = (ir.left - sr.left + ir.width * (SOLO.fx / 5)) + "px";
+        r.style.top = (ir.top - sr.top + ir.height * (SOLO.fy / 4)) + "px";
+        r.classList.add("on");
+      }
+    }
+    SOLO.raf = requestAnimationFrame(soloSweep);
+  }
   function soloStart() {
     SOLO.active = true; SOLO.phase = "play";
-    SOLO.total = 10; SOLO.left = 10; SOLO.hits = 0; SOLO.popped = {}; SOLO.aim = 9;
+    SOLO.total = 10; SOLO.left = 10; SOLO.hits = 0; SOLO.popped = {}; SOLO.aim = 9; SOLO.manualUntil = 0;
     if (!SOLO.wall) SOLO.wall = makeWall($("#solo-wallhost"));
     clearStuck(SOLO.wall);
     paintWall(SOLO.wall, {});
@@ -1578,6 +1606,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     go("solo");
     document.body.setAttribute("data-phase", "solo");
     setTimeout(function () { sizeWall(SOLO.wall); }, 30);
+    if (SOLO.raf) cancelAnimationFrame(SOLO.raf);
+    SOLO.raf = requestAnimationFrame(soloSweep);
     Sound.init();
   }
   function soloPaint() {
@@ -1609,6 +1639,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function soloFinish() {
     SOLO.phase = "over";
+    if (SOLO.raf) { cancelAnimationFrame(SOLO.raf); SOLO.raf = 0; }
+    $("#solo-reticle").classList.remove("on");
     var t = tierOf(SOLO.hits);
     $("#solo-res-trophy").textContent = SOLO.hits >= 5 ? "🏆" : SOLO.hits >= 3 ? "🎁" : SOLO.hits >= 1 ? "🎯" : "😅";
     $("#solo-res-title").textContent = SOLO.total + "발 중 " + SOLO.hits + "펑!";
@@ -1623,6 +1655,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function soloExit() {
     SOLO.active = false; SOLO.phase = "idle";
+    if (SOLO.raf) { cancelAnimationFrame(SOLO.raf); SOLO.raf = 0; }
+    $("#solo-reticle").classList.remove("on");
     $("#solo-result").classList.remove("on");
     S.phase = "setup";
     go("setup");
