@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0b12">
+<title>조별 땅따먹기 배틀 · 참가자</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+               "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  color: var(--ink); background: var(--bg); letter-spacing: -.015em;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+:root {
+  --ink: #f8f2ec; --muted: #b9a9b4; --dim: #83758a;
+  --line: rgba(255,255,255,.13); --card: rgba(255,255,255,.06); --card2: rgba(255,255,255,.1);
+  --accent: #ff7a30; --accent-2: #ffb057; --accent-ink: #2a1000;
+  --hot: #ff5f7a; --green: #5fe3a1; --gold: #ffd166;
+  --bg: #0d0b12; --bg2: #1a1625; --glow: rgba(255,122,48,.4);
+  --tc: #ff7a30;
+}
+#app { position: fixed; inset: 0; display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 70% at 50% -10%, var(--glow), transparent 58%),
+    radial-gradient(80% 60% at 50% 112%, rgba(255,176,87,.1), transparent 60%),
+    linear-gradient(180deg, var(--bg2) 0%, var(--bg) 62%, #07050a 100%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: manipulation; }
+.view { position: absolute; inset: 0; display: none; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 14px); }
+.view.on { display: flex; animation: fade .28s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+input { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.brand { display: flex; align-items: center; gap: .45rem; font-size: .7rem; font-weight: 850;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--accent); }
+.brand span { color: var(--dim); letter-spacing: .18em; }
+.room-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border-radius: 99px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line); font-size: .74rem; color: var(--muted); font-weight: 700; }
+.room-chip b { color: var(--ink); letter-spacing: .12em; font-weight: 900; }
+
+/* 입장 */
+#scr-join { justify-content: center; gap: 1rem; overflow-y: auto; }
+.join-head { display: flex; flex-direction: column; gap: .6rem; }
+.join-head h1 { font-size: 2.1rem; font-weight: 900; letter-spacing: -.05em; line-height: 1.08; }
+.join-head h1 b { color: var(--accent); }
+.join-head p { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.mini-preview { display: grid; grid-template-columns: repeat(8,1fr); gap: 3px; width: 8.4rem; margin: 0 auto; }
+.mini-preview i { aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,.08); }
+.field { display: flex; flex-direction: column; gap: .5rem; }
+.field > label { font-size: .76rem; font-weight: 850; color: var(--muted); letter-spacing: .05em; }
+.nick { width: 100%; padding: .95rem 1rem; border-radius: 1rem; background: rgba(0,0,0,.35);
+  border: 1.5px solid var(--line); font-size: 1.15rem; font-weight: 750; }
+.nick:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,122,48,.12); }
+.nick::placeholder { color: var(--dim); font-weight: 600; }
+.teams { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+.team-btn { display: flex; align-items: center; gap: .5rem; padding: .85rem .9rem; border-radius: .85rem;
+  background: rgba(0,0,0,.28); border: 1.5px solid var(--line); font-weight: 750; font-size: .95rem;
+  text-align: left; transition: all .15s ease; }
+.team-btn i { width: .62rem; height: .62rem; border-radius: 99px; background: var(--tc); flex: 0 0 auto; }
+.team-btn.on { border-color: var(--tc); background: rgba(255,255,255,.1); box-shadow: 0 0 0 1px var(--tc) inset; }
+.cta { width: 100%; padding: 1.05rem; border-radius: 1rem;
+  background: linear-gradient(180deg, var(--accent), #e85c14); color: var(--accent-ink);
+  font-weight: 900; font-size: 1.1rem;
+  box-shadow: 0 1rem 2.4rem -.9rem rgba(255,122,48,.7), inset 0 1px 0 rgba(255,255,255,.45);
+  transition: transform .12s ease; }
+.cta:active { transform: scale(.975); }
+.cta[disabled] { opacity: .5; }
+.hintline { text-align: center; font-size: .8rem; color: var(--dim); line-height: 1.55; }
+.msg { border-radius: .8rem; padding: .8rem .9rem; font-size: .84rem; font-weight: 700; line-height: 1.6; display: none; }
+.msg.on { display: block; }
+.msg.err { background: rgba(255,95,122,.12); border: 1px solid rgba(255,95,122,.45); color: #ffc9d2; }
+
+/* 공통 상단 */
+.top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.who { display: flex; align-items: center; gap: .6rem; }
+.avatar { width: 2.5rem; height: 2.5rem; border-radius: 99px; display: grid; place-items: center;
+  font-weight: 900; font-size: 1rem; color: #180a00; background: var(--tc); }
+.who b { display: block; font-size: .98rem; font-weight: 850; }
+.who span { font-size: .74rem; color: var(--muted); font-weight: 650; }
+
+/* 대기 */
+#scr-wait { gap: 1rem; }
+.wait-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
+.orb { position: relative; width: min(54vw, 13rem); aspect-ratio: 1; display: grid; place-items: center; }
+.orb .halo { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tc) 30%, transparent), transparent 72%);
+  animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.08); opacity: .7; } }
+.orb .ico { font-size: clamp(3rem, 14vw, 4.4rem); position: relative; }
+.wait-body h2 { font-size: 1.45rem; font-weight: 900; letter-spacing: -.04em; }
+.wait-body p { color: var(--muted); font-size: .91rem; line-height: 1.65; }
+.wait-body p b { color: var(--accent-2); }
+.myteam-pill { display: inline-flex; align-items: center; gap: .5em; padding: .4em .95em; border-radius: 99px;
+  background: color-mix(in srgb, var(--tc) 18%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent);
+  font-size: .84rem; font-weight: 850; color: var(--ink); }
+.myteam-pill i { width: .6em; height: .6em; border-radius: 99px; background: var(--tc); }
+.tip-box { width: 100%; border-radius: 1rem; background: rgba(0,0,0,.26); border: 1px solid var(--line);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; text-align: left; }
+.tip-box div { display: flex; gap: .55rem; font-size: .84rem; color: var(--muted); line-height: 1.5; }
+.tip-box i { font-style: normal; color: var(--accent); font-weight: 900; }
+
+/* 경기 중 */
+#scr-paint { padding: 0; }
+.paint-wrap { position: absolute; inset: 0; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); gap: .35rem; }
+.paint-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 2px; }
+.match-pill { display: inline-flex; align-items: center; gap: .45em; font-size: .74rem; font-weight: 850;
+  color: var(--accent-2); letter-spacing: .03em; }
+.match-pill i { width: .5em; height: .5em; border-radius: 99px; background: var(--accent); animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.timer-big { font-variant-numeric: tabular-nums; font-weight: 900; font-size: 1.55rem; letter-spacing: -.03em; }
+.timer-big.danger { color: var(--hot); animation: pulseT .7s infinite; }
+@keyframes pulseT { 50% { transform: scale(1.06); } }
+.score-card { display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem;
+  border-radius: .9rem; background: rgba(0,0,0,.28); border: 1px solid var(--line); }
+.score-card .blk { flex: 1; display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.score-card .lb { font-size: .66rem; font-weight: 850; letter-spacing: .06em; color: var(--dim); }
+.score-card b { font-size: 1.55rem; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.score-card .mine b { color: var(--tc); }
+.score-card .lead b { color: var(--ink); font-size: 1.15rem; }
+.score-card .cnt { font-size: .68rem; font-weight: 750; color: var(--muted); }
+.score-card .tag { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
+.score-card .tag .myteam { display: inline-flex; align-items: center; gap: .35rem; padding: .3em .7em; border-radius: 99px;
+  background: color-mix(in srgb, var(--tc) 20%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent);
+  font-size: .78rem; font-weight: 850; color: var(--ink); white-space: nowrap; }
+.score-card .tag .myteam i { width: .5rem; height: .5rem; border-radius: 99px; background: var(--tc); }
+
+.board-zone { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.pad { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  gap: 3px; width: 100%; aspect-ratio: 1; max-height: 100%;
+  padding: 6px; border-radius: 1rem; border: 1px solid var(--line);
+  background: radial-gradient(60% 60% at 50% 0%, rgba(255,196,120,.08), transparent 70%), rgba(0,0,0,.3);
+  touch-action: manipulation; }
+.pad.waiting { filter: grayscale(.5) brightness(.72); pointer-events: none; }
+.cell { border-radius: 4px; background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.05);
+  transition: background .16s ease, transform .12s ease, box-shadow .2s ease; position: relative; }
+.cell.owned { background: var(--tc); border-color: color-mix(in srgb, var(--tc) 55%, #fff); }
+.cell.mine { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.cell.pop { animation: cellPop .3s cubic-bezier(.2,1.5,.4,1); }
+@keyframes cellPop { 0% { transform: scale(.75); } 60% { transform: scale(1.16); } 100% { transform: none; } }
+.cell.hit { animation: cellHit .35s ease; }
+@keyframes cellHit { 40% { box-shadow: 0 0 0 3px rgba(255,255,255,.35); } }
+
+.bars { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem .7rem; padding: .1rem 2px 0; }
+.barline { display: flex; align-items: center; gap: .4rem; }
+.barline .lb { display: flex; justify-content: space-between; font-size: .68rem; font-weight: 850; color: var(--muted); min-width: 4.6rem; }
+.barline .lb span:last-child { color: var(--ink); font-variant-numeric: tabular-nums; }
+.barline .bar { flex: 1; height: .34rem; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.barline .bar i { display: block; height: 100%; border-radius: 99px; background: var(--tc); transition: width .25s ease; }
+.paint-hint { text-align: center; font-size: .72rem; color: var(--dim); font-weight: 650; padding-top: .1rem; }
+.floater { position: fixed; font-weight: 900; font-size: 1rem; color: #fff; pointer-events: none;
+  z-index: 20; animation: floatUp .7s ease-out forwards; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+@keyframes floatUp { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -2.6rem) scale(1.3); } }
+
+/* 결과 */
+#scr-done { gap: 1rem; overflow-y: auto; }
+.done-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; text-align: center; }
+.done-emoji { font-size: 3.4rem; line-height: 1; animation: popIn .6s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes popIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.done-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -.04em; }
+.done-title b { color: var(--tc); }
+.mini-grid { display: grid; grid-template-columns: repeat(8,1fr); gap: 2px; width: min(72vw, 17rem); aspect-ratio: 1;
+  padding: 5px; border-radius: .8rem; border: 1px solid var(--line); background: rgba(0,0,0,.3); }
+.mini-grid .mt { border-radius: 2px; background: rgba(255,255,255,.06); }
+.mini-grid .mt.on { background: var(--tc); }
+.done-card { width: 100%; border-radius: 1.15rem; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.025)); padding: 1rem;
+  display: flex; flex-direction: column; gap: .5rem; }
+.done-card .score { font-variant-numeric: tabular-nums; font-size: 1.8rem; font-weight: 900; letter-spacing: -.03em; }
+.done-card .score small { font-size: .45em; color: var(--dim); font-weight: 750; }
+.done-card .who { font-size: .88rem; color: var(--muted); font-weight: 700; }
+.done-note { font-size: .82rem; color: var(--dim); line-height: 1.6; }
+.toast { position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%,1rem); z-index: 30;
+  background: rgba(28,22,36,.96); border: 1px solid var(--line); border-radius: .8rem; padding: .7em 1em;
+  font-size: .84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all .25s ease;
+  max-width: 86vw; text-align: center; }
+.toast.on { opacity: 1; transform: translate(-50%,0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 입장 -->
+  <section id="scr-join" class="view on">
+    <div class="join-head">
+      <div class="brand">HI lab <span>· TERRITORY</span></div>
+      <div class="mini-preview" id="join-preview"></div>
+      <h1>조별<br><b>땅따먹기</b> 배틀</h1>
+      <p>8×8 <b style="color:var(--accent-2)">64칸</b>의 땅을 두고 실시간 색칠 대전!<br>우리 조 색으로 가장 넓게 칠하면 승리!</p>
+    </div>
+    <div class="field">
+      <label>이름 (또는 닉네임)</label>
+      <input class="nick" id="nick" maxlength="10" placeholder="예) 서연" autocomplete="off">
+    </div>
+    <div class="field" id="field-team">
+      <label>우리 조</label>
+      <div class="teams" id="teams"></div>
+    </div>
+    <button class="cta" id="btn-join">참여하기</button>
+    <div class="msg" id="join-msg"></div>
+    <p class="hintline" id="join-hint">잠시만요, 방 정보를 불러오는 중…</p>
+  </section>
+
+  <!-- 대기 -->
+  <section id="scr-wait" class="view">
+    <div class="top">
+      <div class="who">
+        <div class="avatar" id="w-avatar">나</div>
+        <div><b id="w-name">참가자</b><span id="w-team">우리 조</span></div>
+      </div>
+      <span class="room-chip">방 <b id="w-room">----</b></span>
+    </div>
+    <div class="wait-body">
+      <div class="orb">
+        <div class="halo"></div>
+        <div class="ico">🎨</div>
+      </div>
+      <span class="myteam-pill"><i></i><span id="w-team2">우리 조</span></span>
+      <h2 id="w-title">준비됐어요!</h2>
+      <p id="w-desc">진행자가 시작을 누르면<br>64칸이 열립니다.</p>
+      <div class="tip-box">
+        <div><i>①</i><span>시작하면 8×8 격자를 <b style="color:var(--accent-2)">마구 탭</b>하세요.</span></div>
+        <div><i>②</i><span>탭한 칸이 즉시 <b style="color:var(--accent-2)">우리 조 색</b>으로 칠해져요.</span></div>
+        <div><i>③</i><span>남의 땅도 탭하면 <b style="color:var(--accent-2)">빼앗을 수 있어요!</b> 마지막 1초까지 뒤집힙니다.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 경기 -->
+  <section id="scr-paint" class="view">
+    <div class="paint-wrap">
+      <div class="paint-head">
+        <span class="match-pill"><i></i><span id="t-state">준비</span></span>
+        <span class="timer-big" id="t-timer">20.0</span>
+      </div>
+      <div class="score-card">
+        <div class="blk mine"><span class="lb">우리 조 땅</span><b id="t-mine">0%</b><span class="cnt" id="t-mine-cnt">0칸</span></div>
+        <div class="blk lead"><span class="lb">현재 1위</span><b id="t-lead">-</b><span class="cnt" id="t-lead-pc"></span></div>
+        <div class="tag"><span class="myteam"><i></i><span id="t-team">1조</span></span></div>
+      </div>
+      <div class="board-zone">
+        <div class="pad waiting" id="pad"></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="paint-hint" id="paint-hint">곧 시작합니다!</div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="scr-done" class="view">
+    <div class="top">
+      <div class="brand">HI lab <span>· RESULT</span></div>
+      <span class="room-chip">방 <b id="d-room">----</b></span>
+    </div>
+    <div class="done-body">
+      <div class="done-emoji" id="d-emoji">🎨</div>
+      <h2 class="done-title" id="d-title">결과</h2>
+      <div class="mini-grid" id="d-grid"></div>
+      <div class="done-card">
+        <div class="score" id="d-score">0%</div>
+        <div class="who" id="d-who"></div>
+        <div class="done-note" id="d-note"></div>
+      </div>
+      <p class="done-note" id="d-wait">다음 판은 진행자가 시작합니다.</p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SR = window.SR;
+  var $ = function (s) { return document.querySelector(s); };
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff"];
+  var N = 64;
+  var qs = new URLSearchParams(location.search);
+
+  var P = {
+    room: (qs.get("room") || SR.ls.get(SR.LS.room, "") || "").toUpperCase(),
+    pid: "", name: "", team: 0,
+    meta: null, matchId: 0, duration: 20, offset: 0, synced: false,
+    view: "join", board: new Array(N).fill(-1), pending: {},
+    playing: false, startAt: 0, wakeLock: null,
+    pollTimer: 0, tileTimer: 0, sendTimer: 0, hbTimer: 0,
+    doneShownMatch: -1, taps: 0, lastLead: ""
+  };
+  window.TERRITORY_PLAY = { state: P };
+
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function toast(msg, ms) {
+    var el = $("#toast"); el.textContent = msg; el.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2400);
+  }
+  function teamColor(i) { return TEAM_COLORS[(i % 4 + 4) % 4]; }
+  function teamName(idx) {
+    var names = P.meta && P.meta.teams;
+    if (Array.isArray(names) && names[idx]) return names[idx];
+    if (names && typeof names === "object") {
+      var list = Object.keys(names).sort().map(function (k) { return names[k]; });
+      if (list[idx]) return list[idx];
+    }
+    return (idx + 1) + "조";
+  }
+  function serverNow() { return Date.now() + P.offset; }
+
+  var Sound = {
+    ctx: null,
+    init: function () {
+      try {
+        if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        this.ctx = new AC(); this.g = this.ctx.createGain(); this.g.gain.value = .6; this.g.connect(this.ctx.destination);
+      } catch (e) {}
+    },
+    tone: function (f, d, opt) {
+      if (!this.ctx) return; opt = opt || {};
+      var t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = opt.type || "sine"; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(opt.gain || .09, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(this.g); o.start(t); o.stop(t + d + .02);
+    },
+    claim: function () { this.tone(560 + Math.random() * 160, .05, { type: "triangle", gain: .07 }); },
+    go: function () { this.tone(760, .25, { gain: .18 }); this.tone(1140, .3, { gain: .1 }); },
+    win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { Sound.tone(f, .4, { type: "triangle", gain: .14 }); }, i * 90); }); },
+    lose: function () { this.tone(300, .3, { gain: .1 }); this.tone(220, .45, { gain: .1 }); }
+  };
+
+  function probeOnce() {
+    var url = SR.getDbUrl(); if (!url) return Promise.reject(new Error("nodb"));
+    var t0 = Date.now();
+    return fetch(url + "/rooms/_ping/clock.json", {
+      method: "PUT", cache: "no-store", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ t: { ".sv": "timestamp" } })
+    }).then(function (res) {
+      var t1 = Date.now();
+      return res.text().then(function (txt) {
+        if (!res.ok) throw new Error("clock " + res.status);
+        var v = JSON.parse(txt || "{}"); if (!v || !v.t) throw new Error("clock empty");
+        return { rtt: t1 - t0, offset: num(v.t) + (t1 - t0) / 2 - t1 };
+      });
+    });
+  }
+  async function syncClock() {
+    var best = null;
+    for (var i = 0; i < 3; i++) {
+      try { var r = await probeOnce(); if (!best || r.rtt < best.rtt) best = r; } catch (e) {}
+    }
+    if (best) { P.offset = best.offset; P.synced = true; return true; }
+    return false;
+  }
+
+  function goView(v) {
+    P.view = v;
+    ["join", "wait", "paint", "done"].forEach(function (k) {
+      var el = $("#scr-" + k); if (el) el.classList.toggle("on", k === v);
+    });
+  }
+  function applyTeamColor() {
+    document.documentElement.style.setProperty("--tc", teamColor(P.team));
+    $("#w-avatar").style.background = teamColor(P.team);
+  }
+  function showWait(title, desc, ico) {
+    if (title) $("#w-title").textContent = title;
+    if (desc) $("#w-desc").innerHTML = desc;
+    if (ico) $(".orb .ico").textContent = ico;
+    goView("wait");
+    P.playing = false;
+  }
+
+  /* ---------------- 보드 ---------------- */
+  var cells = [];
+  function buildPad() {
+    var pad = $("#pad");
+    pad.innerHTML = "";
+    cells = [];
+    for (var i = 0; i < N; i++) {
+      var c = document.createElement("div");
+      c.className = "cell";
+      c.setAttribute("data-i", i);
+      pad.appendChild(c);
+      cells.push(c);
+    }
+  }
+  function paintCell(i, team, animate) {
+    var c = cells[i]; if (!c) return;
+    if (team >= 0) {
+      c.classList.add("owned");
+      c.style.setProperty("--tc", teamColor(team));
+      c.classList.toggle("mine", team === P.team);
+    } else {
+      c.classList.remove("owned", "mine");
+      c.style.removeProperty("--tc");
+    }
+    if (animate) {
+      c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+    }
+  }
+  function renderBoard(full) {
+    for (var i = 0; i < N; i++) {
+      if (full || cells[i]._t !== P.board[i]) {
+        paintCell(i, P.board[i], false);
+        cells[i]._t = P.board[i];
+      }
+    }
+    updateStats();
+  }
+
+  function counts() {
+    var c = [0, 0, 0, 0];
+    for (var i = 0; i < N; i++) if (P.board[i] >= 0) c[P.board[i]]++;
+    return c;
+  }
+  function updateStats() {
+    var c = counts();
+    var cnt = Math.max(1, num(P.meta && P.meta.teamCount) || 2);
+    var mine = c[P.team] || 0;
+    $("#t-mine").textContent = Math.round(mine / N * 100) + "%";
+    $("#t-mine-cnt").textContent = mine + "칸";
+    var lead = 0, leadN = 0;
+    for (var i = 0; i < cnt; i++) {
+      if (c[i] > leadN) { lead = i; leadN = c[i]; }
+    }
+    $("#t-lead").textContent = leadN > 0 ? teamName(lead) : "-";
+    $("#t-lead-pc").textContent = leadN > 0 ? Math.round(leadN / N * 100) + "% 차지" : "";
+    var html = "";
+    for (var j = 0; j < cnt; j++) {
+      html += '<div class="barline" style="--tc:' + teamColor(j) + '"><div class="lb"><span>' + SR.esc(teamName(j)) +
+        '</span><span>' + Math.round((c[j] || 0) / N * 100) + '%</span></div>' +
+        '<div class="bar"><i style="width:' + ((c[j] || 0) / N * 100) + '%"></i></div></div>';
+    }
+    $("#bars").innerHTML = html;
+  }
+
+  /* ---------------- 서버 반영 ---------------- */
+  function applyServerTiles(obj) {
+    var t = Date.now();
+    var moved = 0;
+    for (var i = 0; i < N; i++) {
+      var v = obj ? obj[String(i)] : undefined;
+      var team = (v === undefined || v === null || v === "") ? -1 : num(v);
+      var pd = P.pending[i];
+      if (pd && t - pd.at < 1500) continue;   // 내가 방금 칠한 칸은 내 값을 유지
+      if (P.board[i] !== team) {
+        P.board[i] = team;
+        paintCell(i, team, false);
+        cells[i]._t = team;
+        moved++;
+      }
+    }
+    if (moved) updateStats();
+    // 오래된 pending 정리
+    for (var k in P.pending) if (t - P.pending[k].at > 4000) delete P.pending[k];
+  }
+
+  /* ---------------- 칠하기 ---------------- */
+  function claim(i, e) {
+    Sound.init();
+    if (!P.playing) return;
+    if (serverNow() < P.startAt) return;
+    if (P.board[i] === P.team) return;
+    P.board[i] = P.team;
+    P.pending[i] = { team: P.team, at: Date.now() };
+    P.taps++;
+    paintCell(i, P.team, true);
+    cells[i].classList.remove("hit"); void cells[i].offsetWidth; cells[i].classList.add("hit");
+    Sound.claim();
+    vibrate(6);
+    updateStats();
+    if (e && e.clientX != null) {
+      var f = document.createElement("div");
+      f.className = "floater"; f.textContent = "+1";
+      f.style.left = e.clientX + "px"; f.style.top = e.clientY + "px";
+      document.body.appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 720);
+    }
+  }
+
+  function startSendLoop() {
+    clearInterval(P.sendTimer);
+    P.sendTimer = setInterval(async function () {
+      if (!P.joined) return;
+      var batch = {}, n = 0;
+      for (var k in P.pending) {
+        if (P.pending[k].sent) continue;
+        batch[k] = P.pending[k].team;
+        n++;
+        if (n >= 8) break;
+      }
+      if (!n) return;
+      try {
+        await SR.dbPatch(SR.roomPath(P.room, "tiles"), batch);
+        for (var k2 in batch) P.pending[k2].sent = true;
+      } catch (err) {}
+    }, 150);
+  }
+
+  /* ---------------- 메타 ---------------- */
+  function applyMeta(m) {
+    if (!m) return;
+    if (m.game !== "territory") { showJoinError("이 방은 '땅따먹기' 방이 아니에요."); return; }
+    P.meta = m;
+    P.duration = num(m.duration) || 20;
+    if (!P.joined) return;
+    $("#w-team").textContent = teamName(P.team);
+    $("#w-team2").textContent = teamName(P.team);
+    $("#t-team").textContent = teamName(P.team);
+    $("#w-room").textContent = P.room; $("#d-room").textContent = P.room;
+
+    if (m.phase === "lobby" || m.phase === "setup") {
+      if (P.view !== "paint") showWait("준비됐어요!", "진행자가 시작을 누르면<br>64칸이 열립니다.", "🎨");
+      P.playing = false;
+      return;
+    }
+    if (m.phase === "ready" || m.phase === "match") {
+      if (num(m.matchId) !== P.matchId) {
+        P.matchId = num(m.matchId);
+        P.board = new Array(N).fill(-1);
+        P.pending = {}; P.taps = 0;
+        renderBoard(true);
+        if (!P.synced) syncClock();
+      }
+      P.playing = true;
+      P.startAt = num(m.startAt);
+      goView("paint");
+      var started = serverNow() >= P.startAt;
+      $("#pad").classList.toggle("waiting", !started && serverNow() < P.startAt + 300);
+      if (started && !P.started) { P.started = true; Sound.init(); Sound.go(); vibrate(30); }
+      $("#t-state").textContent = started ? "칠하는 중" : "준비";
+      $("#paint-hint").textContent = started ? "칸을 마구 탭! 남의 땅도 빼앗을 수 있어요" : "곧 시작합니다!";
+      updateTimer();
+      return;
+    }
+    if (m.phase === "done") {
+      if (P.view === "join") return;
+      showDone(m);
+    }
+  }
+
+  var timerInt = 0;
+  function updateTimer() {
+    clearInterval(timerInt);
+    function tick() {
+      if (!P.playing) { clearInterval(timerInt); return; }
+      var left = Math.max(0, P.duration - (serverNow() - P.startAt) / 1000);
+      $("#t-timer").textContent = left.toFixed(1);
+      $("#t-timer").className = "timer-big" + (left <= 5 ? " danger" : "");
+      if (left <= 0) {
+        clearInterval(timerInt);
+        P.playing = false;
+        $("#pad").classList.add("waiting");
+        $("#paint-hint").textContent = "끝! 결과를 기다려 주세요";
+      }
+    }
+    tick();
+    timerInt = setInterval(tick, 100);
+  }
+
+  function showDone(m) {
+    if (P.doneShownMatch === num(m.matchId)) return;
+    P.doneShownMatch = num(m.matchId);
+    goView("done");
+    P.playing = false;
+    clearInterval(timerInt);
+    var winner = num(m.final_winner != null ? m.final_winner : m.winner);
+    if (m.final_winner == null && m.winner == null) winner = -1;
+    var cnt = num(m["cnt_t" + P.team]);
+    var pct = num(m["pct_t" + P.team]);
+    var mine = winner === P.team;
+    $("#d-emoji").textContent = mine ? "🏆" : (winner >= 0 ? "🎨" : "🤝");
+    $("#d-title").innerHTML = mine ? "<b>" + SR.esc(teamName(P.team)) + "</b> 우승!"
+      : (winner >= 0 ? SR.esc(teamName(winner)) + " 우승" : "무승부");
+    $("#d-score").innerHTML = Math.round(pct) + "<small>%</small> <span style='font-size:.45em;color:var(--dim)'>· " + cnt + "칸</span>";
+    $("#d-who").textContent = "우리 조 " + teamName(P.team);
+    var all = [];
+    for (var k = 0; k < 4; k++) {
+      var c2 = num(m["cnt_t" + k]);
+      if (m["cnt_t" + k] != null) all.push({ team: k, c: c2, p: num(m["pct_t" + k]) });
+    }
+    all.sort(function (a, b) { return b.c - a.c; });
+    $("#d-note").innerHTML = all.slice(0, 4).map(function (o) {
+      return '<span style="color:' + teamColor(o.team) + '">' + SR.esc(teamName(o.team)) + " " + Math.round(o.p) + "%</span>";
+    }).join(" · ");
+    $("#d-wait").textContent = "다음 판은 진행자가 시작합니다.";
+    if (mine) { Sound.win(); vibrate([30, 60, 30]); }
+    else if (winner >= 0) Sound.lose();
+    // 최종 땅 미리보기: tiles를 한 번 더 읽어 그립니다
+    SR.dbGet(SR.roomPath(P.room, "tiles")).then(function (obj) {
+      var html = "";
+      for (var i = 0; i < N; i++) {
+        var v = obj ? obj[String(i)] : undefined;
+        var tm = (v === undefined || v === null || v === "") ? -1 : num(v);
+        html += '<div class="mt' + (tm >= 0 ? " on" : "") + '"' + (tm >= 0 ? ' style="--tc:' + teamColor(tm) + '"' : "") + '></div>';
+      }
+      $("#d-grid").innerHTML = html;
+    }).catch(function () {});
+  }
+
+  /* ---------------- 폴링 ---------------- */
+  function startPolling() {
+    clearTimeout(P.pollTimer);
+    (async function loop() {
+      try {
+        var m = await SR.dbGet(SR.roomPath(P.room, "meta"));
+        if (m) applyMeta(m);
+      } catch (e) {}
+      P.pollTimer = setTimeout(loop, 320);
+    })();
+  }
+  function startTilePolling() {
+    clearTimeout(P.tileTimer);
+    (async function loop() {
+      try {
+        if (P.view === "paint" || P.view === "wait") {
+          var obj = await SR.dbGet(SR.roomPath(P.room, "tiles"));
+          applyServerTiles(obj);
+        }
+      } catch (e) {}
+      P.tileTimer = setTimeout(loop, 420);
+    })();
+  }
+
+  /* ---------------- 입장 ---------------- */
+  function buildJoinPreview() {
+    var html = "";
+    for (var i = 0; i < N; i++) {
+      var v = Math.floor(((i % 8) + 1.1 * Math.sin(Math.floor(i / 8) * .95 + .4)) / 4);
+      v = Math.max(0, Math.min(3, v));
+      html += '<i style="background:' + teamColor(v) + '99"></i>';
+    }
+    $("#join-preview").innerHTML = html;
+  }
+
+  function renderTeams() {
+    var box = $("#teams");
+    var m = P.meta;
+    if (!m) return;
+    var cnt = Math.max(2, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
+    var saved = num(SR.ls.get(SR.LS.team, "0"));
+    if (P.team < 0 || P.team >= cnt) P.team = saved >= 0 && saved < cnt ? saved : 0;
+    box.innerHTML = "";
+    for (var i = 0; i < cnt; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.className = "team-btn" + (idx === P.team ? " on" : "");
+        b.style.setProperty("--tc", teamColor(idx));
+        b.innerHTML = "<i></i>" + SR.esc(teamName(idx));
+        b.addEventListener("click", function () {
+          P.team = idx;
+          SR.ls.set(SR.LS.team, idx);
+          Array.prototype.forEach.call(box.children, function (c, j) { c.classList.toggle("on", j === idx); });
+          applyTeamColor();
+          $("#w-team").textContent = teamName(idx);
+          $("#w-team2").textContent = teamName(idx);
+          Sound.init(); Sound.tone(620, .07, { gain: .08 });
+        });
+        box.appendChild(b);
+      })(i);
+    }
+    applyTeamColor();
+  }
+
+  function showJoinError(msg) {
+    $("#join-hint").textContent = "참여할 수 없어요";
+    var el = $("#join-msg");
+    el.className = "msg err on"; el.textContent = msg;
+    $("#btn-join").disabled = true;
+  }
+
+  async function join() {
+    var name = ($("#nick").value || "").trim().slice(0, 10);
+    if (!name) { $("#nick").focus(); return; }
+    P.name = name; SR.ls.set(SR.LS.nick, name);
+    Sound.init();
+    var btn = $("#btn-join"); btn.disabled = true; btn.textContent = "들어가는 중…";
+    if (!P.pid) {
+      P.pid = SR.ls.get(SR.LS.pid + P.room, "");
+      if (!P.pid) { P.pid = SR.uid(10); SR.ls.set(SR.LS.pid + P.room, P.pid); }
+    }
+    try {
+      await SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), {
+        name: P.name, team: P.team, joinedAt: Date.now(), seen: Date.now()
+      });
+      SR.ls.set(SR.LS.room, P.room);
+      P.joined = true;
+      $("#w-name").textContent = P.name;
+      $("#w-avatar").textContent = P.name.slice(0, 1);
+      $("#w-team").textContent = teamName(P.team);
+      $("#w-team2").textContent = teamName(P.team);
+      applyTeamColor();
+      showWait("준비됐어요!", "진행자가 시작을 누르면<br>64칸이 열립니다.", "🎨");
+      requestWakeLock();
+      startPolling(); startTilePolling(); startSendLoop();
+      clearInterval(P.hbTimer);
+      P.hbTimer = setInterval(function () {
+        if (!P.joined) return;
+        SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), { name: P.name, team: P.team, seen: Date.now() }).catch(function () {});
+      }, 5000);
+      syncClock();
+      if (P.meta) applyMeta(P.meta);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "참여하기";
+      showJoinError(SR.errorText(e));
+    }
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator && !P.wakeLock) {
+        P.wakeLock = await navigator.wakeLock.request("screen");
+        P.wakeLock.addEventListener("release", function () { P.wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
+
+  async function boot() {
+    buildPad();
+    buildJoinPreview();
+    if (!P.room) { showJoinError("방 코드가 없어요. 진행 화면의 QR을 다시 찍어 주세요."); return; }
+    $("#nick").value = SR.ls.get(SR.LS.nick, "");
+    try {
+      var m = await SR.dbGet(SR.roomPath(P.room, "meta"));
+      if (!m) { showJoinError("방을 찾을 수 없어요. 진행자가 방을 열었는지 확인해 주세요."); return; }
+      if (m.game !== "territory") { showJoinError("이 방은 '땅따먹기' 방이 아니에요."); return; }
+      P.meta = m; P.duration = num(m.duration) || 20;
+      renderTeams();
+      $("#join-hint").textContent = "참여할 수 있어요 · " + (num(m.teamCount) || 2) + "조 · " + P.duration + "초";
+      $("#btn-join").disabled = false; $("#btn-join").textContent = "참여하기";
+      syncClock(); startPolling();
+    } catch (e) { showJoinError(SR.errorText(e)); }
+  }
+
+  $("#btn-join").addEventListener("click", join);
+  $("#nick").addEventListener("keydown", function (e) { if (e.key === "Enter") join(); });
+  $("#btn-join").addEventListener("touchstart", function () { Sound.init(); }, { passive: true });
+  $("#pad").addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest(".cell") : null;
+    if (!el) return;
+    claim(num(el.getAttribute("data-i")), e);
+  });
+  $("#pad").addEventListener("touchstart", function (e) {
+    var el = e.target.closest ? e.target.closest(".cell") : null;
+    if (!el) return;
+    e.preventDefault();
+    claim(num(el.getAttribute("data-i")), e.touches[0]);
+  }, { passive: false });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { requestWakeLock(); syncClock(); }
+  });
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,11 +1,13 @@
 /* ============================================================================
-   HI lab 레크레이션 게임 3종 · 공용 게임 전환 바
+   HI lab 레크레이션 게임 6종 · 공용 게임 전환 바
    ----------------------------------------------------------------------------
    사용법
-     <script src="nav.js"></script>          → 아래쪽 작은 독(dock) 형태
+     <script src="nav.js"></script>                     → 아래쪽 작은 독(dock) 형태
      <script src="../nav.js" data-style="bar"></script>  → 위쪽 가로 바 형태
 
    진행자(노트북) 화면에만 넣습니다. 참가자 휴대폰 화면에는 넣지 않습니다.
+   · 화면이 좁으면 가로로 부드럽게 스크롤됩니다.
+   · 경기가 진행 중(body[data-phase="play"] 등)이면 자동으로 숨습니다.
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,7 +18,7 @@
     var src = (script && script.src) || "";
     base = src.replace(/[^\/]*$/, "");           // nav.js 가 있는 폴더 = 사이트 루트
   } catch (e) {}
-  if (!base) base = /\/stopwatch\/|\/tug-of-war\//.test(location.pathname) ? "../" : "";
+  if (!base) base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\//.test(location.pathname) ? "../" : "";
 
   var style = (script && script.getAttribute("data-style")) || "dock";
   var path = location.pathname.replace(/index\.html$/, "");
@@ -24,7 +26,10 @@
   var items = [
     { key: "race", ico: "🏁", label: "흔들흔들 레이스", href: base, match: /\/hi-lab-shake-race\/$/ },
     { key: "stop", ico: "⏱️", label: "눈감고 10초", href: base + "stopwatch/", match: /\/stopwatch\/$/ },
-    { key: "tug",  ico: "🪢", label: "조별 줄다리기", href: base + "tug-of-war/", match: /\/tug-of-war\/$/ }
+    { key: "tug", ico: "🪢", label: "조별 줄다리기", href: base + "tug-of-war/", match: /\/tug-of-war\/$/ },
+    { key: "balloon", ico: "🎈", label: "풍선 팡팡", href: base + "balloon/", match: /\/balloon\/$/ },
+    { key: "territory", ico: "🎨", label: "땅따먹기", href: base + "territory/", match: /\/territory\/$/ },
+    { key: "pinata", ico: "🎊", label: "박 터뜨리기", href: base + "pinata/", match: /\/pinata\/$/ }
   ];
 
   var current = "race";
@@ -56,11 +61,14 @@
       "background:rgba(13,11,18,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);",
       "box-shadow:0 10px 32px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);",
       "font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,'Malgun Gothic','Noto Sans KR',sans-serif;",
-      "letter-spacing:-.01em;user-select:none}",
+      "letter-spacing:-.01em;user-select:none;",
+      "max-width:calc(100vw - 12px);overflow-x:auto;overflow-y:hidden;",
+      "scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;flex-wrap:nowrap}",
+      ".sr-nav::-webkit-scrollbar{display:none}",
       ".sr-nav-bar{top:9px;left:50%;transform:translateX(-50%)}",
       ".sr-nav-dock{top:9px;left:50%;transform:translateX(-50%);opacity:.55;transition:opacity .25s ease}",
       ".sr-nav-dock:hover,.sr-nav-dock:focus-within{opacity:1}",
-      ".sr-nav-item{display:inline-flex;align-items:center;gap:.42em;text-decoration:none;",
+      ".sr-nav-item{display:inline-flex;align-items:center;gap:.42em;text-decoration:none;flex:0 0 auto;",
       "padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:750;color:#b6aac4;",
       "white-space:nowrap;transition:background .16s ease,color .16s ease}",
       ".sr-nav-item:hover{background:rgba(255,255,255,.09);color:#f4eee8}",
@@ -72,7 +80,8 @@
       ".sr-nav-dock:hover .sr-nav-label,.sr-nav-dock:focus-within .sr-nav-label{display:inline;font-size:12.5px}",
       "body[data-phase=countdown] .sr-nav,body[data-phase=racing] .sr-nav,body[data-phase=finishing] .sr-nav,",
       "body[data-phase=match] .sr-nav,body[data-phase=play] .sr-nav,body[data-phase=run] .sr-nav{opacity:0;pointer-events:none}",
-      "@media (max-width:640px){.sr-nav-bar .sr-nav-label{display:none}.sr-nav-bar .sr-nav-item{padding:7px 10px}}"
+      "@media (max-width:760px){.sr-nav-bar .sr-nav-label{display:none}.sr-nav-bar .sr-nav-item{padding:7px 9px}",
+      ".sr-nav-bar{gap:1px;padding:4px}}"
     ].join("");
     document.head.appendChild(css);
     document.body.appendChild(wrap);

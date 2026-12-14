@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0b12">
+<title>추억의 박 터뜨리기 · 참가자</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+               "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  color: var(--ink); background: var(--bg); letter-spacing: -.015em;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+:root {
+  --ink: #f8f2ec; --muted: #b9a9b4; --dim: #83758a;
+  --line: rgba(255,255,255,.13); --card: rgba(255,255,255,.06); --card2: rgba(255,255,255,.1);
+  --accent: #ff7a30; --accent-2: #ffb057; --accent-ink: #2a1000;
+  --hot: #ff5f7a; --green: #5fe3a1; --gold: #ffd166;
+  --bg: #0d0b12; --bg2: #1a1625; --glow: rgba(232,64,42,.4);
+  --tc: #ff7a30;
+}
+#app { position: fixed; inset: 0; display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 70% at 50% -10%, var(--glow), transparent 58%),
+    radial-gradient(80% 60% at 50% 112%, rgba(255,176,87,.1), transparent 60%),
+    linear-gradient(180deg, var(--bg2) 0%, var(--bg) 62%, #07050a 100%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: manipulation; }
+.view { position: absolute; inset: 0; display: none; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px); }
+.view.on { display: flex; animation: fade .28s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(10px); } to { transform: none; opacity: 1; } }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+input { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.brand { display: flex; align-items: center; gap: .45rem; font-size: .7rem; font-weight: 850;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--accent); }
+.brand span { color: var(--dim); letter-spacing: .18em; }
+.room-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border-radius: 99px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line); font-size: .74rem; color: var(--muted); font-weight: 700; }
+.room-chip b { color: var(--ink); letter-spacing: .12em; font-weight: 900; }
+
+/* 입장 */
+#scr-join { justify-content: center; gap: 1rem; overflow-y: auto; }
+.join-head { display: flex; flex-direction: column; gap: .6rem; }
+.join-head h1 { font-size: 2.1rem; font-weight: 900; letter-spacing: -.05em; line-height: 1.08; }
+.join-head h1 b { color: var(--accent); }
+.join-head p { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.mini-preview { display: flex; justify-content: center; gap: .7rem; padding: .2rem 0 .1rem; }
+.mini-preview span { font-size: 2rem; display: inline-block; animation: bob 3s ease-in-out infinite; transform-origin: 50% 0; }
+.mini-preview span:nth-child(2) { animation-delay: -.7s; }
+.mini-preview span:nth-child(3) { animation-delay: -1.4s; }
+@keyframes bob { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.field { display: flex; flex-direction: column; gap: .5rem; }
+.field > label { font-size: .76rem; font-weight: 850; color: var(--muted); letter-spacing: .05em; }
+.nick { width: 100%; padding: .95rem 1rem; border-radius: 1rem; background: rgba(0,0,0,.35);
+  border: 1.5px solid var(--line); font-size: 1.15rem; font-weight: 750; }
+.nick:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,122,48,.12); }
+.nick::placeholder { color: var(--dim); font-weight: 600; }
+.teams { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+.team-btn { display: flex; align-items: center; gap: .5rem; padding: .85rem .9rem; border-radius: .85rem;
+  background: rgba(0,0,0,.28); border: 1.5px solid var(--line); font-weight: 750; font-size: .95rem;
+  text-align: left; transition: all .15s ease; }
+.team-btn i { width: .62rem; height: .62rem; border-radius: 99px; background: var(--tc); flex: 0 0 auto; }
+.team-btn.on { border-color: var(--tc); background: rgba(255,255,255,.1); box-shadow: 0 0 0 1px var(--tc) inset; }
+.cta { width: 100%; padding: 1.05rem; border-radius: 1rem;
+  background: linear-gradient(180deg, var(--accent), #e85c14); color: var(--accent-ink);
+  font-weight: 900; font-size: 1.1rem;
+  box-shadow: 0 1rem 2.4rem -.9rem rgba(255,122,48,.7), inset 0 1px 0 rgba(255,255,255,.45);
+  transition: transform .12s ease; }
+.cta:active { transform: scale(.975); }
+.cta[disabled] { opacity: .5; }
+.hintline { text-align: center; font-size: .8rem; color: var(--dim); line-height: 1.55; }
+.msg { border-radius: .8rem; padding: .8rem .9rem; font-size: .84rem; font-weight: 700; line-height: 1.6; display: none; }
+.msg.on { display: block; }
+.msg.err { background: rgba(255,95,122,.12); border: 1px solid rgba(255,95,122,.45); color: #ffc9d2; }
+
+/* 공통 상단 */
+.top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.who { display: flex; align-items: center; gap: .6rem; }
+.avatar { width: 2.5rem; height: 2.5rem; border-radius: 99px; display: grid; place-items: center;
+  font-weight: 900; font-size: 1rem; color: #180a00; background: var(--tc); }
+.who b { display: block; font-size: .98rem; font-weight: 850; }
+.who span { font-size: .74rem; color: var(--muted); font-weight: 650; }
+
+/* 대기 */
+#scr-wait { gap: 1rem; }
+.wait-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
+.orb { position: relative; width: min(52vw, 13rem); aspect-ratio: 1; display: grid; place-items: center; }
+.orb .halo { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tc) 30%, transparent), transparent 72%);
+  animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.08); opacity: .7; } }
+.orb .ico { font-size: clamp(3rem, 14vw, 4.4rem); position: relative; animation: bob 3.6s ease-in-out infinite; }
+.wait-body h2 { font-size: 1.45rem; font-weight: 900; letter-spacing: -.04em; }
+.wait-body p { color: var(--muted); font-size: .91rem; line-height: 1.65; }
+.wait-body p b { color: var(--accent-2); }
+.myteam-pill { display: inline-flex; align-items: center; gap: .5em; padding: .4em .95em; border-radius: 99px;
+  background: color-mix(in srgb, var(--tc) 18%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent);
+  font-size: .84rem; font-weight: 850; color: var(--ink); }
+.myteam-pill i { width: .6em; height: .6em; border-radius: 99px; background: var(--tc); }
+.tip-box { width: 100%; border-radius: 1rem; background: rgba(0,0,0,.26); border: 1px solid var(--line);
+  padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; text-align: left; }
+.tip-box div { display: flex; gap: .55rem; font-size: .84rem; color: var(--muted); line-height: 1.5; }
+.tip-box i { font-style: normal; color: var(--accent); font-weight: 900; }
+
+/* 경기 중 */
+#scr-throw { padding: 0; }
+.throw-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; padding:
+  calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px); gap: .3rem; }
+.throw-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.match-pill { display: inline-flex; align-items: center; gap: .45em; font-size: .76rem; font-weight: 850;
+  color: var(--accent-2); letter-spacing: .03em; }
+.match-pill i { width: .5em; height: .5em; border-radius: 99px; background: var(--accent); animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.team-tag { font-size: .82rem; font-weight: 900; color: var(--tc); }
+.stage2 { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; position: relative; min-height: 0; }
+.mypinata-wrap { position: relative; height: min(32vh, 16rem); display: flex; flex-direction: column; align-items: center; }
+.thread { width: 3px; height: 1.4rem; background: repeating-linear-gradient(180deg, #d9b98a 0 4px, #a98450 4px 8px); }
+.mygourd { position: relative; width: min(30vw, 7.6rem); aspect-ratio: .72; transform-origin: 50% 0; transition: transform .2s cubic-bezier(.2,.9,.3,1.2); }
+.mygourd .cap, .mygourd .body { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255,255,255,.5) 0 4%, transparent 36%),
+    radial-gradient(120% 105% at 32% 20%, color-mix(in srgb, var(--tc) 48%, #fff) 0%, var(--tc) 40%, color-mix(in srgb, var(--tc) 52%, #000) 100%);
+  box-shadow: inset -.3rem -.5rem 1.3rem rgba(0,0,0,.36), 0 .8rem 1.8rem -.6rem color-mix(in srgb, var(--tc) 55%, transparent);
+  transition: transform .75s cubic-bezier(.3,.9,.3,1), opacity .8s ease; }
+.mygourd .cap { top: 0; width: 47%; height: 42%; z-index: 2; }
+.mygourd .body { bottom: 0; width: 100%; height: 68%; z-index: 1; }
+.mygourd .belt { position: absolute; left: 50%; top: 39.5%; transform: translateX(-50%);
+  width: 66%; height: 6%; border-radius: 99px; z-index: 4;
+  background: linear-gradient(180deg, rgba(255,241,214,.95), rgba(190,150,92,.95)); box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.mygourd .cracks { position: absolute; inset: 0; z-index: 5; }
+.mygourd .cracks path { stroke: rgba(42,20,6,.72); stroke-width: 1.3; fill: none; stroke-linecap: round;
+  opacity: 0; transition: opacity .3s ease; }
+.mygourd .cracks path.on { opacity: 1; }
+.mygourd.broken .cap { transform: translate(-115%, -46%) rotate(-38deg); opacity: 0; }
+.mygourd.broken .body { transform: translate(58%, 34%) rotate(24deg); opacity: 0; }
+.mygourd.broken .belt { opacity: 0; }
+.mygourd.shake { animation: gshake .4s ease; }
+@keyframes gshake { 25% { transform: rotate(-6deg) scale(var(--s,1)); } 55% { transform: rotate(5deg) scale(var(--s,1)); } 80% { transform: rotate(-2deg) scale(var(--s,1)); } }
+.bpct { font-size: 1.6rem; font-weight: 900; color: var(--tc); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bpct small { font-size: .55em; color: var(--dim); font-weight: 800; margin-left: .15em; }
+.brank { font-size: .84rem; font-weight: 850; color: var(--muted); }
+.brank b { color: var(--gold); }
+.throw-area { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding-bottom: .2rem; }
+.throwbtn { position: relative; width: min(58vw, 14.5rem); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #ffb2a0, #e8402a 55%, #a5150c 100%);
+  color: #fff4ee; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+  box-shadow: 0 0 0 .5rem rgba(232,64,42,.14), 0 0 0 1.2rem rgba(232,64,42,.06),
+              0 1.4rem 3rem -.9rem rgba(232,64,42,.8), inset 0 2px 0 rgba(255,255,255,.5);
+  animation: throwIdle 1.5s ease-in-out infinite; transition: transform .07s ease, filter .14s ease;
+  text-shadow: 0 2px 8px rgba(80,10,0,.5); }
+@keyframes throwIdle { 50% { transform: scale(1.02); } }
+.throwbtn:active { transform: scale(.93); filter: brightness(1.12); }
+.throwbtn .ico { font-size: clamp(2.3rem, 11vw, 3.2rem); line-height: 1; }
+.throwbtn .tx { font-size: clamp(.94rem, 4.2vw, 1.2rem); font-weight: 950; letter-spacing: -.03em; }
+.throwbtn.waiting { filter: grayscale(.55) brightness(.7); animation: none; pointer-events: none; }
+.throwbtn.bump { animation: throwBump .16s ease; }
+@keyframes throwBump { 50% { transform: scale(1.07); } }
+.my-taps { font-variant-numeric: tabular-nums; font-size: .95rem; font-weight: 800; color: var(--muted); }
+.my-taps b { color: var(--ink); font-size: 1.5em; }
+.hint { font-size: .78rem; color: var(--dim); text-align: center; font-weight: 650; }
+.floater { position: fixed; font-weight: 900; font-size: 1.15rem; color: var(--accent-2); pointer-events: none;
+  z-index: 20; animation: floatUp .85s ease-out forwards; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+@keyframes floatUp { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -4.4rem) scale(1.45); } }
+/* 내가 던진 콩주머니 */
+.mybag { position: fixed; width: 1.3rem; height: 1.3rem; border-radius: 44% 56% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, #ff9d6d, #d8391c 70%, #8c1c0c);
+  box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.4);
+  pointer-events: none; z-index: 19; animation: bagFly .4s cubic-bezier(.3,.2,.7,1) forwards; }
+@keyframes bagFly {
+  from { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(0); }
+  to { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(.7) rotate(300deg); }
+}
+
+/* 터짐 연출 */
+.pop-screen { position: fixed; inset: 0; z-index: 22; display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: .5rem; text-align: center;
+  background: rgba(9,7,13,.84); backdrop-filter: blur(6px); }
+.pop-screen.on { display: flex; animation: fade .25s ease both; }
+.pop-screen .bang { font-size: 4.6rem; line-height: 1; animation: bangIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes bangIn { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.pop-screen h2 { font-size: 1.7rem; font-weight: 900; letter-spacing: -.04em; }
+.pop-screen h2 b { color: var(--tc); }
+.pop-screen p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.rankbig { font-size: 2.6rem; font-weight: 900; color: var(--gold); letter-spacing: -.05em; }
+
+/* 결과 */
+#scr-done { gap: 1rem; overflow-y: auto; }
+.done-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
+.done-emoji { font-size: 3.6rem; line-height: 1; animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.done-title { font-size: 1.6rem; font-weight: 900; letter-spacing: -.04em; }
+.done-title b { color: var(--tc); }
+.done-card { width: 100%; border-radius: 1.15rem; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.025)); padding: 1.1rem 1rem;
+  display: flex; flex-direction: column; gap: .55rem; }
+.done-card .score { font-variant-numeric: tabular-nums; font-size: 1.9rem; font-weight: 900; letter-spacing: -.03em; }
+.done-card .score small { font-size: .45em; color: var(--dim); font-weight: 750; }
+.done-card .who { font-size: .88rem; color: var(--muted); font-weight: 700; }
+.done-note { font-size: .82rem; color: var(--dim); line-height: 1.6; }
+.toast { position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%,1rem); z-index: 30;
+  background: rgba(28,22,36,.96); border: 1px solid var(--line); border-radius: .8rem; padding: .7em 1em;
+  font-size: .84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all .25s ease;
+  max-width: 86vw; text-align: center; }
+.toast.on { opacity: 1; transform: translate(-50%,0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 입장 -->
+  <section id="scr-join" class="view on">
+    <div class="join-head">
+      <div class="brand">HI lab <span>· PIÑATA</span></div>
+      <div class="mini-preview"><span>🎊</span><span>🔴</span><span>🎊</span></div>
+      <h1>추억의<br><b>박 터뜨리기</b></h1>
+      <p>운동회 그 박! 우리 조가 <b style="color:var(--accent-2)">🔴 콩주머니</b>를 던질수록 박에 금이 가고,<br>마침내 <b style="color:var(--accent-2)">쩍!</b> 갈라집니다.</p>
+    </div>
+    <div class="field">
+      <label>이름 (또는 닉네임)</label>
+      <input class="nick" id="nick" maxlength="10" placeholder="예) 서연" autocomplete="off">
+    </div>
+    <div class="field" id="field-team">
+      <label>우리 조</label>
+      <div class="teams" id="teams"></div>
+    </div>
+    <button class="cta" id="btn-join">참여하기</button>
+    <div class="msg" id="join-msg"></div>
+    <p class="hintline" id="join-hint">잠시만요, 방 정보를 불러오는 중…</p>
+  </section>
+
+  <!-- 대기 -->
+  <section id="scr-wait" class="view">
+    <div class="top">
+      <div class="who">
+        <div class="avatar" id="w-avatar">나</div>
+        <div><b id="w-name">참가자</b><span id="w-team">우리 조</span></div>
+      </div>
+      <span class="room-chip">방 <b id="w-room">----</b></span>
+    </div>
+    <div class="wait-body">
+      <div class="orb">
+        <div class="halo"></div>
+        <div class="ico">🎊</div>
+      </div>
+      <span class="myteam-pill"><i></i><span id="w-team2">우리 조</span></span>
+      <h2 id="w-title">준비됐어요!</h2>
+      <p id="w-desc">진행자가 시작을 누르면<br>우리 조 박이 매달립니다.</p>
+      <div class="tip-box">
+        <div><i>①</i><span>시작하면 <b style="color:var(--accent-2)">🔴 콩주머니 던지기</b> 버튼이 열려요.</span></div>
+        <div><i>②</i><span>손가락으로 <b style="color:var(--accent-2">최대한 빠르게</b> 연타하세요.</span></div>
+        <div><i>③</i><span>우리 조 기록은 <b style="color:var(--accent-2">1인당 평균</b>이라 인원이 적어도 이길 수 있어요!</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 경기 -->
+  <section id="scr-throw" class="view">
+    <div class="throw-wrap">
+      <div class="throw-head">
+        <span class="match-pill"><i></i><span id="t-state">준비</span></span>
+        <span class="team-tag" id="t-team">1조</span>
+      </div>
+      <div class="stage2">
+        <div class="mypinata-wrap">
+          <div class="thread"></div>
+          <div class="mygourd" id="mygourd">
+            <div class="cap"></div><div class="body"></div><div class="belt"></div>
+            <svg class="cracks" viewBox="0 0 100 138" preserveAspectRatio="none" id="mycracks">
+              <path d="M50 60 L44 52 L47 43 L43 35"/>
+              <path d="M50 60 L57 68 L53 79 L58 89"/>
+              <path d="M50 60 L40 62 L32 57 M50 60 L61 56 L69 60"/>
+            </svg>
+          </div>
+        </div>
+        <div class="bpct" id="bpct">0<small>%</small></div>
+        <div class="brank" id="brank">우리 조 박에 콩주머니를 던져 주세요</div>
+      </div>
+      <div class="throw-area">
+        <button class="throwbtn waiting" id="throwbtn">
+          <span class="ico">🔴</span>
+          <span class="tx">콩주머니 던지기!</span>
+        </button>
+        <div class="my-taps"><b id="t-taps">0</b>번 던졌어요</div>
+        <div class="hint" id="t-hint">곧 시작합니다!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="scr-done" class="view">
+    <div class="top">
+      <div class="brand">HI lab <span>· RESULT</span></div>
+      <span class="room-chip">방 <b id="d-room">----</b></span>
+    </div>
+    <div class="done-body">
+      <div class="done-emoji" id="d-emoji">🎊</div>
+      <h2 class="done-title" id="d-title">결과</h2>
+      <div class="done-card">
+        <div class="score" id="d-score">0%</div>
+        <div class="who" id="d-who"></div>
+        <div class="done-note" id="d-note"></div>
+      </div>
+      <p class="done-note" id="d-wait">다음 판은 진행자가 시작합니다.</p>
+    </div>
+  </section>
+</div>
+
+<div class="pop-screen" id="pop-screen">
+  <div class="bang">🎊</div>
+  <h2 id="pop-title"><b>우리 조</b> 박이 갈라졌어요!</h2>
+  <div class="rankbig" id="pop-rank">1위</div>
+  <p id="pop-desc">다른 조 박도 곧 갈라집니다.<br>잠시만 기다려 주세요!</p>
+  <button class="cta" style="max-width:16rem;margin-top:.6rem" id="btn-pop-close">확인</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SR = window.SR;
+  var $ = function (s) { return document.querySelector(s); };
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f91"];
+  var qs = new URLSearchParams(location.search);
+
+  var P = {
+    room: (qs.get("room") || SR.ls.get(SR.LS.room, "") || "").toUpperCase(),
+    pid: "", name: "", team: 0,
+    meta: null, matchId: 0, offset: 0, synced: false,
+    view: "join", taps: 0, sent: -1, sentMatch: null, tgm: 0,
+    playing: false, startAt: 0, wakeLock: null,
+    pollTimer: 0, sendTimer: 0, popShown: false, lastFill: 0, doneShownMatch: -1
+  };
+  window.PINATA_PLAY = { state: P };
+
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function toast(msg, ms) {
+    var el = $("#toast"); el.textContent = msg; el.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2400);
+  }
+  function teamColor(i) { return TEAM_COLORS[(i % 6 + 6) % 6]; }
+  function teamName(idx) {
+    var names = P.meta && P.meta.teams;
+    if (Array.isArray(names) && names[idx]) return names[idx];
+    if (names && typeof names === "object") {
+      var list = Object.keys(names).sort().map(function (k) { return names[k]; });
+      if (list[idx]) return list[idx];
+    }
+    return (idx + 1) + "조";
+  }
+  function serverNow() { return Date.now() + P.offset; }
+
+  var Sound = {
+    ctx: null,
+    init: function () {
+      try {
+        if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        this.ctx = new AC(); this.g = this.ctx.createGain(); this.g.gain.value = .7; this.g.connect(this.ctx.destination);
+      } catch (e) {}
+    },
+    tone: function (f, d, opt) {
+      if (!this.ctx) return; opt = opt || {};
+      var t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = opt.type || "sine"; o.frequency.setValueAtTime(f, t);
+      if (opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t + d);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(opt.gain || .1, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(this.g); o.start(t); o.stop(t + d + .02);
+    },
+    noise: function (d, opt) {
+      if (!this.ctx) return; opt = opt || {};
+      var ctx = this.ctx;
+      if (!this.buf) {
+        var len = Math.floor(ctx.sampleRate * .6);
+        this.buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var dd = this.buf.getChannelData(0);
+        for (var i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
+      }
+      var s = ctx.createBufferSource(); s.buffer = this.buf;
+      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = opt.freq || 800; f.Q.value = 1.1;
+      var g = ctx.createGain(), t = ctx.currentTime;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(opt.gain || .05, t + .015);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      s.connect(f); f.connect(g); g.connect(this.g); s.start(t); s.stop(t + d + .02);
+    },
+    thud: function () { this.tone(150, .12, { type: "sine", gain: .16, to: 62 }); this.noise(.08, { gain: .07, freq: 480 }); },
+    go: function () { this.tone(760, .25, { gain: .18 }); this.tone(1140, .3, { gain: .1 }); },
+    smash: function () { this.noise(.45, { gain: .28, freq: 1600 }); this.tone(300, .3, { type: "square", gain: .15, to: 70 }); },
+    win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { Sound.tone(f, .4, { type: "triangle", gain: .14 }); }, i * 90); }); },
+    lose: function () { this.tone(300, .3, { gain: .1 }); this.tone(220, .45, { gain: .1 }); }
+  };
+
+  function probeOnce() {
+    var url = SR.getDbUrl(); if (!url) return Promise.reject(new Error("nodb"));
+    var t0 = Date.now();
+    return fetch(url + "/rooms/_ping/clock.json", {
+      method: "PUT", cache: "no-store", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ t: { ".sv": "timestamp" } })
+    }).then(function (res) {
+      var t1 = Date.now();
+      return res.text().then(function (txt) {
+        if (!res.ok) throw new Error("clock " + res.status);
+        var v = JSON.parse(txt || "{}"); if (!v || !v.t) throw new Error("clock empty");
+        return { rtt: t1 - t0, offset: num(v.t) + (t1 - t0) / 2 - t1 };
+      });
+    });
+  }
+  async function syncClock() {
+    var best = null;
+    for (var i = 0; i < 3; i++) {
+      try { var r = await probeOnce(); if (!best || r.rtt < best.rtt) best = r; } catch (e) {}
+    }
+    if (best) { P.offset = best.offset; P.synced = true; return true; }
+    return false;
+  }
+
+  function goView(v) {
+    P.view = v;
+    ["join", "wait", "throw", "done"].forEach(function (k) {
+      var el = $("#scr-" + k); if (el) el.classList.toggle("on", k === v);
+    });
+  }
+  function applyTeamColor() {
+    document.documentElement.style.setProperty("--tc", teamColor(P.team));
+    $("#w-avatar").style.background = teamColor(P.team);
+  }
+  function showWait(title, desc, ico) {
+    if (title) $("#w-title").textContent = title;
+    if (desc) $("#w-desc").innerHTML = desc;
+    if (ico) $(".orb .ico").textContent = ico;
+    goView("wait");
+    P.playing = false;
+  }
+
+  function fillOf(idx) {
+    var f = P.meta && P.meta.fills;
+    if (!f) return 0;
+    return Math.max(0, Math.min(1, num(f["t" + idx])));
+  }
+  function rankOf(idx) {
+    var r = P.meta && P.meta.ranks;
+    if (!r) return 0;
+    return num(r["t" + idx]);
+  }
+
+  function applyMeta(m) {
+    if (!m) return;
+    if (m.game !== "pinata") { showJoinError("이 방은 '박 터뜨리기' 방이 아니에요."); return; }
+    P.meta = m;
+    if (!P.joined) return;
+    $("#w-team").textContent = teamName(P.team);
+    $("#w-team2").textContent = teamName(P.team);
+    $("#t-team").textContent = teamName(P.team);
+    $("#w-room").textContent = P.room; $("#d-room").textContent = P.room;
+
+    if (m.phase === "lobby" || m.phase === "setup") {
+      if (P.view !== "throw") showWait("준비됐어요!", "진행자가 시작을 누르면<br>우리 조 박이 매달립니다.", "🎊");
+      P.playing = false;
+      return;
+    }
+    if (m.phase === "ready" || m.phase === "match") {
+      if (num(m.matchId) !== P.matchId) {
+        P.matchId = num(m.matchId);
+        P.taps = 0; P.sent = -1; P.tgm = 0; P.popShown = false; P.started = false; P.lastFill = 0;
+        $("#t-taps").textContent = "0";
+        $("#pop-screen").classList.remove("on");
+        $("#mygourd").classList.remove("broken");
+        setGourd(0);
+        if (!P.synced) syncClock();
+      }
+      P.playing = true;
+      P.startAt = num(m.startAt);
+      goView("throw");
+      var started = serverNow() >= P.startAt;
+      if (started) { if (!P.started) { P.started = true; enableThrow(); } }
+      else disableThrow();
+      $("#t-hint").textContent = started ? "지금이다! 빠르게 연타!" : "곧 시작합니다!";
+      $("#t-state").textContent = started ? "경기 중" : "준비";
+      updateFill();
+      return;
+    }
+    if (m.phase === "done") {
+      if (P.view === "join") return;
+      showDone(m);
+      return;
+    }
+  }
+
+  function setGourd(f) {
+    f = Math.max(0, Math.min(1, f));
+    var s = 0.6 + 0.4 * f;
+    var g = $("#mygourd");
+    g.style.setProperty("--s", s.toFixed(3));
+    g.style.transform = "scale(" + s.toFixed(3) + ")";
+    $("#bpct").innerHTML = Math.round(f * 100) + "<small>%</small>";
+    var paths = $("#mycracks").querySelectorAll("path");
+    var stage = f >= .9 ? 4 : f >= .6 ? 3 : f >= .3 ? 2 : 0;
+    Array.prototype.forEach.call(paths, function (p, i) { p.classList.toggle("on", stage >= i + 1); });
+  }
+  function updateFill() {
+    if (!P.meta) return;
+    var f = fillOf(P.team);
+    var rk = rankOf(P.team);
+    if (!rk) setGourd(f);
+    if (rk > 0 && !P.popShown) { P.popShown = true; showPop(rk); }
+    if (rk > 0) {
+      $("#brank").innerHTML = "우리 조 박 <b>" + rk + "위</b>로 갈라졌어요!";
+      $("#t-state").textContent = "터짐";
+    } else if (f >= .9) $("#brank").textContent = "거의 다 왔어요! 한 번만 더!";
+    else if (f > 0) $("#brank").textContent = "우리 조 박 " + Math.round(f * 100) + "%";
+  }
+
+  function showPop(rank) {
+    Sound.smash();
+    vibrate([40, 60, 40]);
+    $("#mygourd").classList.add("broken");
+    $("#pop-rank").textContent = rank === 1 ? "🥇 1위!" : rank === 2 ? "🥈 2위!" : rank === 3 ? "🥉 3위!" : rank + "위";
+    $("#pop-title").innerHTML = "<b>우리 조</b> 박이 갈라졌어요!";
+    $("#pop-desc").innerHTML = rank === 1 ? "가장 먼저 갈랐어요! 🎊<br>다른 조 박도 곧 갈라집니다." : "다른 조 박도 곧 갈라집니다.<br>잠시만 기다려 주세요!";
+    $("#pop-screen").classList.add("on");
+  }
+
+  function disableThrow() {
+    $("#throwbtn").classList.add("waiting");
+    $("#t-hint").textContent = "곧 시작합니다!";
+  }
+  function enableThrow() {
+    $("#throwbtn").classList.remove("waiting");
+    $("#t-hint").textContent = "지금이다! 빠르게 연타!";
+    Sound.init(); Sound.go(); vibrate(40);
+  }
+
+  function throwBag(e) {
+    Sound.init();
+    if (!P.playing) return;
+    if (P.popShown || (P.meta && P.meta.phase === "done")) return;
+    if (serverNow() < P.startAt) return;
+    P.taps++;
+    P.tgm = P.matchId;
+    $("#t-taps").textContent = P.taps;
+    Sound.thud(); vibrate(9);
+    var b = $("#throwbtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+    var x = null, y = null;
+    if (e && e.clientX != null) { x = e.clientX; y = e.clientY; }
+    else if (e && e.touches && e.touches[0]) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
+    if (x == null) { var r = b.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height * .3; }
+    floatPlus(x, y);
+    flyBag(x, y);
+    var g = $("#mygourd");
+    g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
+    var hint = Math.min(1, P.taps / Math.max(1, Math.min(8, (P.meta && num(P.meta.target)) || 14)));
+    if (hint > fillOf(P.team)) setGourd(Math.min(1, hint));
+  }
+  function floatPlus(x, y) {
+    var el = document.createElement("div");
+    el.className = "floater"; el.textContent = "+1";
+    el.style.left = x + "px"; el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 860);
+  }
+  function flyBag(x, y) {
+    var g = $("#mygourd").getBoundingClientRect();
+    var tx = (g.left + g.width / 2) - x;
+    var ty = (g.top + g.height * .55) - y;
+    var el = document.createElement("div");
+    el.className = "mybag";
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.style.setProperty("--tx", tx.toFixed(0) + "px");
+    el.style.setProperty("--ty", ty.toFixed(0) + "px");
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 460);
+  }
+
+  function startSendLoop() {
+    clearInterval(P.sendTimer);
+    P.sendTimer = setInterval(async function () {
+      if (!P.joined) return;
+      if (P.taps === P.sent && P.tgm === P.sentMatch) return;
+      P.sent = P.taps; P.sentMatch = P.tgm;
+      try {
+        await SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), {
+          name: P.name, team: P.team, taps: P.taps, tgm: P.tgm, seen: Date.now()
+        });
+      } catch (e) {}
+    }, 150);
+  }
+
+  function showDone(m) {
+    if (P.doneShownMatch === num(m.matchId)) return;
+    P.doneShownMatch = num(m.matchId);
+    goView("done");
+    P.playing = false;
+    $("#pop-screen").classList.remove("on");
+    var rank = num(m["final_t" + P.team]) || rankOf(P.team);
+    var fill = m["fill_t" + P.team] != null ? num(m["fill_t" + P.team]) : fillOf(P.team);
+    var mine = rank === 1;
+    $("#d-emoji").textContent = mine ? "🏆" : rank && rank <= 3 ? "🎊" : "🎈";
+    $("#d-title").innerHTML = mine ? "<b>" + SR.esc(teamName(P.team)) + "</b> 우승!" :
+      (rank ? "<b>" + SR.esc(teamName(P.team)) + "</b> " + rank + "위" : SR.esc(teamName(P.team)));
+    $("#d-score").innerHTML = Math.round(fill * 100) + "<small>%</small>";
+    $("#d-who").textContent = rank ? ("우리 조 최종 " + rank + "위 · 참가 " + num((m.sizes || {})["t" + P.team]) + "명") : "우리 조 기록";
+    var all = [];
+    for (var k = 0; k < 6; k++) {
+      var rr = num(m["final_t" + k]);
+      if (rr) all.push({ team: k, rank: rr });
+    }
+    all.sort(function (a, b) { return a.rank - b.rank; });
+    $("#d-note").innerHTML = all.slice(0, 3).map(function (o) {
+      return (o.rank === 1 ? "🥇 " : o.rank === 2 ? "🥈 " : "🥉 ") + SR.esc(teamName(o.team));
+    }).join(" · ");
+    $("#d-wait").textContent = "다음 판은 진행자가 시작합니다.";
+    if (mine) { Sound.win(); vibrate([30, 60, 30]); }
+    else if (rank) Sound.lose();
+  }
+
+  function startPolling() {
+    clearTimeout(P.pollTimer);
+    (async function loop() {
+      try {
+        var m = await SR.dbGet(SR.roomPath(P.room, "meta"));
+        if (m) applyMeta(m);
+      } catch (e) {}
+      P.pollTimer = setTimeout(loop, 320);
+    })();
+  }
+
+  function renderTeams() {
+    var box = $("#teams");
+    var m = P.meta;
+    if (!m) return;
+    var cnt = Math.max(2, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
+    var saved = num(SR.ls.get(SR.LS.team, "0"));
+    if (P.team < 0 || P.team >= cnt) P.team = saved >= 0 && saved < cnt ? saved : 0;
+    box.innerHTML = "";
+    for (var i = 0; i < cnt; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.className = "team-btn" + (idx === P.team ? " on" : "");
+        b.style.setProperty("--tc", teamColor(idx));
+        b.innerHTML = "<i></i>" + SR.esc(teamName(idx));
+        b.addEventListener("click", function () {
+          P.team = idx;
+          SR.ls.set(SR.LS.team, idx);
+          Array.prototype.forEach.call(box.children, function (c, j) { c.classList.toggle("on", j === idx); });
+          applyTeamColor();
+          $("#w-team").textContent = teamName(idx);
+          $("#w-team2").textContent = teamName(idx);
+          Sound.init(); Sound.tone(620, .07, { gain: .08 });
+        });
+        box.appendChild(b);
+      })(i);
+    }
+    applyTeamColor();
+  }
+
+  function showJoinError(msg) {
+    $("#join-hint").textContent = "참여할 수 없어요";
+    var el = $("#join-msg");
+    el.className = "msg err on"; el.textContent = msg;
+    $("#btn-join").disabled = true;
+  }
+
+  async function join() {
+    var name = ($("#nick").value || "").trim().slice(0, 10);
+    if (!name) { $("#nick").focus(); return; }
+    P.name = name; SR.ls.set(SR.LS.nick, name);
+    Sound.init();
+    var btn = $("#btn-join"); btn.disabled = true; btn.textContent = "들어가는 중…";
+    if (!P.pid) {
+      P.pid = SR.ls.get(SR.LS.pid + P.room, "");
+      if (!P.pid) { P.pid = SR.uid(10); SR.ls.set(SR.LS.pid + P.room, P.pid); }
+    }
+    try {
+      await SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), {
+        name: P.name, team: P.team, taps: 0, tgm: 0, joinedAt: Date.now(), seen: Date.now()
+      });
+      SR.ls.set(SR.LS.room, P.room);
+      P.joined = true;
+      $("#w-name").textContent = P.name;
+      $("#w-avatar").textContent = P.name.slice(0, 1);
+      $("#w-team").textContent = teamName(P.team);
+      $("#w-team2").textContent = teamName(P.team);
+      applyTeamColor();
+      showWait("준비됐어요!", "진행자가 시작을 누르면<br>우리 조 박이 매달립니다.", "🎊");
+      requestWakeLock();
+      startPolling();
+      startSendLoop();
+      syncClock();
+      if (P.meta) applyMeta(P.meta);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "참여하기";
+      showJoinError(SR.errorText(e));
+    }
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator && !P.wakeLock) {
+        P.wakeLock = await navigator.wakeLock.request("screen");
+        P.wakeLock.addEventListener("release", function () { P.wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
+
+  async function boot() {
+    if (!P.room) { showJoinError("방 코드가 없어요. 진행 화면의 QR을 다시 찍어 주세요."); return; }
+    $("#nick").value = SR.ls.get(SR.LS.nick, "");
+    try {
+      var m = await SR.dbGet(SR.roomPath(P.room, "meta"));
+      if (!m) { showJoinError("방을 찾을 수 없어요. 진행자가 방을 열었는지 확인해 주세요."); return; }
+      if (m.game !== "pinata") { showJoinError("이 방은 '박 터뜨리기' 방이 아니에요."); return; }
+      P.meta = m;
+      renderTeams();
+      $("#join-hint").textContent = "참여할 수 있어요 · " + (num(m.teamCount) || 2) + "조 · 1인당 " + (num(m.target) || 14) + "번";
+      $("#btn-join").disabled = false; $("#btn-join").textContent = "참여하기";
+      syncClock(); startPolling();
+    } catch (e) { showJoinError(SR.errorText(e)); }
+  }
+
+  $("#btn-join").addEventListener("click", join);
+  $("#nick").addEventListener("keydown", function (e) { if (e.key === "Enter") join(); });
+  $("#btn-join").addEventListener("touchstart", function () { Sound.init(); }, { passive: true });
+  $("#throwbtn").addEventListener("click", throwBag);
+  $("#throwbtn").addEventListener("touchstart", function (e) { e.preventDefault(); throwBag(e.touches[0]); }, { passive: false });
+  $("#btn-pop-close").addEventListener("click", function () { $("#pop-screen").classList.remove("on"); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { requestWakeLock(); syncClock(); }
+  });
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  boot();
+})();
+</script>
+</body>
+</html>
