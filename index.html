@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="human">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>HI lab 흔들흔들 레이스 · 진행 화면</title>
+<style>
+/* ==========================================================================
+   0. 기본값
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  font-size: clamp(13px, 0.94vw + 0.5vh, 22px);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+               "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+:root {
+  --ink: #f2f6ff;
+  --muted: #93a2c4;
+  --dim: #6d7b9b;
+  --line: rgba(255,255,255,.10);
+  --line2: rgba(255,255,255,.06);
+  --card: rgba(255,255,255,.045);
+  --card2: rgba(255,255,255,.075);
+  --accent: #9ee37d;
+  --accent-ink: #10200c;
+  --gold: #ffd166;
+  --silver: #d7e0f0;
+  --bronze: #e0a273;
+  --hot: #ff5f7a;
+  --bg: #07130f;
+  --bg-deep: #030a07;
+  --track: #1b3527;
+  --track-line: rgba(255,255,255,.16);
+  --glow: rgba(158,227,125,.35);
+  --radius: 1.1rem;
+}
+html[data-theme="human"] {
+  --accent: #ff8a5c;
+  --accent-ink: #2a0d02;
+  --bg: #100c14;
+  --bg-deep: #060409;
+  --track: #6b2b20;
+  --track-line: rgba(255,235,225,.24);
+  --glow: rgba(255,138,92,.34);
+}
+html[data-theme="neon"] {
+  --accent: #4bf0ff;
+  --accent-ink: #04181c;
+  --bg: #05060d;
+  --bg-deep: #02030a;
+  --track: #101430;
+  --track-line: rgba(120,220,255,.28);
+  --glow: rgba(75,240,255,.4);
+  --gold: #ffe066;
+}
+html[data-theme="space"] {
+  --accent: #ffb057;
+  --accent-ink: #241002;
+  --bg: #070a1c;
+  --bg-deep: #030511;
+  --track: #141a38;
+  --track-line: rgba(255,190,120,.22);
+  --glow: rgba(255,176,87,.38);
+}
+
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input, textarea { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+
+/* ==========================================================================
+   1. 화면 틀
+   ========================================================================== */
+#app {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 12% -10%, var(--glow), transparent 55%),
+    radial-gradient(90% 70% at 100% 110%, rgba(255,255,255,.05), transparent 60%),
+    linear-gradient(160deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+#app::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px);
+  opacity: .6;
+  mix-blend-mode: overlay;
+}
+.screen {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  z-index: 2;
+  padding: clamp(14px, 2.2vh, 30px) clamp(16px, 2.6vw, 46px);
+  animation: fadeUp .32s ease both;
+}
+.screen.is-on { display: flex; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.brandmark {
+  font-weight: 800;
+  letter-spacing: .06em;
+  font-size: .78rem;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.brandmark span { opacity: .55; color: var(--ink); font-weight: 600; letter-spacing: .16em; }
+
+/* 공통 버튼 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45em;
+  padding: .72em 1.15em;
+  border-radius: .85em;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  font-weight: 650;
+  font-size: .95rem;
+  transition: transform .12s ease, background .18s ease, border-color .18s ease;
+  white-space: nowrap;
+}
+.btn:hover { background: rgba(255,255,255,.12); }
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #000));
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: 0 .5em 1.6em -.4em var(--glow), inset 0 1px 0 rgba(255,255,255,.4);
+  font-weight: 800;
+}
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: .5em .8em; font-size: .82rem; border-radius: .7em; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+
+/* ==========================================================================
+   2. 설정 화면
+   ========================================================================== */
+#scr-setup { gap: clamp(10px, 1.6vh, 22px); }
+.setup-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.setup-head .title-wrap { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; margin-top: .5rem; }
+.setup-head h1 {
+  font-size: clamp(2rem, 4.4vh, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.setup-head h1 b { color: var(--accent); }
+.setup-head .sub { color: var(--muted); font-size: .92rem; margin-top: .35rem; }
+.conn-chip {
+  display: inline-flex; align-items: center; gap: .5em;
+  padding: .45em .85em; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--card);
+  font-size: .8rem; font-weight: 650; color: var(--muted);
+}
+.conn-chip i { width: .55em; height: .55em; border-radius: 99px; background: var(--dim); box-shadow: 0 0 0 3px rgba(255,255,255,.05); }
+.conn-chip.on i { background: #46e39b; box-shadow: 0 0 0 3px rgba(70,227,155,.18); }
+.conn-chip.on { color: #c9f7e2; }
+
+.setup-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: clamp(9px, 1.3vh, 16px) clamp(10px, 1.1vw, 18px);
+  align-content: stretch;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.card {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card2), var(--card));
+  border-radius: var(--radius);
+  padding: clamp(.7rem, 1.6vh, 1.2rem) clamp(.9rem, 1.5vw, 1.35rem);
+  display: flex; flex-direction: column; justify-content: flex-start; gap: .72rem;
+  min-width: 0;
+  overflow: hidden;
+}
+.card h2 {
+  display: flex; align-items: center; gap: .5em;
+  font-size: .78rem; font-weight: 800; letter-spacing: .09em;
+  color: var(--muted); text-transform: uppercase;
+}
+.card h2 b {
+  display: inline-grid; place-items: center;
+  width: 1.45em; height: 1.45em; border-radius: .45em;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: .92em; letter-spacing: 0;
+}
+.card.off { opacity: .45; pointer-events: none; }
+.card .note { font-size: .78rem; color: var(--dim); line-height: 1.5; margin-top: auto; padding-top: .3rem; }
+
+/* 진행 방식 카드 */
+.mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.mode-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .1rem;
+  padding: .62rem .75rem .7rem; border-radius: .85rem;
+  border: 1.5px solid var(--line); background: rgba(0,0,0,.25);
+  text-align: left; transition: all .16s ease;
+}
+.mode-card .ico { font-size: 1.15rem; line-height: 1.2; }
+.mode-card b { font-size: .98rem; font-weight: 850; letter-spacing: -.02em; }
+.mode-card .sub { font-size: .72rem; color: var(--dim); font-weight: 650; line-height: 1.35; }
+.mode-card:hover { background: rgba(255,255,255,.07); }
+.mode-card.on { border-color: var(--accent); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px var(--accent); }
+.mode-card.on b { color: var(--accent); }
+.mode-card.on .sub { color: var(--muted); }
+
+/* 세그먼트 */
+.seg { display: flex; gap: .35rem; background: rgba(0,0,0,.28); padding: .28rem; border-radius: .8rem; border: 1px solid var(--line2); }
+.seg button {
+  flex: 1; padding: .6em .5em; border-radius: .6rem; font-weight: 700; font-size: .92rem;
+  color: var(--muted); transition: all .16s ease;
+}
+.seg button.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 .35em 1em -.35em var(--glow); }
+.seg.tight button { font-size: .84rem; padding: .5em .4em; }
+
+.chips-row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.chips-row .lbl { font-size: .78rem; color: var(--dim); margin-right: .2rem; font-weight: 650; }.chip-btn {
+  padding: .42em .78em; border-radius: 99px; border: 1px solid var(--line);
+  background: var(--card); font-size: .85rem; font-weight: 650; color: var(--muted);
+  transition: all .15s ease;
+}
+.chip-btn.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 800; }
+.chip-btn:hover:not(.on) { background: var(--card2); color: var(--ink); }
+
+.team-editor { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .38rem; }
+.team-editor input {
+  width: 100%; padding: .5em .6em; border-radius: .55rem;
+  background: rgba(0,0,0,.3); border: 1px solid var(--line2);
+  font-size: .85rem; font-weight: 650; min-width: 0;
+}
+.team-editor input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.team-editor input.hide { display: none; }
+
+/* 테마 카드 */
+.theme-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.theme-card {
+  position: relative; border-radius: .85rem; border: 1.5px solid var(--line);
+  background: rgba(0,0,0,.22); padding: .45rem .45rem .55rem; text-align: left;
+  display: flex; flex-direction: column; gap: .4rem; overflow: hidden;
+  transition: all .18s ease;
+}
+.theme-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 .6em 1.6em -.6em var(--glow); }
+.theme-card .prev { height: 6.2rem; border-radius: .5rem; position: relative; overflow: hidden; }
+.theme-card .nm { font-size: .84rem; font-weight: 750; display: flex; justify-content: space-between; align-items: center; gap: .3rem; }
+.theme-card .nm em { font-size: .66rem; font-style: normal; color: var(--dim); font-weight: 600; white-space: nowrap; }
+.prev-track {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52%;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border-top: 1px solid rgba(255,255,255,.18);
+}
+.prev-track::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 18%, rgba(255,255,255,.12) 18% 18.6%);
+}
+.theme-card .pv { position: absolute; bottom: .1rem; width: 3.3rem; height: 3.3rem; }
+.theme-card .pv svg { width: 100%; height: 100%; }
+.theme-card .pv1 { left: 14%; }
+.theme-card .pv2 { left: 58%; width: 2.8rem; height: 2.8rem; opacity: .92; }
+.prev.human { background: linear-gradient(180deg,#5d2a20,#2a110d); }
+.prev.animal { background: linear-gradient(180deg,#1a5236,#0b291a); }
+.prev.neon { background: linear-gradient(180deg,#12163c,#06071a); }
+.prev.space { background: radial-gradient(circle at 74% 26%, #2a3675, #05061a 72%); }
+.prev.space::after, .prev.neon::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 60% 46%, #fff, transparent), radial-gradient(1px 1px at 80% 20%, #fff, transparent);
+  opacity: .8;
+}
+
+/* 하단 바 */
+.setup-foot {
+  display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+  padding-top: .2rem;
+}
+.setup-foot .spacer { flex: 1; }
+.kbd-hint { font-size: .76rem; color: var(--dim); }
+.kbd-hint kbd {
+  font: inherit; padding: .1em .4em; border-radius: .35em;
+  border: 1px solid var(--line); background: rgba(255,255,255,.06);
+}
+
+/* ==========================================================================
+   3. 대기실
+   ========================================================================== */
+#scr-lobby { gap: clamp(10px, 1.6vh, 20px); }
+.lobby-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.lobby-top .left { display: flex; align-items: center; gap: .9rem; }
+.lobby-top h2 { font-size: clamp(1.2rem, 2.4vh, 1.9rem); font-weight: 900; letter-spacing: -.03em; }
+.lobby-top .room-pill {
+  display: inline-flex; align-items: center; gap: .55em;
+  padding: .35em .5em .35em .9em; border-radius: 99px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line);
+  font-size: .9rem; color: var(--muted); font-weight: 650;
+}
+.lobby-top .room-pill b { font-size: 1.15rem; letter-spacing: .16em; color: var(--ink); font-weight: 900; }
+.mode-pill {
+  display: inline-flex; align-items: center; gap: .4em;
+  padding: .35em .8em; border-radius: 99px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: .82rem; font-weight: 850; letter-spacing: -.01em;
+}
+.lobby-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 34%) 1fr; gap: clamp(12px, 1.8vw, 28px); }
+.qr-card {
+  border: 1px solid var(--line); border-radius: 1.3rem; background: rgba(255,255,255,.05);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .7rem; padding: clamp(.8rem, 1.8vh, 1.4rem);
+  position: relative; overflow: hidden;
+}
+.qr-card::before {
+  content: ""; position: absolute; inset: -30%;
+  background: radial-gradient(closest-side, var(--glow), transparent 70%);
+  opacity: .45; pointer-events: none;
+}
+.qr {
+  width: min(46vh, 400px); aspect-ratio: 1; background: #fff; border-radius: .9rem;
+  padding: .7rem; display: grid; place-items: center;
+  box-shadow: 0 1.2em 3em -1em rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.6);
+  position: relative;
+}
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr-hint { font-size: .84rem; color: var(--muted); font-weight: 650; text-align: center; line-height: 1.45; }
+.qr-hint b { color: var(--accent); }
+.qr-url {
+  font-size: .72rem; color: var(--dim); word-break: break-all; text-align: center;
+  max-width: 100%; line-height: 1.4;
+}
+
+.roster-wrap {
+  border: 1px solid var(--line); border-radius: 1.3rem; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+}
+.join-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: clamp(.7rem,1.4vh,1.1rem) clamp(.9rem,1.4vw,1.4rem);
+  border-bottom: 1px solid var(--line2);
+}
+.join-count { display: flex; align-items: baseline; gap: .4rem; }
+.join-count b { font-size: clamp(2.2rem, 5vh, 3.6rem); font-weight: 900; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.join-count b.bump { animation: bump .35s ease; }
+@keyframes bump { 40% { transform: scale(1.14); color: var(--accent); } }
+.join-count span { color: var(--muted); font-weight: 700; font-size: .95rem; }
+.join-bar .right { display: flex; gap: .5rem; align-items: center; }
+.roster { flex: 1; overflow-y: auto; padding: clamp(.6rem,1.2vh,1rem) clamp(.9rem,1.4vw,1.4rem); }
+.roster-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .55rem; align-content: start; }
+.team-col { border-radius: .85rem; border: 1px solid var(--line2); background: rgba(0,0,0,.2); padding: .55rem .6rem; min-height: 3.2rem; }
+.team-col h3 {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .82rem; font-weight: 800; margin-bottom: .45rem; color: var(--accent);
+}
+.team-col h3 i { font-style: normal; color: var(--dim); font-size: .74rem; font-weight: 650; }
+.team-col .members { display: flex; flex-wrap: wrap; gap: .28rem; }
+.chip {
+  padding: .3em .62em; border-radius: 99px; font-size: .8rem; font-weight: 650;
+  background: rgba(255,255,255,.1); border: 1px solid var(--line2);
+  animation: chipIn .28s cubic-bezier(.2,1.5,.5,1) both;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@keyframes chipIn { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.roster-empty { color: var(--dim); font-size: .9rem; text-align: center; padding: 2rem 1rem; line-height: 1.7; }
+.lobby-foot { display: flex; align-items: center; gap: .6rem; }
+.lobby-foot .spacer { flex: 1; }
+.live-badge {
+  display: inline-flex; align-items: center; gap: .45em;
+  font-size: .76rem; font-weight: 800; letter-spacing: .12em; color: #ff9db0;
+}
+.live-badge i { width: .5em; height: .5em; border-radius: 99px; background: #ff5f7a; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* ==========================================================================
+   4. 레이스
+   ========================================================================== */
+#scr-race { padding: clamp(8px,1.4vh,18px) clamp(14px,2vw,32px) clamp(8px,1.2vh,14px); gap: .5rem; }
+.race-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.race-top .side { display: flex; align-items: center; gap: .7rem; min-width: 12rem; }
+.race-top .side.right { justify-content: flex-end; }
+.race-title { font-size: .82rem; font-weight: 800; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.race-clock {
+  display: flex; flex-direction: column; align-items: center; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.race-clock b { font-size: clamp(1.9rem, 4.6vh, 3.3rem); font-weight: 900; letter-spacing: -.04em; }
+.race-clock span { font-size: .7rem; letter-spacing: .14em; color: var(--dim); font-weight: 750; margin-top: .2em; }
+.race-clock.warn b { color: var(--gold); }
+.race-clock.danger b { color: var(--hot); animation: pulseT .6s infinite; }
+@keyframes pulseT { 50% { transform: scale(1.07); } }
+.icon-btn {
+  width: 2.4em; height: 2.4em; display: grid; place-items: center;
+  border-radius: .7em; background: var(--card); border: 1px solid var(--line);
+  font-size: .9rem; transition: all .15s ease;
+}
+.icon-btn:hover { background: var(--card2); }
+
+.track {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(3px, .55vh, 8px);
+  position: relative;
+  padding-left: 8.5rem;
+  --rsize: 3.6rem;
+}
+.track[data-lanes="2"] { --rsize: 6.2rem; }
+.track[data-lanes="3"] { --rsize: 5.6rem; }
+.track[data-lanes="4"] { --rsize: 5.1rem; }
+.track[data-lanes="5"] { --rsize: 4.1rem; }
+.track[data-lanes="6"] { --rsize: 3.7rem; }
+.track[data-lanes="7"] { --rsize: 3.3rem; }
+.track[data-lanes="8"] { --rsize: 3rem; }
+.track::before {
+  content: ""; position: absolute; left: 8.5rem; right: 0; top: 4%; bottom: 4%;
+  border-radius: 1rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--track-line) calc(10% - 1px) 10%),
+    linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.18));
+  border: 1px solid var(--line2);
+  opacity: .55;
+  pointer-events: none;
+}
+.track .finish {
+  position: absolute; right: 0; top: 3%; bottom: 3%; width: .55rem; border-radius: .2rem;
+  background-image: repeating-conic-gradient(#fff 0 25%, #1a1a1a 0 50%);
+  background-size: .55rem .55rem;
+  box-shadow: 0 0 1.6em rgba(255,255,255,.35);
+  z-index: 3;
+}
+.track .startline {
+  position: absolute; left: 8.5rem; top: 3%; bottom: 3%; width: 2px;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.5) 0 6px, transparent 6px 12px);
+  opacity: .5; z-index: 3;
+}
+.track .flag-label {
+  position: absolute; left: 50%; bottom: calc(100% + .3rem); transform: translateX(-50%);
+  font-size: .62rem; font-weight: 850; letter-spacing: .1em; color: var(--muted);
+}
+.lane { position: relative; display: flex; align-items: center; min-height: 0; flex: 1; z-index: 2; }
+.lane-head {
+  position: absolute; left: -8.5rem; width: 8rem;
+  display: grid; grid-template-columns: 1.55rem 1fr; grid-template-rows: auto auto;
+  column-gap: .4rem; align-items: center;
+}
+.lane-head .rk {
+  grid-row: 1 / span 2;
+  width: 1.55rem; height: 1.55rem; border-radius: .5rem; display: grid; place-items: center;
+  font-size: .82rem; font-weight: 900; background: rgba(255,255,255,.1); color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lane-head .rk.p1 { background: var(--gold); color: #3a2703; }
+.lane-head .rk.p2 { background: var(--silver); color: #2a3244; }
+.lane-head .rk.p3 { background: var(--bronze); color: #3a1f08; }
+.lane-head .nm {
+  font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.15;
+}
+.lane-head .vl { font-size: .74rem; color: var(--dim); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lane-track {
+  position: relative; flex: 1; height: 100%; display: flex; align-items: center;
+  border-bottom: 1px dashed rgba(255,255,255,.07);
+}
+.lane:last-child .lane-track { border-bottom: 0; }
+.runner {
+  position: absolute;
+  left: calc(var(--p, 0) * (100% - var(--rsize)));
+  width: var(--rsize); height: var(--rsize);
+  transform: translateY(-50%); top: 50%;
+  will-change: left;
+  display: grid; place-items: center;
+  filter: drop-shadow(0 .35em .5em rgba(0,0,0,.55));
+  transition: left .06s linear;
+}
+.runner .speed {
+  position: absolute; inset: auto 100% 50% auto; width: 1.9rem; height: .18rem;
+  background: linear-gradient(270deg, rgba(255,255,255,.3), transparent);
+  border-radius: 99px; opacity: 0; transition: opacity .2s; filter: blur(1px);
+}
+.runner.moving .speed { opacity: 1; }
+.runner svg { width: 100%; height: 100%; overflow: visible; }
+.runner .bob { animation: bob .42s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes bob { 50% { transform: translateY(-1.6px) rotate(-1.2deg); } }
+.runner .leg-f, .runner .leg-b { transform-box: view-box; transform-origin: 34px 47px; animation: legswing .34s ease-in-out infinite alternate; }
+.runner .leg-b { transform-origin: 20px 47px; animation-delay: -.17s; }
+@keyframes legswing { from { transform: rotate(-19deg); } to { transform: rotate(19deg); } }
+.runner .swing {
+  transform-box: view-box;
+  animation: swing 0.3s ease-in-out infinite alternate;
+}
+.runner .swing.d2 { animation-delay: -.15s; }
+.runner .swing.arm { animation: swing2 0.3s ease-in-out infinite alternate; }
+.runner .swing.arm.d2 { animation-delay: -.15s; }
+@keyframes swing { from { transform: rotate(-27deg); } to { transform: rotate(27deg); } }
+@keyframes swing2 { from { transform: rotate(24deg); } to { transform: rotate(-22deg); } }
+.runner .wheel { transform-box: fill-box; transform-origin: center; animation: spin .38s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.runner .flame { transform-box: fill-box; transform-origin: right center; animation: flick .1s infinite alternate; }
+@keyframes flick { from { transform: scaleX(.82) scaleY(.9); opacity: .85; } to { transform: scaleX(1.12) scaleY(1.05); opacity: 1; } }
+.lane.lead .lane-head .nm { color: var(--accent); }
+.lane.lead .runner { filter: drop-shadow(0 0 .7em var(--glow)) drop-shadow(0 .35em .5em rgba(0,0,0,.5)); }
+
+.race-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 .2rem; }
+.race-foot .tip { font-size: .88rem; color: var(--muted); font-weight: 700; }
+.race-foot .tip b { color: var(--accent); }
+.race-foot .meta { font-size: .78rem; color: var(--dim); font-weight: 650; display: flex; gap: .9rem; }
+
+/* 카운트다운 */
+#countdown {
+  position: absolute; inset: 0; display: none; place-items: center; z-index: 30;
+  background: radial-gradient(closest-side, rgba(0,0,0,.78), rgba(0,0,0,.55) 70%, rgba(0,0,0,.35));
+  backdrop-filter: blur(1.5px);
+}
+#countdown.on { display: grid; }
+#countdown .num {
+  font-size: clamp(6rem, 30vh, 22rem); font-weight: 900; letter-spacing: -.06em;
+  line-height: 1; color: #fff; text-align: center;
+  text-shadow: 0 0 .35em var(--glow), 0 .08em .3em rgba(0,0,0,.6);
+  animation: countPop .5s cubic-bezier(.2,1.4,.4,1) both;
+}
+#countdown .num.go { color: var(--accent); font-size: clamp(5rem, 24vh, 18rem); }
+@keyframes countPop { 0% { transform: scale(1.9); opacity: 0; filter: blur(6px); } 55% { opacity: 1; filter: blur(0); transform: scale(1); } 100% { transform: scale(.96); } }
+#countdown .hint {
+  position: absolute; bottom: 14%; left: 0; right: 0; text-align: center;
+  font-size: 1rem; font-weight: 750; color: var(--muted); letter-spacing: .02em;
+}
+
+/* ==========================================================================
+   5. 시상대
+   ========================================================================== */
+#scr-podium { gap: clamp(8px,1.4vh,18px); }
+.podium-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: relative; z-index: 81; }
+.podium-head h2 { font-size: clamp(1.5rem, 3.4vh, 2.6rem); font-weight: 900; letter-spacing: -.04em; }
+.podium-head .sub { color: var(--muted); font-size: .88rem; font-weight: 650; margin-top: .2rem; }
+.podium-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(240px, 27%); gap: clamp(12px, 1.8vw, 26px); }
+.steps {
+  display: grid; grid-template-columns: 1fr 1.14fr 1fr; align-items: end;
+  gap: clamp(8px, 1vw, 16px); padding: 0 .4rem .1rem;
+  height: 100%; min-height: 0;
+}
+.step { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .45rem; min-width: 0; }
+.step .who {
+  display: flex; flex-direction: column; align-items: center; gap: .18rem; margin-bottom: .2rem; text-align: center;
+  max-width: 100%;
+}
+.step .who .avatar { width: clamp(2.6rem, 6.4vh, 4.6rem); height: clamp(2.6rem, 6.4vh, 4.6rem); }
+.step .who .avatar svg { width: 100%; height: 100%; }
+.step .who .nm { font-size: clamp(.95rem, 1.7vh, 1.3rem); font-weight: 850; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.step .who .vl { font-size: .82rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.step .blk {
+  width: 100%; border-radius: .9rem .9rem .35rem .35rem; flex: 0 0 auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .2rem;
+  padding-top: .55rem; position: relative; overflow: hidden;
+  animation: rise .7s cubic-bezier(.2,1,.3,1) both;
+  transform-origin: bottom center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 1.2em 3em -1em rgba(0,0,0,.7);
+}
+@keyframes rise { from { transform: scaleY(.02); opacity: .2; } to { transform: none; opacity: 1; } }
+.step .blk .medal { font-size: clamp(1.2rem, 2.6vh, 2rem); }
+.step .blk .place { font-size: clamp(1.5rem, 4vh, 3rem); font-weight: 900; line-height: 1; }
+.step.s1 .blk { height: 78%; background: linear-gradient(180deg, #ffe08a, #d9a520); color: #3a2703; }
+.step.s2 .blk { height: 57%; background: linear-gradient(180deg, #eef4ff, #aab8cf); color: #232c3d; }
+.step.s3 .blk { height: 43%; background: linear-gradient(180deg, #f0c09a, #b4764a); color: #3a1f08; }
+.step.s1 { animation-delay: .35s; }
+.step.s2 { animation-delay: .1s; }
+.step.s3 { animation-delay: .2s; }
+.step .crown { position: absolute; top: -.1em; right: .3em; font-size: 1.6rem; animation: bob 1.6s infinite; }
+
+.side-panel { display: flex; flex-direction: column; gap: clamp(6px,.9vh,12px); min-height: 0; }
+.mvp {
+  border-radius: 1.1rem; padding: .85rem 1rem;
+  background: linear-gradient(150deg, rgba(255,209,102,.22), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,209,102,.4);
+  display: flex; flex-direction: column; gap: .2rem;
+  position: relative; overflow: hidden;
+}
+.mvp .lbl { font-size: .74rem; font-weight: 850; letter-spacing: .12em; color: var(--gold); }
+.mvp .nm { font-size: clamp(1.1rem, 2.4vh, 1.7rem); font-weight: 900; letter-spacing: -.03em; display: flex; align-items: center; gap: .4em; }
+.mvp .vl { font-size: .86rem; color: var(--muted); font-weight: 700; }
+.mvp .crown-big { position: absolute; right: .5rem; top: .35rem; font-size: 2rem; opacity: .8; animation: bob 2s infinite; }
+.full-rank {
+  list-style: none; margin: 0; padding: .3rem;
+  border: 1px solid var(--line2); border-radius: 1rem; background: rgba(0,0,0,.22);
+  overflow-y: auto; flex: 1; min-height: 0;
+}
+.full-rank li {
+  display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .5rem; align-items: center;
+  padding: .38rem .5rem; border-radius: .5rem; font-size: .84rem;
+}
+.full-rank li:nth-child(odd) { background: rgba(255,255,255,.03); }
+.full-rank li b { color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; }
+.full-rank li span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.full-rank li i { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; font-weight: 700; }
+.full-rank li.me { background: rgba(255,255,255,.09); }
+.podium-foot { display: flex; gap: .6rem; align-items: center; }
+.podium-foot .spacer { flex: 1; }
+
+/* ==========================================================================
+   6. 모달 / 토스트
+   ========================================================================== */
+.modal {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center;
+  background: rgba(2,4,10,.72); backdrop-filter: blur(6px);
+  padding: 1.2rem;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  width: min(680px, 100%); max-height: 88vh; overflow-y: auto;
+  background: linear-gradient(180deg, #141a26, #0c1119);
+  border: 1px solid var(--line); border-radius: 1.2rem;
+  padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .8rem;
+  box-shadow: 0 2em 5em -1em #000;
+}
+.modal-card h2 { font-size: 1.16rem; font-weight: 900; letter-spacing: -.02em; }
+.modal-card p { font-size: .88rem; color: var(--muted); line-height: 1.65; }
+.modal-card ol { margin: .1rem 0 .1rem 1.1rem; padding: 0; font-size: .86rem; color: var(--muted); line-height: 1.75; }
+.modal-card textarea {
+  width: 100%; min-height: 5.2rem; resize: vertical;
+  background: rgba(0,0,0,.4); border: 1px solid var(--line); border-radius: .7rem;
+  padding: .7rem .8rem; font-size: .84rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1.5;
+}
+.modal-card textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.modal-card pre {
+  background: rgba(0,0,0,.45); border: 1px solid var(--line2); border-radius: .6rem;
+  padding: .6rem .7rem; font-size: .76rem; line-height: 1.55; overflow-x: auto; margin: .35rem 0 0;
+  color: #c6d4ee;
+}
+.modal-card details summary { cursor: pointer; font-size: .84rem; color: var(--muted); font-weight: 700; }
+.modal-msg { font-size: .84rem; font-weight: 700; min-height: 1.2em; }
+.modal-msg.ok { color: #6ee7b7; }
+.modal-msg.err { color: #ff8fa3; white-space: pre-line; }
+.modal-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.modal-foot { display: flex; justify-content: flex-end; gap: .5rem; padding-top: .2rem; }
+
+#toast {
+  position: fixed; left: 50%; bottom: 6%; transform: translate(-50%, 1.2rem);
+  background: rgba(12,16,24,.94); border: 1px solid var(--line); color: var(--ink);
+  padding: .7em 1.2em; border-radius: 99px; font-size: .88rem; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 100;
+  box-shadow: 0 1em 2.5em -0.8em #000; max-width: 80vw; text-align: center;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+#errbar {
+  position: fixed; left: 50%; top: .8rem; transform: translateX(-50%);
+  background: rgba(70,16,28,.96); border: 1px solid #ff5f7a; color: #ffd7de;
+  padding: .55em 1em; border-radius: .7rem; font-size: .82rem; font-weight: 700;
+  z-index: 95; max-width: min(860px, 92vw); display: none; gap: .7rem; align-items: center;
+  box-shadow: 0 1em 2.5em -.8em #000;
+}
+#errbar.on { display: flex; }
+#errbar button { text-decoration: underline; font-weight: 800; }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+/* 작은 화면(노트북 1280x720 등) 보정 */
+@media (max-height: 780px) {
+  .theme-card .prev { height: 4.2rem; }
+  .theme-card .pv { width: 2.4rem; height: 2.4rem; }
+  .theme-card .pv2 { width: 2.1rem; height: 2.1rem; }
+}
+@media (max-height: 700px) {
+  html { font-size: clamp(11px, 0.78vw + 0.36vh, 16px); }
+  .card { gap: .45rem; }
+  .theme-card .prev { height: 2.4rem; }
+  .qr { width: min(28vh, 240px); }
+}
+@media (max-aspect-ratio: 4/3) {
+  .lobby-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .qr-card { flex-direction: row; justify-content: flex-start; gap: 1rem; }
+  .qr { width: min(22vh, 200px); }
+  .setup-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 설정 ================= -->
+  <section class="screen is-on" id="scr-setup">
+    <div class="setup-head">
+      <div>
+        <div class="brandmark">HI lab <span>WORKSHEET GAME</span></div>
+        <div class="title-wrap">
+          <h1>흔들흔들 <b>레이스</b></h1>
+          <span class="sub">휴대폰을 흔들어 달리는 단체 레이스 · 40명도 한 화면에</span>
+        </div>
+      </div>
+      <div class="conn-chip" id="conn-chip"><i></i><span>Firebase 미설정</span></div>
+    </div>
+
+    <div class="setup-grid">
+      <section class="card">
+        <h2><b>1</b> 진행 방식</h2>
+        <div class="mode-cards" id="seg-mode">
+          <button class="mode-card on" data-v="team">
+            <span class="ico">👥</span>
+            <b>조별 대항전</b>
+            <span class="sub">2~8개 조로 나눠 겨루기</span>
+          </button>
+          <button class="mode-card" data-v="solo">
+            <span class="ico">🙋</span>
+            <b>개인전</b>
+            <span class="sub">전원 개인 순위로 겨루기</span>
+          </button>
+        </div>
+        <div id="team-box">
+          <div class="chips-row" style="margin-bottom:.45rem">
+            <span class="lbl">팀 수</span>
+            <span id="team-counts" style="display:flex;gap:.3rem;flex-wrap:wrap"></span>
+          </div>
+          <div class="chips-row" style="margin-bottom:.5rem">
+            <span class="lbl">이름</span>
+            <button class="chip-btn on" data-preset="jo">1조~8조</button>
+            <button class="chip-btn" data-preset="disc">DISC</button>
+            <button class="chip-btn" data-preset="color">컬러</button>
+          </div>
+          <div class="team-editor" id="team-editor"></div>
+        </div>
+        <p class="note" id="mode-note">팀을 나눠 팀 평균으로 겨룹니다. 인원이 달라도 공평해요.</p>
+      </section>
+
+      <section class="card">
+        <h2><b>2</b> 테마</h2>
+        <div class="theme-list" id="theme-list">
+          <button class="theme-card on" data-theme="human">
+            <div class="prev human" id="prev-human"><div class="prev-track"></div><span class="pv pv2"></span><span class="pv pv1"></span></div>
+            <div class="nm">사람 레이스 <em>🏃</em></div>
+          </button>
+          <button class="theme-card" data-theme="animal">
+            <div class="prev animal" id="prev-animal"><div class="prev-track"></div><span class="pv pv2"></span><span class="pv pv1"></span></div>
+            <div class="nm">동물 레이스 <em>🦁</em></div>
+          </button>
+          <button class="theme-card" data-theme="neon">
+            <div class="prev neon" id="prev-neon"><div class="prev-track"></div><span class="pv pv2"></span><span class="pv pv1"></span></div>
+            <div class="nm">네온 스포츠카 <em>🏎️</em></div>
+          </button>
+          <button class="theme-card" data-theme="space">
+            <div class="prev space" id="prev-space"><div class="prev-track"></div><span class="pv pv2"></span><span class="pv pv1"></span></div>
+            <div class="nm">우주 로켓 <em>🚀</em></div>
+          </button>
+        </div>
+        <p class="note">참가자 화면 색과 캐릭터도 테마에 맞춰 바뀝니다.</p>
+      </section>
+
+      <section class="card">
+        <h2><b>3</b> 경기 방식</h2>
+        <div class="seg" id="seg-rule">
+          <button data-v="time" class="on">시간 제한</button>
+          <button data-v="distance">목표 거리</button>
+        </div>
+        <div class="chips-row" id="rule-time">
+          <button class="chip-btn" data-sec="15">15초</button>
+          <button class="chip-btn on" data-sec="20">20초</button>
+          <button class="chip-btn" data-sec="30">30초</button>
+        </div>
+        <div class="chips-row" id="rule-distance" style="display:none">
+          <button class="chip-btn" data-target="120">가볍게 120회</button>
+          <button class="chip-btn on" data-target="200">표준 200회</button>
+          <button class="chip-btn" data-target="300">도전 300회</button>
+        </div>
+        <p class="note" id="rule-note">제한 시간이 끝날 때 가장 멀리 간 팀이 우승!</p>
+      </section>
+
+      <section class="card" id="card-scoring">
+        <h2><b>4</b> 팀 점수 계산</h2>
+        <div class="seg tight" id="seg-scoring">
+          <button data-v="avg" class="on">팀 평균 (공평)</button>
+          <button data-v="sum">팀 합산</button>
+        </div>
+        <p class="note" id="scoring-note">팀 인원이 달라도 공평하도록 <b>1인당 평균</b>으로 계산합니다.</p>
+        <div class="chips-row" style="margin-top:auto">
+          <button class="chip-btn" id="btn-sound">🔊 소리 켜짐</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="setup-foot">
+      <button class="btn" id="btn-fb">⚙️ Firebase 연결 설정</button>
+      <button class="btn" id="btn-demo">🧪 데모로 먼저 해보기</button>
+      <div class="spacer"></div>
+      <span class="kbd-hint"><kbd>Space</kbd> 시작 · <kbd>M</kbd> 소리 · <kbd>F</kbd> 전체화면</span>
+      <button class="btn primary" id="btn-live">🚦 라이브 방 열기</button>
+    </div>
+  </section>
+
+  <!-- ================= 대기실 ================= -->
+  <section class="screen" id="scr-lobby">
+    <div class="lobby-top">
+      <div class="left">
+        <div class="brandmark">HI lab</div>
+        <h2>참가자를 기다리는 중</h2>
+        <div class="room-pill">방 코드 <b id="room-code">----</b></div>
+        <span class="mode-pill" id="lobby-mode">조별 · 4개 조</span>
+      </div>
+      <div class="right" style="display:flex;gap:.5rem;align-items:center">
+        <button class="icon-btn" id="btn-mute2" title="소리 (M)">🔊</button>
+        <button class="btn small ghost" id="btn-lobby-settings">⚙️ 설정</button>
+      </div>
+    </div>
+    <div class="lobby-body">
+      <div class="qr-card">
+        <div class="qr" id="qr"></div>
+        <div class="qr-hint">휴대폰 <b>카메라</b>로 QR을 찍어 참여하세요</div>
+        <div class="qr-url" id="qr-url"></div>
+        <button class="btn small" id="btn-copy">🔗 링크 복사</button>
+      </div>
+      <div class="roster-wrap">
+        <div class="join-bar">
+          <div class="join-count"><b id="join-n">0</b><span>명 참가</span></div>
+          <div class="right">
+            <span class="live-badge"><i></i>LIVE</span>
+          </div>
+        </div>
+        <div class="roster" id="roster">
+          <div class="roster-empty">아직 참가자가 없어요.<br>QR을 띄워 두고 기다려 주세요.</div>
+        </div>
+      </div>
+    </div>
+    <div class="lobby-foot">
+      <span class="kbd-hint">참가자가 들어오면 <kbd>Space</kbd> 로 바로 시작할 수 있어요.</span>
+      <div class="spacer"></div>
+      <button class="btn small ghost" id="btn-lobby-reset">참가자 비우기</button>
+      <button class="btn primary" id="btn-start" disabled>시작하기 →</button>
+    </div>
+  </section>
+
+  <!-- ================= 레이스 ================= -->
+  <section class="screen" id="scr-race">
+    <div class="race-top">
+      <div class="side">
+        <div class="race-title">HI lab · 흔들흔들 레이스</div>
+      </div>
+      <div class="race-clock" id="race-clock"><b>0:20</b><span>남은 시간</span></div>
+      <div class="side right">
+        <button class="icon-btn" id="btn-mute3" title="소리 (M)">🔊</button>
+        <button class="icon-btn" id="btn-stop" title="경기 끝내기">⏹</button>
+      </div>
+    </div>
+    <div class="track" id="track"><div class="finish"></div></div>
+    <div class="race-foot">
+      <div class="tip" id="race-tip">휴대폰을 <b>흔들어</b> 주세요!</div>
+      <div class="meta">
+        <span id="race-count">0명 참가</span>
+        <span id="race-rule"></span>
+      </div>
+    </div>
+    <div id="countdown"><div class="num">3</div><div class="hint">휴대폰을 잡고 준비하세요!</div></div>
+  </section>
+
+  <!-- ================= 시상대 ================= -->
+  <section class="screen" id="scr-podium">
+    <div class="podium-head">
+      <div>
+        <h2 id="podium-title">🏆 결과 발표</h2>
+        <div class="sub" id="podium-sub">수고하셨습니다!</div>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="icon-btn" id="btn-mute4" title="소리 (M)">🔊</button>
+      </div>
+    </div>
+    <div class="podium-body">
+      <div class="steps" id="steps"></div>
+      <aside class="side-panel">
+        <div class="mvp" id="mvp">
+          <div class="lbl">오늘의 흔들기 왕 · MVP</div>
+          <div class="nm" id="mvp-name">—</div>
+          <div class="vl" id="mvp-value">—</div>
+        </div>
+        <ol class="full-rank" id="full-rank"></ol>
+      </aside>
+    </div>
+    <div class="podium-foot">
+      <button class="btn" id="btn-settings">⚙️ 설정으로</button>
+      <div class="spacer"></div>
+      <span class="kbd-hint"><kbd>Space</kbd> 한 번 더</span>
+      <button class="btn primary" id="btn-again">🔁 같은 방에서 다시 하기</button>
+    </div>
+  </section>
+</div>
+
+<!-- ================= Firebase 설정 모달 ================= -->
+<div class="modal" id="modal-fb" hidden>
+  <div class="modal-card">
+    <h2>Firebase 연결 설정</h2>
+    <p>
+      라이브 모드에서는 참가자 휴대폰과 점수를 주고받아야 해서 Firebase Realtime Database 하나가 필요합니다.
+      무료(Spark) 요금제로 충분하고, 만드는 데 3분이면 됩니다. 자세한 순서는
+      <b>README_사용가이드.md</b> 2번 항목을 봐 주세요.
+    </p>
+    <ol>
+      <li><a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> → 새 프로젝트</li>
+      <li>빌드 → <b>Realtime Database</b> → 데이터베이스 만들기 (위치: Singapore)</li>
+      <li><b>규칙</b> 탭에 아래 규칙 붙여넣기 → 게시</li>
+      <li>데이터 탭 위의 주소(<code>https://…firebasedatabase.app</code>)를 복사해 아래에 붙여넣기</li>
+    </ol>
+    <details>
+      <summary>복사할 보안 규칙 보기</summary>
+      <pre>{
+  "rules": {
+    "rooms": {
+      "$room": { ".read": true, ".write": true }
+    }
+  }
+}</pre>
+    </details>
+    <textarea id="fb-input" spellcheck="false" placeholder="https://hi-lab-race-default-rtdb.asia-southeast1.firebasedatabase.app&#10;또는 firebaseConfig 전체를 그대로 붙여넣어도 됩니다."></textarea>
+    <div class="modal-row">
+      <button class="btn small" id="fb-test">연결 테스트</button>
+      <button class="btn small ghost" id="fb-clear">저장된 주소 지우기</button>
+    </div>
+    <p class="modal-msg" id="fb-msg"></p>
+    <div class="modal-foot">
+      <button class="btn ghost" id="fb-cancel">닫기</button>
+      <button class="btn primary" id="fb-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="errbar"><span id="errbar-text"></span><button id="errbar-btn">설정 열기</button></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SR = window.SR;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var CD_MS = 3600;                     // 3·2·1·GO 총 길이
+  var COLORS = ["#ff7b7b", "#4bc0ff", "#8b5cf6", "#ffd166", "#4be3a3", "#ff9f43", "#7ee0f2", "#f78fb3"];
+  var DEFAULTS = {
+    mode: "team", teamCount: 4,
+    teamNames: ["1조", "2조", "3조", "4조", "5조", "6조", "7조", "8조"],
+    preset: "jo", theme: "human", ruleType: "time",
+    seconds: 20, target: 200, scoring: "avg"
+  };
+
+  var S = {
+    settings: Object.assign({}, DEFAULTS, SR.ls.json(SR.LS.settings, {})),
+    phase: "setup",           // setup | lobby | countdown | racing | finishing | podium
+    mode: "demo",             // demo | live
+    room: "",
+    roomData: { meta: null, players: {} },
+    source: null,
+    raceId: 1,
+    startAt: 0, endAt: 0,
+    laneEls: {}, laneState: {}, soloKeys: [],
+    units: [], result: null,
+    pollTimer: 0, raf: 0, polling: false,
+    beatTimer: 0,
+    sound: SR.ls.get(SR.LS.sound, "1") !== "0",
+    tickTimer: 0, confettiUntil: 0, finishGuard: false,
+    rosterSig: "", lastJoinCount: 0
+  };
+  window.SRGame = { state: S };
+
+  /* ======================================================================
+     공용 도우미
+     ====================================================================== */
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function toList(v) {
+    if (!v) return [];
+    if (Array.isArray(v)) return v.filter(function (x) { return x !== null && x !== undefined; });
+    return Object.keys(v).sort(function (a, b) {
+      var na = Number(a), nb = Number(b);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return a < b ? -1 : 1;
+    }).map(function (k) { return v[k]; }).filter(function (x) { return x !== null && x !== undefined; });
+  }
+  function toast(msg, ms) {
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2400);
+  }
+  function showErr(msg) {
+    $("#errbar-text").textContent = msg;
+    $("#errbar").classList.add("on");
+  }
+  function hideErr() { $("#errbar").classList.remove("on"); }
+
+  /* ======================================================================
+     소리 (Web Audio 합성, 외부 파일 없음)
+     ====================================================================== */
+  var Sound = {
+    ctx: null, master: null, noiseBuf: null,
+    init: function () {
+      try {
+        if (this.ctx) {
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          return;
+        }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = S.sound ? 0.9 : 0.0001;
+        this.master.connect(this.ctx.destination);
+      } catch (e) { this.ctx = null; }
+    },
+    setOn: function (on) {
+      S.sound = !!on;
+      SR.ls.set(SR.LS.sound, S.sound ? "1" : "0");
+      if (this.master) this.master.gain.value = S.sound ? 0.9 : 0.0001;
+      syncSoundBtn();
+    },
+    tone: function (freq, dur, opt) {
+      if (!this.ctx || !this.master) return;
+      opt = opt || {};
+      var t = this.ctx.currentTime + (opt.delay || 0);
+      var osc = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      osc.type = opt.type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      if (opt.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t + dur);
+      var peak = opt.gain == null ? 0.16 : opt.gain;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + (opt.attack || 0.012));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + dur + 0.03);
+    },
+    burst: function (dur, opt) {
+      if (!this.ctx || !this.master) return;
+      opt = opt || {};
+      var ctx = this.ctx;
+      if (!this.noiseBuf) {
+        var len = Math.floor(ctx.sampleRate * 1.5);
+        this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = this.noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      var f = ctx.createBiquadFilter();
+      f.type = opt.filter || "bandpass";
+      f.frequency.value = opt.freq || 1400;
+      f.Q.value = opt.q || 0.9;
+      var g = ctx.createGain();
+      var t = ctx.currentTime + (opt.delay || 0);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(opt.gain || 0.1, t + (opt.attack || 0.06));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + dur + 0.06);
+    },
+    countTick: function () { this.tone(720, 0.16, { type: "square", gain: 0.1 }); },
+    go: function () {
+      this.tone(1046, 0.5, { type: "triangle", gain: 0.2 });
+      this.tone(1568, 0.5, { type: "triangle", gain: 0.12, delay: 0.02 });
+      this.burst(0.5, { gain: 0.09, freq: 2200, q: 0.6 });
+    },
+    tick: function (p) {
+      var f = 180 + p * 460;
+      this.tone(f, 0.1, { type: "triangle", gain: 0.045 });
+    },
+    finish: function () {
+      var notes = [523.25, 659.25, 783.99, 1046.5];
+      for (var i = 0; i < notes.length; i++) {
+        this.tone(notes[i], 0.7, { type: "triangle", gain: 0.17, delay: i * 0.11 });
+        this.tone(notes[i] * 2, 0.35, { type: "sine", gain: 0.05, delay: i * 0.11 });
+      }
+      this.burst(2.2, { gain: 0.11, freq: 1800, q: 0.5, attack: 0.35, filter: "bandpass" });
+      this.burst(1.4, { gain: 0.08, freq: 320, q: 0.6, delay: 0.1 });
+    },
+    click: function () { this.tone(520, 0.06, { type: "sine", gain: 0.07 }); }
+  };
+
+  function syncSoundBtn() {
+    var txt = S.sound ? "🔊" : "🔇";
+    ["#btn-mute2", "#btn-mute3", "#btn-mute4"].forEach(function (sel) {
+      var b = $(sel); if (b) b.textContent = txt;
+    });
+    var sb = $("#btn-sound");
+    if (sb) sb.textContent = S.sound ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
+  }
+
+  /* ======================================================================
+     캐릭터 SVG
+     ====================================================================== */
+  var ANIMALS = [
+    { n: "사자", body: "#f2b33d", dark: "#c98a1f", kind: "mane", ear: "round" },
+    { n: "토끼", body: "#f7f2ea", dark: "#ded0bf", kind: "bunny", ear: "long" },
+    { n: "강아지", body: "#c58b55", dark: "#a06a3a", kind: "dog", ear: "floppy" },
+    { n: "여우", body: "#f08a3c", dark: "#c96a20", kind: "fox", ear: "pointy" },
+    { n: "판다", body: "#f4f4f4", dark: "#2b2b2b", kind: "panda", ear: "round" },
+    { n: "개구리", body: "#7ec850", dark: "#5aa832", kind: "frog", ear: "none" },
+    { n: "호랑이", body: "#f5a53c", dark: "#c97d1f", kind: "tiger", ear: "round" },
+    { n: "유니콘", body: "#f9eefa", dark: "#e0c6dd", kind: "unicorn", ear: "pointy" }
+  ];
+
+  function earsSVG(a, x, y, r) {
+    var s = "";
+    if (a.kind === "bunny") {
+      s += '<ellipse cx="' + (x - 3) + '" cy="' + (y - 14) + '" rx="3.1" ry="8.5" fill="' + a.body + '" transform="rotate(-12 ' + (x - 3) + ' ' + (y - 14) + ')"/>';
+      s += '<ellipse cx="' + (x + 3) + '" cy="' + (y - 13) + '" rx="3.1" ry="8.5" fill="' + a.body + '" transform="rotate(8 ' + (x + 3) + ' ' + (y - 13) + ')"/>';
+      s += '<ellipse cx="' + (x - 3) + '" cy="' + (y - 14) + '" rx="1.3" ry="5.6" fill="#ffb7c8" transform="rotate(-12 ' + (x - 3) + ' ' + (y - 14) + ')"/>';
+      s += '<ellipse cx="' + (x + 3) + '" cy="' + (y - 13) + '" rx="1.3" ry="5.6" fill="#ffb7c8" transform="rotate(8 ' + (x + 3) + ' ' + (y - 13) + ')"/>';
+    } else if (a.ear === "long") {
+      s += '<ellipse cx="' + (x - 4) + '" cy="' + (y - 7) + '" rx="2.8" ry="7" fill="' + a.dark + '"/>';
+      s += '<ellipse cx="' + (x + 4) + '" cy="' + (y - 7) + '" rx="2.8" ry="7" fill="' + a.dark + '"/>';
+    } else if (a.ear === "floppy") {
+      s += '<ellipse cx="' + (x - 7) + '" cy="' + (y + 1) + '" rx="3.4" ry="5.2" fill="' + a.dark + '" transform="rotate(22 ' + (x - 7) + ' ' + (y + 1) + ')"/>';
+      s += '<ellipse cx="' + (x + 7) + '" cy="' + (y + 1) + '" rx="3.4" ry="5.2" fill="' + a.dark + '" transform="rotate(-22 ' + (x + 7) + ' ' + (y + 1) + ')"/>';
+    } else if (a.ear === "pointy") {
+      s += '<path d="M' + (x - 8) + ' ' + (y - 4) + ' l1.5 -8 l6 5.5 z" fill="' + a.dark + '"/>';
+      s += '<path d="M' + (x + 6) + ' ' + (y - 5) + ' l5 -6.5 l2.5 7.5 z" fill="' + a.dark + '"/>';
+    } else if (a.ear === "round") {
+      s += '<circle cx="' + (x - 7) + '" cy="' + (y - 6) + '" r="' + (r * 0.44) + '" fill="' + (a.kind === "panda" ? "#2b2b2b" : a.dark) + '"/>';
+      s += '<circle cx="' + (x + 7) + '" cy="' + (y - 6) + '" r="' + (r * 0.44) + '" fill="' + (a.kind === "panda" ? "#2b2b2b" : a.dark) + '"/>';
+    }
+    if (a.kind === "unicorn") {
+      s += '<path d="M' + (x + 2) + ' ' + (y - 9) + ' l3.5 -9 l3 9 z" fill="#ffd166"/>';
+      s += '<path d="M' + (x - 7) + ' ' + (y - 3) + ' q-4 -7 1 -9 q1 5 3 6 z" fill="#ff9ecb"/>';
+    }
+    return s;
+  }
+
+  function animalSVG(index, size) {
+    var a = ANIMALS[index % ANIMALS.length];
+    var hx = 46, hy = 29, r = 11;
+    var s = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">';
+    s += '<g class="bob">';
+    s += '<ellipse cx="31" cy="57" rx="15" ry="2.6" fill="#000" opacity=".25"/>';
+    // 꼬리
+    if (a.kind === "fox" || a.kind === "tiger") {
+      s += '<path d="M13 40 q-9 2 -6 10 q6-2 8-6 z" fill="' + a.dark + '"/>';
+    } else if (a.kind === "bunny") {
+      s += '<circle cx="12" cy="43" r="4.6" fill="' + a.dark + '"/>';
+    } else if (a.kind === "mane") {
+      s += '<path d="M14 44 q-8 -2 -7 5" stroke="' + a.dark + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    }
+    // 다리
+    s += '<g class="leg-b"><rect x="17" y="43" width="5.6" height="13" rx="2.8" fill="' + a.dark + '"/></g>';
+    s += '<g class="leg-f"><rect x="32" y="43" width="5.6" height="13" rx="2.8" fill="' + a.dark + '"/></g>';
+    // 몸통
+    s += '<ellipse cx="27" cy="41" rx="15" ry="11" fill="' + a.body + '"/>';
+    if (a.kind === "tiger") {
+      s += '<path d="M19 33 v14 M26 31.5 v17" stroke="' + a.dark + '" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>';
+    }
+    if (a.kind === "panda") {
+      s += '<ellipse cx="27" cy="41" rx="15" ry="11" fill="' + a.body + '"/>';
+      s += '<ellipse cx="24" cy="41" rx="9" ry="7" fill="#2b2b2b"/>';
+    }
+    // 갈기
+    if (a.kind === "mane") s += '<circle cx="' + hx + '" cy="' + hy + '" r="15.5" fill="' + a.dark + '"/>';
+    // 머리
+    s += earsSVG(a, hx, hy, r);
+    if (a.kind === "frog") {
+      s += '<circle cx="' + (hx - 5) + '" cy="' + (hy - 9) + '" r="4.4" fill="' + a.body + '"/>';
+      s += '<circle cx="' + (hx + 5) + '" cy="' + (hy - 9) + '" r="4.4" fill="' + a.body + '"/>';
+      s += '<circle cx="' + (hx - 5) + '" cy="' + (hy - 9) + '" r="2.1" fill="#fff"/>';
+      s += '<circle cx="' + (hx + 5) + '" cy="' + (hy - 9) + '" r="2.1" fill="#fff"/>';
+      s += '<circle cx="' + (hx - 5) + '" cy="' + (hy - 9) + '" r="1.1" fill="#12210c"/>';
+      s += '<circle cx="' + (hx + 5) + '" cy="' + (hy - 9) + '" r="1.1" fill="#12210c"/>';
+    }
+    s += '<circle cx="' + hx + '" cy="' + hy + '" r="' + r + '" fill="' + a.body + '"/>';
+    // 얼굴 무늬
+    if (a.kind === "fox") s += '<path d="M' + (hx - 2) + ' ' + (hy + 2) + ' q6 6 10 0 q-4 3 -10 0" fill="#fff5ea"/>';
+    if (a.kind === "panda") {
+      s += '<ellipse cx="' + (hx - 4) + '" cy="' + (hy - 1) + '" rx="3.4" ry="3" fill="#2b2b2b" transform="rotate(-18 ' + (hx - 4) + ' ' + (hy - 1) + ')"/>';
+      s += '<ellipse cx="' + (hx + 4) + '" cy="' + (hy - 1) + '" rx="3.4" ry="3" fill="#2b2b2b" transform="rotate(18 ' + (hx + 4) + ' ' + (hy - 1) + ')"/>';
+    }
+    // 눈
+    s += '<circle cx="' + (hx - 4) + '" cy="' + (hy - 1.5) + '" r="1.9" fill="#1d1a17"/>';
+    s += '<circle cx="' + (hx + 4) + '" cy="' + (hy - 1.5) + '" r="1.9" fill="#1d1a17"/>';
+    s += '<circle cx="' + (hx - 4.6) + '" cy="' + (hy - 2.2) + '" r="0.7" fill="#fff"/>';
+    s += '<circle cx="' + (hx + 3.4) + '" cy="' + (hy - 2.2) + '" r="0.7" fill="#fff"/>';
+    // 코/입
+    s += '<path d="M' + (hx - 3) + ' ' + (hy + 5) + ' q3 2.6 6 0" stroke="#1d1a17" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    s += '<ellipse cx="' + (hx) + '" cy="' + (hy + 3.4) + '" rx="1.5" ry="1.1" fill="#1d1a17"/>';
+    s += '</g></svg>';
+    return s;
+  }
+
+  function carSVG(index) {
+    var c = COLORS[index % COLORS.length];
+    var s = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">';
+    s += '<defs><linearGradient id="cg' + index + '" x1="0" y1="0" x2="0" y2="1">';
+    s += '<stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity=".55"/></linearGradient></defs>';
+    s += '<g class="bob">';
+    s += '<ellipse cx="33" cy="56" rx="22" ry="3" fill="' + c + '" opacity=".35"/>';
+    s += '<path d="M6 44 q-4 0 -4-3 q0-3 4-3" stroke="' + c + '" stroke-width="2" fill="none" opacity=".7"/>';
+    s += '<path d="M20 40 l7 -11 q2 -3 5 -3 h8 q4 0 6 3 l7 11 z" fill="url(#cg' + index + ')"/>';
+    s += '<path d="M23 39 l5 -8 q1 -2 3 -2 h4 v10 z" fill="#cdf3ff" opacity=".92"/>';
+    s += '<path d="M36 29 h4 q2 0 3 2 l5 8 h-12 z" fill="#cdf3ff" opacity=".92"/>';
+    s += '<rect x="8" y="36" width="48" height="12" rx="6" fill="' + c + '"/>';
+    s += '<rect x="8" y="36" width="48" height="5" rx="2.5" fill="#fff" opacity=".28"/>';
+    s += '<rect x="10" y="42" width="7" height="3" rx="1.5" fill="#fff" opacity=".85"/>';
+    s += '<rect x="48" y="42" width="7" height="3" rx="1.5" fill="#ffec9e"/>';
+    s += '<path d="M8 33 h6 l-3 -6 z" fill="' + c + '"/>';
+    s += '<circle class="wheel" cx="21" cy="48" r="6.4" fill="#15161d"/>';
+    s += '<circle class="wheel" cx="45" cy="48" r="6.4" fill="#15161d"/>';
+    s += '<circle cx="21" cy="48" r="3" fill="#9aa3b8"/><circle cx="45" cy="48" r="3" fill="#9aa3b8"/>';
+    s += '</g></svg>';
+    return s;
+  }
+
+  function rocketSVG(index) {
+    var c = COLORS[index % COLORS.length];
+    var s = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">';
+    s += '<g class="bob">';
+    s += '<path class="flame" d="M20 36 q-13 3 -19 6 q6 3 19 6 q-6 -6 0 -12 z" fill="#ffb64d" opacity=".95"/>';
+    s += '<path class="flame" d="M21 38 q-8 2 -11 4 q3 2 11 4 q-3 -4 0 -8 z" fill="#fff3b0"/>';
+    s += '<path d="M22 26 h14 a16 8 0 0 1 0 16 h-14 z" fill="' + c + '"/>';
+    s += '<path d="M36 26 q10 1 15 8 q-5 7 -15 8 z" fill="' + c + '" opacity=".92"/>';
+    s += '<path d="M22 26 l-7 -8 l11 2 z" fill="' + c + '" opacity=".75"/>';
+    s += '<path d="M22 42 l-7 8 l11 -2 z" fill="' + c + '" opacity=".75"/>';
+    s += '<rect x="22" y="26" width="16" height="16" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>';
+    s += '<circle cx="33" cy="34" r="5" fill="#0d1b2e"/><circle cx="33" cy="34" r="5" fill="none" stroke="#9fe6ff" stroke-width="1.6"/>';
+    s += '<circle cx="31" cy="32" r="1.4" fill="#dff6ff" opacity=".9"/>';
+    s += '</g></svg>';
+    return s;
+  }
+
+  var SKIN = ["#f4cda8", "#e8b489", "#cf9463", "#a9714a", "#f7dcc0", "#d9a271", "#b97d52", "#eecaa6"];
+  var HAIR = ["#24201e", "#3b2a20", "#141414", "#4a3327", "#2b2118", "#1b1b1b", "#3a2a22", "#241a14"];
+
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    function f(v) { return Math.max(0, Math.min(255, Math.round(v + 255 * amt))); }
+    return "#" + ((f(r) << 16) | (f(g) << 8) | f(b)).toString(16).padStart(6, "0");
+  }
+
+  /* 달리는 사람 (기본 테마) */
+  function humanSVG(index) {
+    var i = index % 8;
+    var c = COLORS[i];
+    var dark = shade(c, -0.32);
+    var skin = SKIN[i], hair = HAIR[i];
+    var s = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">';
+    s += '<g class="bob">';
+    s += '<ellipse cx="32" cy="57" rx="12" ry="2.2" fill="#000" opacity=".32"/>';
+    // 뒷다리 (몸보다 먼저)
+    s += '<g class="swing d2" style="transform-origin:33px 41px">' +
+      '<path d="M33 41 L27 47 L25 53" stroke="' + shade(skin, -0.16) + '" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<ellipse cx="23.6" cy="54.6" rx="3.2" ry="1.9" fill="#23262e" transform="rotate(-16 23.6 54.6)"/></g>';
+    // 뒤팔
+    s += '<g class="swing arm d2" style="transform-origin:36px 27px">' +
+      '<path d="M36 27 L31 32 L30 36" stroke="' + shade(skin, -0.08) + '" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<circle cx="29.8" cy="36.8" r="2" fill="' + shade(skin, -0.08) + '"/></g>';
+    // 몸통 (상의)
+    s += '<path d="M33 41 L36 27" stroke="' + c + '" stroke-width="10.5" stroke-linecap="round" fill="none"/>';
+    // 상의 포인트
+    s += '<path d="M30.4 31.5 q4.6 1.8 9.6 0.6" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    // 반바지
+    s += '<path d="M28.4 37.6 L38.6 36.4 L39.4 42.4 L29.2 43.4 Z" fill="' + dark + '" stroke-linejoin="round"/>';
+    // 앞다리
+    s += '<g class="swing" style="transform-origin:33px 41px">' +
+      '<path d="M33 41 L39 46.5 L41 52" stroke="' + skin + '" stroke-width="4.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<ellipse cx="42.4" cy="53.4" rx="3.4" ry="2" fill="#fff" stroke="#e3e7ee" transform="rotate(-10 42.4 53.4)"/></g>';
+    // 목
+    s += '<path d="M39 24 L38.6 26.4" stroke="' + shade(skin, -0.12) + '" stroke-width="3.6" stroke-linecap="round"/>';
+    // 머리
+    s += '<circle cx="41.6" cy="17.4" r="7.4" fill="' + skin + '"/>';
+    // 머리카락
+    s += '<path d="M34.4 15.4 q0.2 -7.6 7.8 -7.4 q7.4 .2 7.4 7.4 q-3.4 -4 -7.8 -3.6 q-4.4 .4 -7.4 3.6 z" fill="' + hair + '"/>';
+    // 헤어밴드
+    s += '<path d="M34.6 15.2 q7.4 -3.6 14.2 0.6 l-0.8 2 q-6.6 -4 -12.6 -0.6 z" fill="' + c + '"/>';
+    // 눈·입
+    s += '<circle cx="45" cy="18" r="1.4" fill="#211c19"/>';
+    s += '<circle cx="45.5" cy="17.6" r=".45" fill="#fff" opacity=".9"/>';
+    s += '<path d="M43.4 21.2 q2.2 1.6 4.2 -0.2" stroke="#211c19" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    // 앞팔
+    s += '<g class="swing arm" style="transform-origin:36px 27px">' +
+      '<path d="M36 27 L41.5 30 L43.6 26.6" stroke="' + skin + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<circle cx="44" cy="26" r="2" fill="' + skin + '"/></g>';
+    s += '</g></svg>';
+    return s;
+  }
+
+  function runnerSVG(theme, index) {
+    if (theme === "human") return humanSVG(index);
+    if (theme === "neon") return carSVG(index);
+    if (theme === "space") return rocketSVG(index);
+    return animalSVG(index);
+  }
+
+  /* ======================================================================
+     설정 화면
+     ====================================================================== */
+  function saveSettings() {
+    SR.ls.setJson(SR.LS.settings, S.settings);
+    document.documentElement.setAttribute("data-theme", S.settings.theme);
+  }
+
+  function buildSettingsUI() {
+    var counts = $("#team-counts");
+    counts.innerHTML = "";
+    for (var i = 2; i <= 8; i++) {
+      var b = document.createElement("button");
+      b.className = "chip-btn";
+      b.setAttribute("data-count", i);
+      b.textContent = i;
+      counts.appendChild(b);
+    }
+    var ed = $("#team-editor");
+    ed.innerHTML = "";
+    for (var j = 0; j < 8; j++) {
+      var inp = document.createElement("input");
+      inp.setAttribute("data-i", j);
+      inp.maxLength = 8;
+      inp.setAttribute("aria-label", (j + 1) + "번째 팀 이름");
+      inp.addEventListener("input", function (e) {
+        var k = Number(e.target.getAttribute("data-i"));
+        S.settings.teamNames[k] = e.target.value;
+        S.settings.preset = "custom";
+        saveSettings();
+        syncSettingsUI();
+      });
+      ed.appendChild(inp);
+    }
+    [["human", 0, 3], ["animal", 1, 4], ["neon", 1, 3], ["space", 1, 5]].forEach(function (cfg) {
+      var box = $("#prev-" + cfg[0]);
+      if (!box) return;
+      box.querySelector(".pv1").innerHTML = runnerSVG(cfg[0], cfg[1]);
+      box.querySelector(".pv2").innerHTML = runnerSVG(cfg[0], cfg[2]);
+    });
+  }
+
+  function syncSettingsUI() {
+    var st = S.settings;
+    $$("#seg-mode button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === st.mode); });
+    $("#team-box").style.display = st.mode === "team" ? "" : "none";
+    $("#card-scoring").classList.toggle("off", st.mode !== "team");
+    $("#mode-note").textContent = st.mode === "team"
+      ? "팀을 나눠 겨룹니다. 팀 평균으로 계산하면 인원이 달라도 공평해요."
+      : "모두 개인으로 겨룹니다. 화면에는 상위 8명이 달리고, 나머지는 이름표로 표시됩니다.";
+
+    $$("#team-counts [data-count]").forEach(function (b) {
+      b.classList.toggle("on", Number(b.getAttribute("data-count")) === Number(st.teamCount));
+    });
+    $$("[data-preset]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-preset") === st.preset);
+    });
+    $$("#team-editor input").forEach(function (inp) {
+      var k = Number(inp.getAttribute("data-i"));
+      inp.value = st.teamNames[k] || "";
+      inp.classList.toggle("hide", k >= Number(st.teamCount));
+    });
+    $$("#theme-list .theme-card").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === st.theme);
+    });
+    $$("#seg-rule button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === st.ruleType); });
+    $("#rule-time").style.display = st.ruleType === "time" ? "" : "none";
+    $("#rule-distance").style.display = st.ruleType === "distance" ? "" : "none";
+    $$("[data-sec]").forEach(function (b) { b.classList.toggle("on", Number(b.getAttribute("data-sec")) === Number(st.seconds)); });
+    $$("[data-target]").forEach(function (b) { b.classList.toggle("on", Number(b.getAttribute("data-target")) === Number(st.target)); });
+    $$("#seg-scoring button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === st.scoring); });
+    $("#rule-note").textContent = st.ruleType === "time"
+      ? "제한 시간이 끝날 때 가장 멀리 간 쪽이 우승!"
+      : "목표 횟수에 먼저 도달하는 쪽이 우승! (약 " + Math.round(Number(st.target) / 8) + "초)";
+    $("#scoring-note").innerHTML = st.scoring === "avg"
+      ? "팀 인원이 달라도 공평하도록 <b>1인당 평균</b>으로 계산합니다."
+      : "팀 <b>합산</b>으로 계산합니다. 인원이 많은 팀이 유리해요.";
+    document.documentElement.setAttribute("data-theme", st.theme);
+    syncSoundBtn();
+  }
+
+  function bindSettings() {
+    $("#seg-mode").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-v]");
+      if (!b) return;
+      S.settings.mode = b.getAttribute("data-v");
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#team-counts").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-count]");
+      if (!b) return;
+      S.settings.teamCount = Number(b.getAttribute("data-count"));
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    document.addEventListener("click", function (e) {
+      var p = e.target.closest("[data-preset]");
+      if (!p) return;
+      var key = p.getAttribute("data-preset");
+      var names = SR.PRESETS[key] || SR.PRESETS.jo;
+      S.settings.preset = key;
+      S.settings.teamNames = names.slice(0, 8);
+      while (S.settings.teamNames.length < 8) S.settings.teamNames.push((S.settings.teamNames.length + 1) + "조");
+      if (key === "disc") S.settings.teamCount = 4;
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#theme-list").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-theme]");
+      if (!b) return;
+      S.settings.theme = b.getAttribute("data-theme");
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#seg-rule").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-v]");
+      if (!b) return;
+      S.settings.ruleType = b.getAttribute("data-v");
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#rule-time").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sec]");
+      if (!b) return;
+      S.settings.seconds = Number(b.getAttribute("data-sec"));
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#rule-distance").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-target]");
+      if (!b) return;
+      S.settings.target = Number(b.getAttribute("data-target"));
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#seg-scoring").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-v]");
+      if (!b) return;
+      S.settings.scoring = b.getAttribute("data-v");
+      saveSettings(); syncSettingsUI(); Sound.click();
+    });
+    $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
+  }
+
+  /* ======================================================================
+     데이터 소스 (데모 / 라이브)
+     ====================================================================== */
+  function freshMeta(extra) {
+    var st = S.settings;
+    var meta = {
+      v: 1,
+      state: "lobby",
+      mode: st.mode,
+      theme: st.theme,
+      teamCount: Number(st.mode === "team" ? st.teamCount : 0),
+      teamNames: st.mode === "team" ? st.teamNames.slice(0, Number(st.teamCount)) : [],
+      scoring: st.mode === "team" ? st.scoring : "sum",
+      ruleType: st.ruleType,
+      seconds: Number(st.seconds),
+      target: Number(st.target),
+      raceId: S.raceId,
+      startAt: 0,
+      endAt: 0,
+      updatedAt: Date.now()
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { meta[k] = extra[k]; });
+    return meta;
+  }
+
+  var Live = {
+    fetch: function () { return SR.dbGet(SR.roomPath(S.room)); },
+    putMeta: function (meta) { return SR.dbPut(SR.roomPath(S.room, "meta"), meta); },
+    setMeta: function (patch) {
+      patch.updatedAt = Date.now();
+      return SR.dbPatch(SR.roomPath(S.room, "meta"), patch);
+    },
+    zeroCounts: function (raceId) {
+      var players = (S.roomData.players || {});
+      var patch = { result: null };
+      Object.keys(players).forEach(function (pid) {
+        patch["players/" + pid + "/count"] = 0;
+        patch["players/" + pid + "/race"] = raceId;
+      });
+      return SR.dbPatch(SR.roomPath(S.room), patch);
+    },
+    setResult: function (r) { return SR.dbPut(SR.roomPath(S.room, "result"), r); },
+    openRoom: function (meta) {
+      return SR.dbPut(SR.roomPath(S.room), { meta: meta, players: null, result: null, createdAt: Date.now() });
+    }
+  };
+
+  var DEMO_NAMES = ["김서연", "이준호", "박지훈", "최유진", "정민수", "한소희", "오세훈", "윤아름",
+    "장민지", "임도현", "강태윤", "조은비", "신동욱", "권나희", "황보람", "문지호",
+    "서지훈", "남궁민", "유하늘", "배소연", "백승현", "허정은", "심재현", "노유리",
+    "하준서", "곽미래", "천사랑", "표정우", "탁지현", "피수빈", "홍길동", "구본좌",
+    "양다연", "어준영", "차은우", "주현우", "우지원", "설윤", "추민서", "감동현"];
+
+  var Demo = {
+    meta: null, players: {}, queue: [], tPrev: 0,
+    open: function () {
+      var st = S.settings;
+      var meta = freshMeta();
+      this.meta = meta;
+      this.players = {};
+      this.queue = [];
+      var teamCount = st.mode === "team" ? Number(st.teamCount) : 0;
+      var n = st.mode === "team" ? Math.min(40, Math.max(8, teamCount * 5)) : 12;
+      for (var i = 0; i < n; i++) {
+        var pid = "demo" + i;
+        this.players[pid] = {
+          pid: pid,
+          name: DEMO_NAMES[i % DEMO_NAMES.length],
+          team: st.mode === "team" ? (i % teamCount) : -1,
+          count: 0,
+          race: 1,
+          power: 5 + Math.random() * 13,
+          jitter: Math.random() * 6,
+          ts: Date.now(),
+          demo: true
+        };
+        this.queue.push(pid);
+      }
+      this.tPrev = Date.now();
+    },
+    fetch: function () {
+      var now = Date.now();
+      var dt = Math.min(0.6, (now - this.tPrev) / 1000);
+      this.tPrev = now;
+      // 대기실: 한 명씩 입장하는 연출
+      if (this.meta.state === "lobby" && this.queue.length) {
+    if (!this._joinTimer || now - this._joinTimer > 150) {
+        this._joinTimer = now;
+          var pid = this.queue.shift();
+          if (pid) this._visible = (this._visible || 0) + 1;
+        }
+      }
+      var visible = {};
+      var list = Object.keys(this.players);
+      var shown = Math.min(list.length, this._visible || 0);
+      for (var i = 0; i < shown; i++) {
+        var p = this.players[list[i]];
+        if (this.meta.state === "racing") {
+          var wobble = 0.7 + Math.random() * 0.6;
+          p.count = Math.round(p.count + p.power * dt * wobble);
+        }
+        visible[p.pid] = p;
+      }
+      var playersOut = {};
+      Object.keys(visible).forEach(function (k) {
+        var p = visible[k];
+        playersOut[k] = { name: p.name, team: p.team, count: p.count, race: p.race, ts: Date.now() };
+      });
+      return Promise.resolve({ meta: Object.assign({}, this.meta), players: playersOut });
+    },
+    putMeta: function (meta) { this.meta = Object.assign({}, meta); return Promise.resolve(); },
+    setMeta: function (patch) { this.meta = Object.assign({}, this.meta, patch); return Promise.resolve(); },
+    zeroCounts: function (raceId) {
+      var self = this;
+      Object.keys(this.players).forEach(function (k) { self.players[k].count = 0; self.players[k].race = raceId; });
+      return Promise.resolve();
+    },
+    setResult: function (r) { this.result = r; return Promise.resolve(); },
+    openRoom: function () { this.open(); return Promise.resolve(); }
+  };
+
+  /* ======================================================================
+     화면 전환
+     ====================================================================== */
+  function setPhase(p) {
+    S.phase = p;
+    $("#scr-setup").classList.toggle("is-on", p === "setup");
+    $("#scr-lobby").classList.toggle("is-on", p === "lobby");
+    $("#scr-race").classList.toggle("is-on", p === "countdown" || p === "racing" || p === "finishing");
+    $("#scr-podium").classList.toggle("is-on", p === "podium");
+    document.body.setAttribute("data-phase", p);
+  }
+
+  /* ======================================================================
+     라이브 방 열기 / 데모
+     ====================================================================== */
+  function openDemo() {
+    Sound.init();
+    S.mode = "demo";
+    S.room = "DEMO";
+    S.raceId = 1;
+    S.source = Demo;
+    Demo.open();
+    S.rosterSig = "";
+    S.lastJoinCount = -1;
+    hideErr();
+    enterLobby();
+  }
+
+  async function openLive() {
+    var url = SR.getDbUrl();
+    if (!url) { openFbModal(); return; }
+    Sound.init();
+    S.mode = "live";
+    S.source = LiveBundle();
+    S.raceId = 1;
+    var code = (SR.cfg.roomCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    S.room = code || SR.roomCode(4);
+    S.roomData = { meta: null, players: {} };
+    S.rosterSig = "";
+    S.lastJoinCount = -1;
+    setPhase("lobby");
+    $("#room-code").textContent = S.room;
+    updateModePill();
+    $("#qr").innerHTML = '<div style="color:#888;font-size:.8rem">불러오는 중…</div>';
+    try {
+      await Live.openRoom(freshMeta());
+      hideErr();
+    } catch (e) {
+      showErr(SR.errorText(e));
+      toast("Firebase 연결에 문제가 있어요. 설정을 확인해 주세요.", 4000);
+    }
+    startPolling();
+    $("#btn-start").disabled = true;
+    renderRoster(true);
+    renderQR();
+  }
+
+  function LiveBundle() { return Live; }
+
+  function enterLobby() {
+    setPhase("lobby");
+    $("#room-code").textContent = S.room;
+    renderQR();
+    renderRoster(true);
+    updateModePill();
+    updateJoinCount(0, true);
+    $("#btn-start").disabled = true;
+    startPolling();
+  }
+
+  /* ======================================================================
+     QR / 링크
+     ====================================================================== */
+  function playURL() {
+    var base = location.href.replace(/[^\/]*$/, "");
+    var u = base + "play.html?room=" + encodeURIComponent(S.room);
+    var db = SR.getDbUrl();
+    if (db) u += "&db=" + encodeURIComponent(db);
+    return u;
+  }
+
+  function renderQR() {
+    var box = $("#qr");
+    if (!box) return;
+    if (location.protocol === "file:") {
+      box.innerHTML = '<div style="color:#33405c;font-size:.8rem;padding:1rem;text-align:center;line-height:1.5;font-weight:700">' +
+        '파일로 열면<br>휴대폰 접속이 안 돼요.<br><br>README의<br>배포 방법을 봐 주세요.</div>';
+      $("#qr-url").textContent = "로컬 파일(file://) 모드";
+      return;
+    }
+    var url = playURL();
+    try {
+      var q = qrcode(0, "M");
+      q.addData(url);
+      q.make();
+      var n = q.getModuleCount();
+      var pad = 3;
+      var total = n + pad * 2;
+      var rects = "";
+      for (var r = 0; r < n; r++) {
+        var start = -1;
+        for (var c = 0; c <= n; c++) {
+          var dark = c < n && q.isDark(r, c);
+          if (dark && start < 0) start = c;
+          if (!dark && start >= 0) {
+            rects += '<rect x="' + (start + pad) + '" y="' + (r + pad) + '" width="' + (c - start) + '" height="1"/>';
+            start = -1;
+          }
+        }
+      }
+      box.innerHTML = '<svg viewBox="0 0 ' + total + ' ' + total + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+        '<rect width="' + total + '" height="' + total + '" fill="#fff"/>' +
+        '<g fill="#0b0f18">' + rects + '</g></svg>';
+      box.setAttribute("data-url", url);
+      $("#qr-url").textContent = url.replace(/^https?:\/\//, "");
+    } catch (e) {
+      box.innerHTML = '<div style="color:#333;font-size:.8rem">QR 생성 오류</div>';
+    }
+  }
+
+  function copyLink() {
+    var url = playURL();
+    function done() { toast("참가 링크를 복사했어요. 카톡·문자로 보내도 됩니다."); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else fallback();
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      } catch (e) { toast(url, 6000); }
+    }
+  }
+
+  /* ======================================================================
+     폴링
+     ====================================================================== */
+  function pollInterval() {
+    if (S.phase === "racing") return S.mode === "demo" ? 90 : 200;
+    if (S.phase === "countdown") return S.mode === "demo" ? 120 : 300;
+    if (S.phase === "lobby") return S.mode === "demo" ? 120 : 700;
+    return 1600;
+  }
+
+  function startPolling() {
+    stopPolling();
+    startBeat();
+    pollOnce();
+  }
+  function stopPolling() {
+    if (S.pollTimer) { clearTimeout(S.pollTimer); S.pollTimer = 0; }
+    stopBeat();
+  }
+  /* 참가자 휴대폰의 시계를 진행 화면 시계에 맞추기 위한 심장박동
+     (휴대폰은 이 값을 보고 남은 시간·카운트다운을 계산합니다) */
+  function startBeat() {
+    if (S.beatTimer) return;
+    S.beatTimer = setInterval(function () {
+      if (!S.source || S.phase === "setup") return;
+      if (S.mode === "demo") return;
+      try { S.source.setMeta({ beat: Date.now() }); } catch (e) {}
+    }, 900);
+  }
+  function stopBeat() {
+    if (S.beatTimer) { clearInterval(S.beatTimer); S.beatTimer = 0; }
+  }
+  async function pollOnce() {
+    if (!S.source) return;
+    try {
+      var room = await S.source.fetch();
+      if (room) {
+        S.roomData = room;
+        hideErr();
+        onRoomData(room);
+      }
+    } catch (e) {
+      showErr(SR.errorText(e));
+    }
+    S.pollTimer = setTimeout(pollOnce, pollInterval());
+  }
+
+  function updateModePill() {
+    var el = $("#lobby-mode");
+    if (!el) return;
+    var m = (S.roomData.meta) || {};
+    if (m.mode === "team") el.textContent = "조별 · " + (Number(m.teamCount) || 0) + "개 조";
+    else if (m.mode === "solo") el.textContent = "개인전";
+    else el.textContent = S.settings.mode === "team" ? ("조별 · " + S.settings.teamCount + "개 조") : "개인전";
+  }
+
+  function onRoomData(room) {
+    var meta = room.meta || {};
+    updateModePill();
+    if (S.phase === "lobby" || S.phase === "countdown") renderRoster();
+    if (S.phase === "lobby") {
+      var n = Object.keys(room.players || {}).filter(function (k) {
+        return room.players[k] && room.players[k].name;
+      }).length;
+      updateJoinCount(n);
+      $("#btn-start").disabled = n === 0;
+      if (!meta.mode) return;
+    }
+    if (S.phase === "countdown" || S.phase === "racing" || S.phase === "finishing") {
+      var units = computeUnits();
+      S.units = units;
+      if (S.phase === "racing") updateRaceFromUnits(units);
+    }
+    // 데모: 방장이 멈춰 있는데 경기 상태가 바뀐 경우는 없음
+  }
+
+  /* ======================================================================
+     참가자 목록
+     ====================================================================== */
+  function listPlayers() {
+    var players = S.roomData.players || {};
+    var out = [];
+    Object.keys(players).forEach(function (pid) {
+      var p = players[pid];
+      if (!p || !p.name) return;
+      out.push({
+        pid: pid,
+        name: String(p.name).slice(0, 12),
+        team: p.team === null || p.team === undefined ? -1 : Number(p.team),
+        count: num(p.count),
+        race: num(p.race),
+        ts: num(p.ts)
+      });
+    });
+    out.sort(function (a, b) { return a.ts - b.ts; });
+    return out;
+  }
+
+  function updateJoinCount(n, force) {
+    var el = $("#join-n");
+    el.textContent = n;
+    if (!force && n !== S.lastJoinCount) {
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
+    }
+    S.lastJoinCount = n;
+  }
+
+  function renderRoster(force) {
+    var meta = S.roomData.meta || freshMeta();
+    var list = listPlayers();
+    var sig = list.map(function (p) { return p.pid + ":" + p.name + ":" + p.team; }).join("|") +
+      "#" + meta.mode + meta.teamCount + toList(meta.teamNames).join(",");
+    if (!force && sig === S.rosterSig) return;
+    S.rosterSig = sig;
+
+    var box = $("#roster");
+    if (!list.length) {
+      box.innerHTML = '<div class="roster-empty">아직 참가자가 없어요.<br>QR을 띄워 두고 기다려 주세요.</div>';
+      return;
+    }
+    if (meta.mode === "team") {
+      var names = toList(meta.teamNames);
+      var cnt = Math.max(1, Number(meta.teamCount) || names.length);
+      var html = '<div class="roster-teams">';
+      for (var i = 0; i < cnt; i++) {
+        var members = list.filter(function (p) { return p.team === i; });
+        html += '<div class="team-col"><h3>' + SR.esc(names[i] || (i + 1) + "조") +
+          ' <i>' + members.length + '명</i></h3><div class="members">';
+        members.forEach(function (p) {
+          html += '<span class="chip">' + SR.esc(p.name) + '</span>';
+        });
+        if (!members.length) html += '<span class="chip" style="opacity:.35">대기</span>';
+        html += '</div></div>';
+      }
+      html += '</div>';
+      box.innerHTML = html;
+    } else {
+      var h = '<div class="members" style="display:flex;flex-wrap:wrap;gap:.35rem">';
+      list.forEach(function (p) { h += '<span class="chip">' + SR.esc(p.name) + '</span>'; });
+      h += '</div>';
+      box.innerHTML = h;
+    }
+  }
+
+  /* ======================================================================
+     점수 계산
+     ====================================================================== */
+  function computeUnits() {
+    var meta = S.roomData.meta || {};
+    var players = listPlayers();
+    var raceId = num(meta.raceId);
+    var out = [];
+
+    function validCount(p) {
+      // 이전 라운드 기록은 0으로 (방장이 초기화했지만, 늦게 도착한 쓰기도 걸러냄)
+      if (p.race && raceId && p.race < raceId) return 0;
+      return p.count;
+    }
+
+    if (meta.mode === "team") {
+      var names = toList(meta.teamNames);
+      var cnt = Math.max(1, num(meta.teamCount) || names.length || 1);
+      for (var i = 0; i < cnt; i++) {
+        var members = players.filter(function (p) { return p.team === i; });
+        var total = 0;
+        members.forEach(function (p) { total += validCount(p); });
+        var value = meta.scoring === "sum" ? total : (members.length ? total / members.length : 0);
+        var denom = 1;
+        if (meta.ruleType === "distance") {
+          denom = meta.scoring === "sum"
+            ? Math.max(1, num(meta.target)) * Math.max(1, members.length)
+            : Math.max(1, num(meta.target));
+        }
+        out.push({
+          key: "t" + i, idx: i, name: names[i] || (i + 1) + "조",
+          value: value, total: total, members: members, denom: denom, isTeam: true
+        });
+      }
+    } else {
+      players.forEach(function (p) {
+        out.push({
+          key: "p" + p.pid, idx: 0, name: p.name, value: validCount(p), total: validCount(p),
+          members: [p], denom: Math.max(1, num(meta.target)), isTeam: false, pid: p.pid
+        });
+      });
+    }
+
+    var leader = 6;
+    out.forEach(function (u) { if (u.value > leader) leader = u.value; });
+    // 시간 제한 경기: 진행률을 "현재 선두" 기준으로 잡되, 경기 초반에는
+    // 앞으로 더 달릴 공간을 남겨 두어 트랙이 골인점에서 꽉 차지 않게 함
+    var frac = 1;
+    if (meta.ruleType !== "distance" && S.startAt && S.endAt) {
+      frac = SR.clamp((Date.now() - S.startAt) / Math.max(1, S.endAt - S.startAt), 0.3, 1);
+    }
+    var denom = Math.max(1, leader / frac);
+    out.forEach(function (u) {
+      var p = meta.ruleType === "distance" ? (u.value / (u.denom || 1)) : (u.value / denom);
+      u.progress = SR.clamp(p, 0, 1);
+    });
+    out.sort(function (a, b) { return b.value - a.value || String(a.name).localeCompare(String(b.name), "ko"); });
+    out.forEach(function (u, i) { u.rank = i + 1; });
+    return out;
+  }
+
+  function mvpOf() {
+    var best = null;
+    listPlayers().forEach(function (p) {
+      if (!best || p.count > best.count) best = p;
+    });
+    return best;
+  }
+
+  /* ======================================================================
+     대기실 → 경기 시작
+     ====================================================================== */
+  async function startRace() {
+    if (!S.source) return;
+    Sound.init();
+    S.finishGuard = false;
+    S.result = null;
+    var meta = freshMeta({ state: "countdown", raceId: S.raceId });
+    meta.startAt = Date.now() + CD_MS;
+    meta.endAt = meta.ruleType === "time" ? meta.startAt + Number(meta.seconds) * 1000 : 0;
+    S.startAt = meta.startAt;
+    S.endAt = meta.endAt;
+
+    setPhase("countdown");
+    prepareTrack();
+    showCountdown("준비");
+
+    try {
+      await S.source.zeroCounts(S.raceId);
+      await S.source.putMeta(meta);
+    } catch (e) {
+      toast("시작 신호를 보내지 못했어요: " + SR.errorText(e), 4000);
+    }
+    S.roomData.meta = meta;
+
+    scheduleCountdownSounds();
+    if (S.raf) cancelAnimationFrame(S.raf);
+    S.raf = requestAnimationFrame(frame);
+  }
+
+  function scheduleCountdownSounds() {
+    var now = Date.now();
+    var marks = [
+      { at: S.startAt - 3000, fn: function () { Sound.countTick(); showCountdown("3"); } },
+      { at: S.startAt - 2000, fn: function () { Sound.countTick(); showCountdown("2"); } },
+      { at: S.startAt - 1000, fn: function () { Sound.countTick(); showCountdown("1"); } }
+    ];
+    marks.forEach(function (m) {
+      var d = m.at - now;
+      if (d < -50) return;
+      setTimeout(m.fn, Math.max(0, d));
+    });
+  }
+
+  function showCountdown(txt, anim) {
+    var box = $("#countdown");
+    box.classList.add("on");
+    var el = box.querySelector(".num");
+    el.classList.remove("go");
+    el.textContent = txt;
+    el.style.animation = "none";
+    void el.offsetWidth;
+    el.style.animation = "";
+  }
+
+  function beginRunning() {
+    if (S.phase !== "countdown") return;
+    setPhase("racing");
+    var el = $("#countdown .num");
+    el.classList.add("go");
+    el.textContent = "GO!";
+    el.style.animation = "none";
+    void el.offsetWidth;
+    el.style.animation = "";
+    Sound.go();
+    setTimeout(function () { $("#countdown").classList.remove("on"); }, 620);
+    try { S.source.setMeta({ state: "racing", startedAt: Date.now() }); } catch (e) {}
+    startTicker();
+  }
+
+  function startTicker() {
+    stopTicker();
+    var beat = 0;
+    S.tickTimer = setInterval(function () {
+      if (S.phase !== "racing") return;
+      beat++;
+      var units = S.units || [];
+      var p = units.length ? units[0].progress : 0;
+      Sound.tick(p);
+      if (beat % 8 === 0 && p > 0.55) Sound.burst(0.5, { gain: 0.035, freq: 2600, q: 0.7 });
+    }, 430);
+  }
+  function stopTicker() { if (S.tickTimer) { clearInterval(S.tickTimer); S.tickTimer = 0; } }
+
+  /* ======================================================================
+     트랙 렌더링
+     ====================================================================== */
+  function prepareTrack() {
+    var track = $("#track");
+    var meta = S.roomData.meta || freshMeta();
+    track.innerHTML = '<div class="startline"></div><div class="finish"><span class="flag-label">FINISH</span></div>';
+    S.laneEls = {};
+    S.laneState = {};
+    S.soloKeys = [];
+
+    var units = computeUnits();
+    S.units = units;
+    var lanes = meta.mode === "team" ? units : units.slice(0, 8);
+    track.setAttribute("data-lanes", Math.max(1, Math.min(8, lanes.length)));
+    lanes.forEach(function (u) { addLane(track, u, meta); });
+    $("#race-count").textContent = listPlayers().length + "명 참가";
+    var modeLabel = meta.mode === "team"
+      ? ("조별 " + num(meta.teamCount) + "개 조 · " + (meta.scoring === "avg" ? "팀 평균" : "팀 합산") + " · ")
+      : "개인전 · ";
+    $("#race-rule").textContent = modeLabel + (meta.ruleType === "time"
+      ? "시간 제한 " + meta.seconds + "초"
+      : "목표 " + SR.fmtNum(meta.target) + "회");
+    renderClock(true);
+  }
+
+  function addLane(track, u, meta) {
+    var lane = document.createElement("div");
+    lane.className = "lane";
+    lane.setAttribute("data-key", u.key);
+    var colorIdx = u.isTeam ? u.idx : hashIdx(u.key);
+    lane.innerHTML =
+      '<div class="lane-head">' +
+        '<div class="rk">' + u.rank + '</div>' +
+        '<div class="nm">' + SR.esc(u.name) + '</div>' +
+        '<div class="vl">' + SR.fmtNum(u.value) + '회</div>' +
+      '</div>' +
+      '<div class="lane-track">' +
+        '<div class="runner" style="--p:0">' + runnerSVG(meta.theme, colorIdx) + '</div>' +
+      '</div>';
+    track.appendChild(lane);
+    S.laneEls[u.key] = lane;
+    if (!S.laneState[u.key]) S.laneState[u.key] = { shown: 0, target: 0, moving: 0 };
+  }
+
+  function hashIdx(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffff;
+    return h % 8;
+  }
+
+  function updateRaceFromUnits(units) {
+    var meta = S.roomData.meta || {};
+    if (meta.mode === "solo") {
+      var topKeys = units.slice(0, 8).map(function (u) { return u.key; });
+      if (topKeys.join(",") !== S.soloKeys.join(",")) {
+        S.soloKeys = topKeys;
+        var track = $("#track");
+        var keep = topKeys.filter(function (k) { return S.laneEls[k]; });
+        // 기존 레인 중 살아남는 것은 재사용
+        Object.keys(S.laneEls).forEach(function (k) {
+          if (topKeys.indexOf(k) < 0) {
+            var el = S.laneEls[k];
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+            delete S.laneEls[k]; delete S.laneState[k];
+          }
+        });
+        track.querySelectorAll(".lane").forEach(function (el) { el.parentNode.removeChild(el); });
+        units.slice(0, 8).forEach(function (u) { addLane(track, u, meta); });
+      }
+    }
+    units.forEach(function (u) {
+      var st = S.laneState[u.key];
+      if (!st) return;
+      st.target = u.progress;
+      var lane = S.laneEls[u.key];
+      if (!lane) return;
+      var prev = st.shown;
+      lane.querySelector(".lane-head .rk").textContent = u.rank;
+      lane.querySelector(".lane-head .rk").className = "rk" + (u.rank <= 3 ? " p" + u.rank : "");
+      lane.querySelector(".lane-head .nm").textContent = u.name;
+      lane.querySelector(".lane-head .vl").textContent = SR.fmtNum(u.value) + "회 · " + Math.round(u.progress * 100) + "%";
+      lane.classList.toggle("lead", u.rank === 1 && u.value > 0);
+      st.moving = Math.abs(u.progress - prev) > 0.002 ? 1 : 0;
+    });
+  }
+
+  function renderLanePositions() {
+    Object.keys(S.laneState).forEach(function (k) {
+      var st = S.laneState[k];
+      st.shown += (st.target - st.shown) * 0.16;
+      if (Math.abs(st.target - st.shown) < 0.0008) st.shown = st.target;
+      var lane = S.laneEls[k];
+      if (!lane) return;
+      var runner = lane.querySelector(".runner");
+      if (runner) {
+        runner.style.setProperty("--p", st.shown.toFixed(4));
+        runner.classList.toggle("moving", st.shown > 0.01 && st.shown < 0.999);
+      }
+    });
+  }
+
+  function renderClock(force) {
+    var meta = S.roomData.meta || {};
+    var clock = $("#race-clock");
+    if (meta.ruleType === "distance") {      var units = S.units || [];
+      var p = units.length ? units[0].progress : 0;
+      clock.querySelector("b").textContent = Math.round(p * 100) + "%";
+      clock.querySelector("span").textContent = "선두 · 목표 " + SR.fmtNum(meta.target) + "회";
+      clock.classList.remove("warn", "danger");
+      return;
+    }
+    var left = S.phase === "countdown" && S.endAt && S.startAt
+      ? (S.endAt - S.startAt) / 1000
+      : Math.max(0, (S.endAt - Date.now()) / 1000);
+    var m = Math.floor(left / 60);
+    var s = Math.floor(left % 60);
+    clock.querySelector("b").textContent = m + ":" + (s < 10 ? "0" + s : s);
+    clock.querySelector("span").textContent = "남은 시간";
+    clock.classList.toggle("warn", left <= 6 && left > 3);
+    clock.classList.toggle("danger", left <= 3);
+  }
+
+  function frame() {
+    S.raf = requestAnimationFrame(frame);
+    var now = Date.now();
+    if (S.phase === "countdown") {
+      if (now >= S.startAt) beginRunning();
+    }
+    if (S.phase === "racing" || S.phase === "finishing") {
+      renderLanePositions();
+      renderClock();
+      if (S.phase === "racing" && S.endAt && now >= S.endAt) finishRace();
+    }
+    drawConfetti(now);
+  }
+
+  /* ======================================================================
+     경기 종료
+     ====================================================================== */
+  function distanceReached() {
+    var meta = S.roomData.meta || {};
+    if (meta.ruleType !== "distance") return false;
+    var units = S.units || [];
+    return units.length > 0 && units[0].progress >= 1;
+  }
+
+  function checkDistanceFinish() {
+    if (S.phase === "racing" && distanceReached()) finishRace();
+  }
+
+  async function finishRace() {
+    if (S.phase !== "racing" || S.finishGuard) return;
+    S.finishGuard = true;
+    S.phase = "finishing";
+    stopTicker();
+    Sound.finish();
+    $("#countdown").classList.remove("on");
+
+    await sleep(420);
+    try {
+      var room = await S.source.fetch();
+      if (room) S.roomData = room;
+    } catch (e) {}
+    var units = computeUnits();
+    S.units = units;
+    units.forEach(function (u) {
+      var st = S.laneState[u.key];
+      if (st) st.target = u.progress;
+      if (st) st.shown = Math.max(st.shown, u.progress - 0.02);
+    });
+
+    var result = buildResult(units);
+    S.result = result;
+    try {
+      await S.source.setResult(result);
+      await S.source.setMeta({ state: "finished", finishedAt: Date.now() });
+    } catch (e) {
+      toast("결과 저장에 실패했어요. 화면에는 그대로 표시됩니다.", 3500);
+    }
+
+    await sleep(360);
+    showPodium(result);
+  }
+
+  function buildResult(units) {
+    var meta = S.roomData.meta || {};
+    var mvp = mvpOf();
+    var players = listPlayers();
+    return {
+      raceId: num(meta.raceId),
+      at: Date.now(),
+      mode: meta.mode,
+      theme: meta.theme,
+      scoring: meta.scoring,
+      ruleType: meta.ruleType,
+      target: num(meta.target),
+      seconds: num(meta.seconds),
+      totalPlayers: players.length,
+      units: units.map(function (u) {
+        return {
+          key: u.key, name: u.name, place: u.rank,
+          value: Math.round(u.value * 10) / 10,
+          pct: Math.round(u.progress * 100),
+          members: u.members ? u.members.length : 0
+        };
+      }),
+      mvp: mvp ? { name: mvp.name, count: mvp.count } : null,
+      players: players.slice().sort(function (a, b) { return b.count - a.count; }).map(function (p) {
+        return { pid: p.pid, name: p.name, team: p.team, count: Math.round(p.count) };
+      }),
+      top: players.slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 12).map(function (p) {
+        return { name: p.name, count: p.count, team: p.team };
+      })
+    };
+  }
+
+  /* ======================================================================
+     시상대
+     ====================================================================== */
+  function showPodium(result) {
+    setPhase("podium");
+    stopPolling();
+    var meta = S.roomData.meta || freshMeta();
+    var isTeam = (result.mode || meta.mode) === "team";
+    var units = (result && result.units) || [];
+    var els = units.slice(0, 3);
+    var steps = $("#steps");
+    steps.innerHTML = "";
+
+    var order = [1, 0, 2]; // 2위, 1위, 3위
+    order.forEach(function (i) {
+      var u = els[i];
+      if (!u) return;
+      var colorIdx = isTeam ? num(String(u.key).replace("t", "")) : hashIdx(u.key);
+      var d = document.createElement("div");
+      d.className = "step s" + (i + 1);
+      var medal = i === 0 ? "🥇" : (i === 1 ? "🥈" : "🥉");
+      var val = isTeam
+        ? SR.fmtNum(u.value) + "회" + (u.members ? " · " + u.members + "명" : "")
+        : SR.fmtNum(u.value) + "회";
+      d.innerHTML =
+        '<div class="who">' +
+          '<div class="avatar">' + runnerSVG(result.theme || meta.theme, colorIdx) + '</div>' +
+          '<div class="nm">' + SR.esc(u.name) + '</div>' +
+          '<div class="vl">' + val + '</div>' +
+        '</div>' +
+        '<div class="blk"><span class="medal">' + medal + '</span><span class="place">' + (i + 1) + '</span></div>';
+      steps.appendChild(d);
+    });
+
+    // MVP
+    var mvpBox = $("#mvp");
+    if (result.mvp && result.mvp.name) {
+      $("#mvp-name").innerHTML = '<span class="crown-big">👑</span>' + SR.esc(result.mvp.name);
+      $("#mvp-value").textContent = "혼자서 " + SR.fmtNum(result.mvp.count) + "회 흔들었어요!";
+      mvpBox.style.opacity = 1;
+    } else {
+      $("#mvp-name").textContent = "—";
+      $("#mvp-value").textContent = "이번 라운드 기록이 없어요";
+    }
+
+    // 전체 순위
+    var list = $("#full-rank");
+    list.innerHTML = "";
+    units.forEach(function (u, i) {
+      var li = document.createElement("li");
+      li.innerHTML = '<b>' + (i + 1) + '</b><span>' + SR.esc(u.name) + '</span><i>' + SR.fmtNum(u.value) + '</i>';
+      list.appendChild(li);
+    });
+    if (!units.length) list.innerHTML = '<li><span>기록이 없어요</span></li>';
+
+    $("#podium-title").textContent = "🏆 " + (isTeam ? "팀" : "개인") + " 레이스 결과";
+    $("#podium-sub").textContent = result.totalPlayers
+      ? result.totalPlayers + "명 참가 · " + (result.ruleType === "time" ? result.seconds + "초" : "목표 " + SR.fmtNum(result.target) + "회") + " · 수고하셨습니다!"
+      : "수고하셨습니다!";
+
+    startConfetti();
+
+    // 휴대폰이 결과를 읽을 시간을 준 뒤 폴링 재개
+    setTimeout(function () { if (S.phase === "podium") startPolling(); }, 1200);
+  }
+
+  /* ======================================================================
+     다시 하기 / 새 방
+     ====================================================================== */
+  async function playAgain() {
+    if (!S.source) { setPhase("setup"); return; }
+    Sound.init(); Sound.click();
+    S.raceId = num(S.raceId) + 1;
+    S.result = null;
+    S.finishGuard = false;
+    stopPolling();
+    var meta = freshMeta({ state: "lobby", raceId: S.raceId });
+    try {
+      await S.source.zeroCounts(S.raceId);
+      await S.source.putMeta(meta);
+    } catch (e) {
+      toast("초기화에 실패했어요: " + SR.errorText(e), 3500);
+    }
+    S.roomData.meta = meta;
+    S.rosterSig = "";
+    S.lastJoinCount = -1;
+    setPhase("lobby");
+    renderRoster(true);
+    updateJoinCount(listPlayers().length, true);
+    $("#btn-start").disabled = listPlayers().length === 0;
+    startPolling();
+  }
+
+  async function clearPlayers() {
+    if (S.mode === "demo") { toast("데모에서는 참가자 비우기를 지원하지 않아요."); return; }
+    try {
+      await SR.dbPut(SR.roomPath(S.room, "players"), null);
+      S.roomData.players = {};
+      S.rosterSig = "";
+      renderRoster(true);
+      updateJoinCount(0, true);
+      $("#btn-start").disabled = true;
+      toast("참가자 목록을 비웠어요.");
+    } catch (e) {
+      toast("비우지 못했어요: " + SR.errorText(e), 3500);
+    }
+  }
+
+  function backToSettings() {
+    stopPolling();
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    stopTicker();
+    S.source = null;
+    setPhase("setup");
+    syncSettingsUI();
+  }
+
+  /* ======================================================================
+     색종이
+     ====================================================================== */
+  var confettiParts = [];
+  function startConfetti() {
+    var cv = $("#confetti");
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.floor(cv.clientWidth * dpr);
+    cv.height = Math.floor(cv.clientHeight * dpr);
+    confettiParts = [];
+    var colors = ["#ffd166", "#4be3a3", "#4bf0ff", "#ff5f7a", "#c084fc", "#fff"];
+    for (var i = 0; i < 150; i++) {
+      confettiParts.push({
+        x: Math.random() * cv.width,
+        y: -Math.random() * cv.height * 0.5,
+        vx: (Math.random() - 0.5) * 2.2 * dpr,
+        vy: (1.6 + Math.random() * 3.2) * dpr,
+        w: (4 + Math.random() * 7) * dpr,
+        h: (7 + Math.random() * 10) * dpr,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.22,
+        c: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+    S.confettiUntil = Date.now() + 5200;
+  }
+
+  function drawConfetti(now) {
+    var cv = $("#confetti");
+    if (!cv || !S.confettiUntil) return;
+    var ctx = cv.getContext("2d");
+    if (!ctx) return;
+    if (now > S.confettiUntil) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      confettiParts = [];
+      S.confettiUntil = 0;
+      return;
+    }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (var i = 0; i < confettiParts.length; i++) {
+      var p = confettiParts[i];
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      p.vy += 0.022;
+      if (p.y > cv.height + 40) { p.y = -20; p.x = Math.random() * cv.width; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+  }
+
+  /* ======================================================================
+     Firebase 모달
+     ====================================================================== */
+  function openFbModal() {
+    $("#modal-fb").hidden = false;
+    $("#fb-input").value = SR.getDbUrl() || "";
+    $("#fb-msg").textContent = "";
+    $("#fb-msg").className = "modal-msg";
+    setTimeout(function () { $("#fb-input").focus(); }, 50);
+  }
+  function closeFbModal() { $("#modal-fb").hidden = true; }
+
+  async function testFb() {
+    var url = SR.extractDbUrl($("#fb-input").value);
+    var msg = $("#fb-msg");
+    msg.className = "modal-msg";
+    if (!url) { msg.textContent = "주소를 인식하지 못했어요. https://…firebasedatabase.app 형태인지 확인해 주세요."; return; }
+    var prev = SR.ls.get(SR.LS.db, "");
+    SR.setDbUrl(url);
+    msg.textContent = "확인 중…";
+    try {
+      var key = "rooms/__ping-" + SR.roomCode(6);
+      await SR.dbPut(key, { t: Date.now() });
+      await SR.dbDelete(key);
+      msg.className = "modal-msg ok";
+      msg.textContent = "✅ 연결 성공! 읽기와 쓰기가 모두 됩니다. [저장]을 눌러 주세요.";
+    } catch (e) {
+      msg.className = "modal-msg err";
+      msg.textContent = "❌ " + SR.errorText(e);
+      if (!prev) SR.setDbUrl("");
+    }
+    updateConnChip();
+  }
+
+  function updateConnChip() {
+    var chip = $("#conn-chip");
+    var url = SR.getDbUrl();
+    if (url) {
+      chip.classList.add("on");
+      chip.querySelector("span").textContent = "Firebase 연결됨 · " + url.replace(/^https?:\/\//, "").split(".")[0];
+    } else {
+      chip.classList.remove("on");
+      chip.querySelector("span").textContent = "Firebase 미설정 (데모만 가능)";
+    }
+  }
+
+  /* ======================================================================
+     이벤트 연결
+     ====================================================================== */
+  function bindHost() {
+    $("#btn-fb").addEventListener("click", openFbModal);
+    $("#btn-demo").addEventListener("click", function () { Sound.init(); Sound.click(); openDemo(); });
+    $("#btn-live").addEventListener("click", function () { Sound.init(); Sound.click(); openLive(); });
+
+    $("#fb-cancel").addEventListener("click", closeFbModal);
+    $("#fb-save").addEventListener("click", function () {
+      var url = SR.setDbUrl($("#fb-input").value);
+      updateConnChip();
+      closeFbModal();
+      toast(url ? "Firebase 주소를 저장했어요." : "저장된 주소를 지웠어요.");
+    });
+    $("#fb-test").addEventListener("click", testFb);
+    $("#fb-clear").addEventListener("click", function () {
+      SR.setDbUrl("");
+      $("#fb-input").value = "";
+      updateConnChip();
+      $("#fb-msg").className = "modal-msg";
+      $("#fb-msg").textContent = "저장된 주소를 지웠습니다.";
+    });
+
+    $("#btn-start").addEventListener("click", function () {
+      if ($("#btn-start").disabled) return;
+      Sound.init(); Sound.click();
+      startRace();
+    });
+    $("#btn-copy").addEventListener("click", copyLink);
+    $("#btn-lobby-settings").addEventListener("click", function () {
+      if (S.phase === "lobby") { stopPolling(); backToSettings(); }
+    });
+    $("#btn-lobby-reset").addEventListener("click", clearPlayers);
+    $("#btn-stop").addEventListener("click", function () {
+      if (S.phase === "racing") { finishRace(); }
+    });
+    $("#btn-again").addEventListener("click", playAgain);
+    $("#btn-settings").addEventListener("click", backToSettings);
+    ["#btn-mute2", "#btn-mute3", "#btn-mute4"].forEach(function (sel) {
+      var b = $(sel);
+      if (b) b.addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
+    });
+    $("#errbar-btn").addEventListener("click", openFbModal);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.key === " " || e.code === "Space") {
+        if (S.phase === "lobby" && !$("#btn-start").disabled) { e.preventDefault(); startRace(); }
+        else if (S.phase === "podium") { e.preventDefault(); playAgain(); }
+        else if (S.phase === "setup") { e.preventDefault(); if (SR.getDbUrl()) openLive(); else openDemo(); }
+      } else if (e.key === "m" || e.key === "M") {
+        Sound.init(); Sound.setOn(!S.sound);
+      } else if (e.key === "f" || e.key === "F") {
+        toggleFullscreen();
+      } else if (e.key === "Escape") {
+        closeFbModal();
+      }
+    });
+
+    // 첫 사용자 동작에서 오디오 준비
+    ["pointerdown", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, function once() {
+        Sound.init();
+        document.removeEventListener(ev, once);
+      }, { once: true });
+    });
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        (document.documentElement.requestFullscreen || function () {}).call(document.documentElement);
+      } else {
+        document.exitFullscreen();
+      }
+    } catch (e) {}
+  }
+
+  /* ======================================================================
+     시작
+     ====================================================================== */
+  function boot() {
+    buildSettingsUI();
+    syncSettingsUI();
+    bindSettings();
+    bindHost();
+    updateConnChip();
+    setPhase("setup");
+    // 데모 종료 후 거리 모드 자동 종료 체크를 위한 폴링 훅
+    setInterval(function () { checkDistanceFinish(); }, 120);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
