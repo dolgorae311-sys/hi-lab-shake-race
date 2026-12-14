@@ -1450,7 +1450,7 @@ h1, h2, h3, p { margin: 0; }
   /* ------------------------------------------------------------ 1인 체험 */
   var SOLO = {
     active: false, phase: "idle", dur: 0, startAt: 0, playStart: 0,
-    taps: 0, rate: 0, tapTimes: [], lanes: [], teams: [], raf: 0, cdTimer: 0, target: 30
+    taps: 0, rate: 0, tapTimes: [], lanes: [], teams: [], raf: 0, cdTimer: 0, target: 65
   };
   var SOLO_AI = [5.6, 4.7, 6.2];   // AI 세 조의 초당 바람(1인 기준)
   window.BALLOON_SOLO = SOLO;
@@ -1459,7 +1459,7 @@ h1, h2, h3, p { margin: 0; }
     Sound.init();
     clearInterval(SOLO.cdTimer); cancelAnimationFrame(SOLO.raf);
     SOLO.active = true; SOLO.phase = "countdown";
-    SOLO.taps = 0; SOLO.rate = 0; SOLO.tapTimes = []; SOLO.target = 30;
+    SOLO.taps = 0; SOLO.rate = 0; SOLO.tapTimes = []; SOLO.target = 65;
     S.phase = "solo";
     document.body.setAttribute("data-phase", "play");
     var names = ["🙋 나", "🤖 AI 1", "🤖 AI 2", "🤖 AI 3"];

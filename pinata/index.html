@@ -1502,7 +1502,7 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* ------------------------------------------------------------ 1인 체험 */
-  var SOLO = { active: false, phase: "idle", taps: 0, rate: 0, tapTimes: [], lanes: [], teams: [], raf: 0, cdTimer: 0, target: 12, popOrder: [], ranks: {} };
+  var SOLO = { active: false, phase: "idle", taps: 0, rate: 0, tapTimes: [], lanes: [], teams: [], raf: 0, cdTimer: 0, target: 50, popOrder: [], ranks: {} };
   window.PINATA_SOLO = SOLO;
   var SOLO_AI = [5.4, 4.6];
 
@@ -1510,7 +1510,7 @@ h1, h2, h3, p { margin: 0; }
     Sound.init();
     clearInterval(SOLO.cdTimer); cancelAnimationFrame(SOLO.raf);
     SOLO.active = true; SOLO.phase = "countdown";
-    SOLO.taps = 0; SOLO.rate = 0; SOLO.tapTimes = []; SOLO.target = 12;
+    SOLO.taps = 0; SOLO.rate = 0; SOLO.tapTimes = []; SOLO.target = 50;
     SOLO.popOrder = []; SOLO.ranks = {};
     S.phase = "solo";
     document.body.setAttribute("data-phase", "play");
