@@ -622,7 +622,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
     <div class="solo-foot">
       <button class="solo-throw" id="solo-throw"><span>🎯</span><span>던지기!</span></button>
-      <div class="solo-tip">움직이는 노란 과녁이 풍선에 올라올 때 <b>던지기!</b>를 누르세요</div>
+      <div class="solo-tip">보드를 드래그해 직접 <b>조준</b>한 뒤, 위로 휙 밀거나 <b>던지기!</b>를 누르세요</div>
     </div>
   </section>
 
@@ -1572,32 +1572,61 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     go("lobby"); S.phase = "lobby";
   }
 
-  /* ------------------------------------------------------------ 1인 체험 */
-  var SOLO = { active: false, phase: "idle", wall: null, left: 10, hits: 0, popped: {}, total: 10, aim: 9, fx: 2.5, fy: 2.0, manualUntil: 0, raf: 0 };
+  /* ------------------------------------------------------------ 1인 체험 (수동 조준 + 위로 휙/버튼 투척) */
+  var SOLO = { active: false, phase: "idle", wall: null, left: 10, hits: 0, popped: {}, total: 10, aim: 12, fx: 2.5, fy: 2.0, aimed: true };
   window.DART_SOLO = SOLO;
-  function soloSweep() {
-    if (!SOLO.active || SOLO.phase !== "play") { SOLO.raf = 0; $("#solo-reticle").classList.remove("on"); return; }
-    var t = performance.now() / 1000;
-    if (t > SOLO.manualUntil) {
-      SOLO.fx = 2.5 + 2.05 * Math.sin(t * 1.45);
-      SOLO.fy = 2.0 + 1.55 * Math.sin(t * 2.15 + 0.7);
-      SOLO.aim = clamp(Math.floor(SOLO.fy), 0, 3) * 5 + clamp(Math.floor(SOLO.fx), 0, 4);
-    }
+  function soloPlaceReticle() {
     var r = $("#solo-reticle");
-    if (SOLO.wall && SOLO.wall.inner) {
-      var ir = SOLO.wall.inner.getBoundingClientRect();
-      var sr = $("#solo-stage").getBoundingClientRect();
-      if (ir.width > 0 && ir.height > 0) {
-        r.style.left = (ir.left - sr.left + ir.width * (SOLO.fx / 5)) + "px";
-        r.style.top = (ir.top - sr.top + ir.height * (SOLO.fy / 4)) + "px";
-        r.classList.add("on");
-      }
+    if (!SOLO.active || SOLO.phase !== "play" || !SOLO.wall || !SOLO.wall.inner) {
+      r.classList.remove("on"); return;
     }
-    SOLO.raf = requestAnimationFrame(soloSweep);
+    var ir = SOLO.wall.inner.getBoundingClientRect();
+    var sr = $("#solo-stage").getBoundingClientRect();
+    if (ir.width > 0 && ir.height > 0) {
+      r.style.left = (ir.left - sr.left + ir.width * (SOLO.fx / 5)) + "px";
+      r.style.top = (ir.top - sr.top + ir.height * (SOLO.fy / 4)) + "px";
+      r.classList.add("on");
+    }
+  }
+  function soloAimAtClient(cx, cy) {
+    if (!SOLO.wall || !SOLO.wall.inner) return;
+    var ir = SOLO.wall.inner.getBoundingClientRect();
+    if (!ir.width || !ir.height) return;
+    SOLO.fx = clamp((cx - ir.left) / ir.width * 5, 0.05, 4.95);
+    SOLO.fy = clamp((cy - ir.top) / ir.height * 4, 0.05, 3.95);
+    SOLO.aim = clamp(Math.floor(SOLO.fy), 0, 3) * 5 + clamp(Math.floor(SOLO.fx), 0, 4);
+    SOLO.aimed = true;
+    soloPlaceReticle();
+  }
+  function soloThrowAimed(flickStrength) {
+    if (!SOLO.active || SOLO.phase !== "play" || SOLO.left <= 0) return;
+    var spread = flickStrength > 0.9 ? 0.34 : (flickStrength > 0.4 ? 0.26 : 0.18);
+    var fx = clamp(SOLO.fx + (Math.random() * 2 - 1) * spread, 0.02, 4.98);
+    var fy = clamp(SOLO.fy + (Math.random() * 2 - 1) * spread * 0.9, 0.02, 3.98);
+    var ci = clamp(Math.floor(fx), 0, 4), ri = clamp(Math.floor(fy), 0, 3);
+    var idx = ri * 5 + ci;
+    var lx = fx - ci, ly = fy - ri;
+    var borderMiss = (lx < 0.08 || lx > 0.92 || ly < 0.08 || ly > 0.92);
+    SOLO.left--;
+    var hit = !borderMiss && !SOLO.popped[idx];
+    flyDart(SOLO.wall, idx, "#ff6b3d", function () {
+      if (hit) {
+        SOLO.popped[idx] = 1; SOLO.hits++;
+        var b = BAL[(idx * 7 + 3) % 8];
+        burstAt(SOLO.wall, idx, b.c1); Sound.pop(); floatText(SOLO.wall, idx, "+1펑!");
+        paintWall(SOLO.wall, SOLO.popped);
+      } else {
+        stickDart(SOLO.wall, idx, "#ff6b3d", (lx - 0.5) * 40, (ly - 0.5) * 40);
+        Sound.thud(); floatText(SOLO.wall, idx, "툭!", "miss");
+      }
+      soloPaint();
+      if (SOLO.left <= 0) setTimeout(soloFinish, 420);
+    });
   }
   function soloStart() {
     SOLO.active = true; SOLO.phase = "play";
-    SOLO.total = 10; SOLO.left = 10; SOLO.hits = 0; SOLO.popped = {}; SOLO.aim = 9; SOLO.manualUntil = 0;
+    SOLO.total = 10; SOLO.left = 10; SOLO.hits = 0; SOLO.popped = {};
+    SOLO.fx = 2.5; SOLO.fy = 2.0; SOLO.aim = 12; SOLO.aimed = true;
     if (!SOLO.wall) SOLO.wall = makeWall($("#solo-wallhost"));
     clearStuck(SOLO.wall);
     paintWall(SOLO.wall, {});
@@ -1605,9 +1634,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     soloPaint();
     go("solo");
     document.body.setAttribute("data-phase", "solo");
-    setTimeout(function () { sizeWall(SOLO.wall); }, 30);
-    if (SOLO.raf) cancelAnimationFrame(SOLO.raf);
-    SOLO.raf = requestAnimationFrame(soloSweep);
+    setTimeout(function () { sizeWall(SOLO.wall); soloPlaceReticle(); }, 35);
     Sound.init();
   }
   function soloPaint() {
@@ -1728,7 +1755,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#btn-solo-again").addEventListener("click", soloStart);
     $("#btn-solo-home").addEventListener("click", soloExit);
     $("#btn-solo-exit").addEventListener("click", soloExit);
-    $("#solo-throw").addEventListener("click", function () { soloThrow(SOLO.aim); });
+    $("#solo-throw").addEventListener("click", function () { Sound.init(); soloThrowAimed(0.3); });
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
     $("#btn-test").addEventListener("click", testConnection);
     $("#btn-db").addEventListener("click", openDbSetting);
@@ -1791,10 +1818,36 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         renderScores();
       }
     });
-    $("#solo-wallhost").addEventListener("click", function (e) {
-      if (!SOLO.active || SOLO.phase !== "play") return;
-      soloThrow(SOLO.aim);
-    });
+    (function () {
+      var wall = $("#solo-wallhost");
+      var dragging = false, startT = 0, downY = 0, frozen = false;
+      wall.addEventListener("pointerdown", function (e) {
+        if (!SOLO.active || SOLO.phase !== "play") return;
+        Sound.init();
+        dragging = true; frozen = false;
+        startT = performance.now();
+        downY = e.clientY;
+        soloAimAtClient(e.clientX, e.clientY);
+        try { wall.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      }, { passive: false });
+      wall.addEventListener("pointermove", function (e) {
+        if (!dragging || !SOLO.active || SOLO.phase !== "play") return;
+        if (!frozen && (downY - e.clientY) > 18) frozen = true;
+        if (!frozen) soloAimAtClient(e.clientX, e.clientY);
+        e.preventDefault();
+      }, { passive: false });
+      wall.addEventListener("pointerup", function (e) {
+        if (!dragging) return;
+        dragging = false;
+        var up = downY - e.clientY;
+        if (up > 22 && (performance.now() - startT) < 950) {
+          soloThrowAimed(up / 40);
+        }
+        e.preventDefault();
+      }, { passive: false });
+      wall.addEventListener("pointercancel", function () { dragging = false; });
+    })();
     window.addEventListener("resize", function () {
       if (previewWall) { sizeWall(previewWall); }
       if (hostWall) sizeWall(hostWall);
