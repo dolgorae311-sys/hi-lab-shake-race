@@ -147,11 +147,17 @@ h1, h2, h3, p { margin: 0; }
 .btn.ghost { background: transparent; }
 .btn.small { padding: .5em .8em; font-size: .82rem; border-radius: .7em; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
+.btn.solo {
+  background: linear-gradient(180deg, #ffc46b, #ff8f3f 60%, #ff6f2c);
+  color: #331203; border-color: rgba(255,255,255,.42); font-weight: 900;
+  box-shadow: 0 .55em 1.6em -.4em rgba(255,138,61,.65), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.btn.solo:hover { filter: brightness(1.06); }
 
 /* ==========================================================================
    2. 설정 화면
    ========================================================================== */
-#scr-setup { gap: clamp(10px, 1.6vh, 22px); }
+#scr-setup { gap: clamp(10px, 1.6vh, 22px); overflow-y: auto; overscroll-behavior: contain; }
 .setup-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .setup-head .title-wrap { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; margin-top: .5rem; }
 .setup-head h1 {
@@ -516,6 +522,65 @@ h1, h2, h3, p { margin: 0; }
 .race-foot .tip b { color: var(--accent); }
 .race-foot .meta { font-size: .78rem; color: var(--dim); font-weight: 650; display: flex; gap: .9rem; }
 
+/* --- 직접 체험(솔로) 모드 --- */
+#scr-race.is-solo .race-foot { display: none; }
+#scr-race.is-solo .track { padding-left: 7.6rem; }
+#scr-race.is-solo .track::before,
+#scr-race.is-solo .track .startline { left: 7.6rem; }
+#scr-race.is-solo .lane-head { left: -7.6rem; width: 7.1rem; }
+
+.lane.me .lane-head .nm { color: #ffa14a; text-shadow: 0 0 .7em rgba(255,159,67,.45); }
+.lane.me .lane-head .rk { background: rgba(255,159,67,.22); color: #ffd3a4; box-shadow: inset 0 0 0 1px rgba(255,159,67,.55); }
+.lane.me .lane-head .vl { color: #ffbe86; }
+.lane.me .lane-track {
+  background: linear-gradient(90deg, rgba(255,150,60,.22) 0%, rgba(255,150,60,.13) 35%, rgba(255,150,60,.05) 70%, rgba(255,150,60,0) 100%);
+  border-bottom-color: transparent; border-radius: .7rem;
+}
+.lane.me .runner { filter: drop-shadow(0 0 .55em rgba(255,150,60,.8)) drop-shadow(0 .35em .5em rgba(0,0,0,.55)); }
+
+.solo-panel { display: flex; align-items: center; gap: .7rem; padding: .1rem 0 .2rem; }
+.solo-panel[hidden] { display: none; }
+.solo-status { flex: 1; min-width: 0; line-height: 1.3; }
+.solo-status b { display: block; font-size: clamp(.86rem, 1.7vh, 1.05rem); font-weight: 850; color: var(--ink); letter-spacing: -.01em; }
+.solo-status span { display: block; font-size: .74rem; font-weight: 650; color: var(--dim); margin-top: .1em; }
+.solo-status span b { display: inline; font-size: inherit; font-weight: 850; color: var(--ink); }
+.solo-status .rank { display: inline; color: #ffb46b; font-weight: 850; }
+.solo-tap {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  padding: .5rem 1.15rem; min-height: 3.2rem;
+  border-radius: 1.05rem;
+  font-weight: 900; font-size: clamp(.95rem, 2.1vh, 1.3rem); letter-spacing: -.02em;
+  color: #331203;
+  background: linear-gradient(180deg, #ffc76f 0%, #ff9b45 55%, #ff6f2c 100%);
+  border: 2px solid rgba(255,255,255,.4);
+  box-shadow: 0 .5em 1.5em -.35em rgba(255,138,61,.7), inset 0 1px 0 rgba(255,255,255,.6);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .07s ease, filter .12s ease;
+}
+.solo-tap .ic { font-size: 1.45em; line-height: 1; }
+.solo-tap .cnt {
+  min-width: 2.4em; text-align: right; font-variant-numeric: tabular-nums;
+  font-size: .82em; font-weight: 900; opacity: .8;
+}
+.solo-tap.hit { transform: scale(.96); filter: brightness(1.15); }
+.solo-tap.boost { filter: brightness(1.1) saturate(1.15); }
+@media (max-width: 640px) {
+  .solo-panel { flex-direction: column; align-items: stretch; gap: .35rem; padding-bottom: .1rem; }
+  .solo-status { text-align: center; }
+  .solo-status b { font-size: .9rem; }
+  .solo-tap { min-height: 3.6rem; font-size: 1.12rem; padding: .5rem .8rem; }
+  .race-top .side { min-width: 0; }
+  .race-top .side.right { gap: .35rem; }
+  .race-title { font-size: .66rem; letter-spacing: .04em; }
+  #scr-race.is-solo .track { padding-left: 6.4rem; }
+  #scr-race.is-solo .track::before,
+  #scr-race.is-solo .track .startline { left: 6.4rem; }
+  #scr-race.is-solo .lane-head { left: -6.4rem; width: 6rem; }
+  #scr-race.is-solo .lane-head .nm { font-size: .84rem; }
+}
+
 /* 카운트다운 */
 #countdown {
   position: absolute; inset: 0; display: none; place-items: center; z-index: 30;
@@ -541,7 +606,7 @@ h1, h2, h3, p { margin: 0; }
    ========================================================================== */
 #scr-podium { gap: clamp(8px,1.4vh,18px); }
 .podium-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: relative; z-index: 81; }
-.podium-head h2 { font-size: clamp(1.5rem, 3.4vh, 2.6rem); font-weight: 900; letter-spacing: -.04em; }
+.podium-head h2 { font-size: clamp(1.5rem, 3.4vh, 2.6rem); font-weight: 900; letter-spacing: -.04em; line-height: 1.12; }
 .podium-head .sub { color: var(--muted); font-size: .88rem; font-weight: 650; margin-top: .2rem; }
 .podium-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(240px, 27%); gap: clamp(12px, 1.8vw, 26px); }
 .steps {
@@ -603,6 +668,10 @@ h1, h2, h3, p { margin: 0; }
 .full-rank li span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .full-rank li i { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; font-weight: 700; }
 .full-rank li.me { background: rgba(255,255,255,.09); }
+.full-rank li.me.solo { background: rgba(255,150,60,.16); }
+.full-rank li.me.solo span, .full-rank li.me.solo i { color: #ffbe86; }
+.step.me .who .nm { color: #ffa14a; text-shadow: 0 0 .7em rgba(255,159,67,.45); }
+.step.me .blk { box-shadow: inset 0 0 0 1px rgba(255,159,67,.55); }
 .podium-foot { display: flex; gap: .6rem; align-items: center; }
 .podium-foot .spacer { flex: 1; }
 
@@ -683,6 +752,35 @@ h1, h2, h3, p { margin: 0; }
   .qr-card { flex-direction: row; justify-content: flex-start; gap: 1rem; }
   .qr { width: min(22vh, 200px); }
   .setup-grid { grid-template-columns: 1fr; }
+}
+
+/* 좁은 휴대폰 화면: 시상대를 위아래로 쌓아 이름·기록이 잘리지 않게 */
+@media (max-width: 640px) {
+  #scr-podium { gap: .45rem; }
+  .podium-head h2 { font-size: 1.32rem; }
+  .podium-head .sub { font-size: .76rem; }
+  .podium-body {
+    grid-template-columns: 1fr; grid-template-rows: auto auto;
+    gap: .5rem; align-content: start; overflow-y: auto;
+  }
+  .steps { height: min(44vh, 330px); min-height: 190px; }
+  .step.s1 .blk { height: 62%; }
+  .step.s2 .blk { height: 46%; }
+  .step.s3 .blk { height: 34%; }
+  .step .who .avatar { width: 2.3rem; height: 2.3rem; }
+  .step .who .nm { font-size: .9rem; }
+  .step .who .vl { font-size: .7rem; }
+  .side-panel { gap: .4rem; }
+  .mvp { padding: .6rem .8rem; }
+  .mvp .lbl { font-size: .62rem; }
+  .mvp .nm { font-size: 1rem; }
+  .mvp .vl { font-size: .76rem; }
+  .mvp .crown-big { font-size: 1.4rem; }
+  .full-rank { max-height: 26vh; }
+  .full-rank li { font-size: .78rem; padding: .3rem .45rem; }
+  .podium-foot { flex-wrap: wrap; gap: .35rem; }
+  .podium-foot .kbd-hint { display: none; }
+  .podium-foot .btn { padding: .55em .85em; font-size: .84rem; }
 }
 </style>
 </head>
@@ -791,6 +889,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="setup-foot">
       <button class="btn" id="btn-fb">⚙️ Firebase 연결 설정</button>
       <button class="btn" id="btn-demo">🧪 데모로 먼저 해보기</button>
+      <button class="btn solo" id="btn-solo">📱 내가 직접 흔들어보기</button>
       <div class="spacer"></div>
       <span class="kbd-hint"><kbd>Space</kbd> 시작 · <kbd>M</kbd> 소리 · <kbd>F</kbd> 전체화면</span>
       <button class="btn primary" id="btn-live">🚦 라이브 방 열기</button>
@@ -857,6 +956,19 @@ h1, h2, h3, p { margin: 0; }
         <span id="race-count">0명 참가</span>
         <span id="race-rule"></span>
       </div>
+    </div>
+
+    <!-- 직접 체험(솔로) 모드 전용 조작판 -->
+    <div class="solo-panel" id="solo-panel" hidden>
+      <div class="solo-status" id="solo-status">
+        <b id="solo-status-main">📱 폰을 흔들어 주세요!</b>
+        <span id="solo-status-sub">흔들면 <b>4회</b>, 연타하면 <b>2회</b>씩 앞으로!</span>
+      </div>
+      <button class="solo-tap" id="btn-solo-tap" type="button" aria-label="터치 연타 부스터">
+        <span class="ic">🔥</span>
+        <span class="tx">터치 연타 / 부스터!</span>
+        <span class="cnt" id="solo-tap-n">0</span>
+      </button>
     </div>
     <div id="countdown"><div class="num">3</div><div class="hint">휴대폰을 잡고 준비하세요!</div></div>
   </section>
@@ -962,6 +1074,7 @@ h1, h2, h3, p { margin: 0; }
     raceId: 1,
     startAt: 0, endAt: 0,
     laneEls: {}, laneState: {}, soloKeys: [],
+    soloPlay: false, meKey: "pme", soloOrder: [],
     units: [], result: null,
     pollTimer: 0, raf: 0, polling: false,
     beatTimer: 0,
@@ -1083,7 +1196,11 @@ h1, h2, h3, p { margin: 0; }
       this.burst(2.2, { gain: 0.11, freq: 1800, q: 0.5, attack: 0.35, filter: "bandpass" });
       this.burst(1.4, { gain: 0.08, freq: 320, q: 0.6, delay: 0.1 });
     },
-    click: function () { this.tone(520, 0.06, { type: "sine", gain: 0.07 }); }
+    click: function () { this.tone(520, 0.06, { type: "sine", gain: 0.07 }); },
+    pop: function () {
+      this.tone(880, 0.05, { type: "square", gain: 0.045 });
+      this.tone(1320, 0.035, { type: "sine", gain: 0.028, delay: 0.005 });
+    }
   };
 
   function syncSoundBtn() {
@@ -1557,6 +1674,296 @@ h1, h2, h3, p { margin: 0; }
   };
 
   /* ======================================================================
+     직접 체험(솔로) — 나(서연) vs 친절한 페이스봇 3명
+     휴대폰 흔들기(devicemotion)와 화면 연타로 내 레인을 달리게 함
+     ====================================================================== */
+  var SOLO_SECONDS = 20;
+  var SOLO_BOT_NAMES = ["민준", "지우", "도윤"];
+  var SOLO_ME = "me";
+  var SOLO_ME_NAME = "나 (서연)";
+
+  function soloMeta() {
+    return {
+      v: 1, state: "countdown", mode: "solo", theme: S.settings.theme,
+      teamCount: 0, teamNames: [], scoring: "sum",
+      ruleType: "time", seconds: SOLO_SECONDS, target: 200,
+      raceId: S.raceId, startAt: 0, endAt: 0, updatedAt: Date.now(), solo: true
+    };
+  }
+
+  var SoloSource = {
+    meta: null, players: {}, order: [], tPrev: 0, result: null,
+    reset: function (raceId) {
+      var now = Date.now();
+      this.players = {};
+      this.order = [SOLO_ME];
+      this.players[SOLO_ME] = {
+        pid: SOLO_ME, name: SOLO_ME_NAME, team: -1, count: 0, race: raceId,
+        power: 0, ts: now, me: true
+      };
+      for (var i = 0; i < SOLO_BOT_NAMES.length; i++) {
+        var pid = "bot" + i;
+        this.order.push(pid);
+        this.players[pid] = {
+          pid: pid, name: SOLO_BOT_NAMES[i], team: -1, count: 0, race: raceId,
+          power: 8.5 + Math.random() * 4.5,     // 초당 8.5~13회 정도의 친절한 페이스
+          ts: now + (i + 1) * 10
+        };
+      }
+      this.tPrev = now;
+    },
+    snapshot: function () {
+      var out = {};
+      var self = this;
+      this.order.forEach(function (pid) {
+        var p = self.players[pid];
+        if (!p) return;
+        out[pid] = { name: p.name, team: -1, count: p.count, race: p.race, ts: p.ts };
+      });
+      return out;
+    },
+    fetch: function () {
+      var now = Date.now();
+      var dt = Math.min(0.5, Math.max(0, (now - this.tPrev) / 1000));
+      this.tPrev = now;
+      if (this.meta && this.meta.state === "racing") {
+        for (var i = 1; i < this.order.length; i++) {
+          var p = this.players[this.order[i]];
+          if (!p) continue;
+          p.count += p.power * dt * (0.75 + Math.random() * 0.5);
+        }
+      }
+      return Promise.resolve({ meta: Object.assign({}, this.meta || {}), players: this.snapshot() });
+    },
+    putMeta: function (meta) { this.meta = Object.assign({}, meta); return Promise.resolve(); },
+    setMeta: function (patch) { this.meta = Object.assign({}, this.meta || {}, patch); return Promise.resolve(); },
+    zeroCounts: function (raceId) {
+      var self = this;
+      this.order.forEach(function (pid) {
+        var p = self.players[pid];
+        if (p) { p.count = 0; p.race = raceId; }
+      });
+      Solo.count = 0; Solo.taps = 0; Solo.shakes = 0; Solo.lastShake = 0; Solo.lastMag = 0;
+      return Promise.resolve();
+    },
+    setResult: function (r) { this.result = r; return Promise.resolve(); },
+    openRoom: function () { return Promise.resolve(); }
+  };
+
+  var Solo = {
+    count: 0, taps: 0, shakes: 0,
+    attached: false, gotMotion: false, denied: false, stale: false,
+    lastMag: 0, lastShake: 0, lastTap: 0, lastPop: 0, watchTimer: 0,
+    reset: function () {
+      this.detach();
+      this.count = 0; this.taps = 0; this.shakes = 0;
+      this.gotMotion = false; this.denied = false; this.stale = false;
+      this.lastMag = 0; this.lastShake = 0; this.lastTap = 0; this.lastPop = 0;
+      clearTimeout(this.watchTimer);
+      this.watchTimer = 0;
+    },
+    add: function (n) {
+      if (S.phase !== "racing") return;
+      this.count += n;
+      syncSoloCount();
+      updateSoloHud();
+    },
+    attach: function () {
+      if (this.attached) return;
+      this.attached = true;
+      try { window.addEventListener("devicemotion", onDeviceMotion, { passive: true }); } catch (e) {
+        window.addEventListener("devicemotion", onDeviceMotion, false);
+      }
+    },
+    detach: function () {
+      if (!this.attached) return;
+      this.attached = false;
+      try { window.removeEventListener("devicemotion", onDeviceMotion); } catch (e) {}
+    }
+  };
+
+  function syncSoloCount() {
+    var me = SoloSource.players[SOLO_ME];
+    if (me) me.count = Solo.count;
+  }
+
+  function onDeviceMotion(e) {
+    if (!S.soloPlay || S.phase !== "racing") return;
+    var a = e.accelerationIncludingGravity || e.acceleration;
+    if (!a || (a.x == null && a.y == null && a.z == null)) return;
+    var x = num(a.x), y = num(a.y), z = num(a.z);
+    var mag = Math.sqrt(x * x + y * y + z * z);
+    if (!Solo.gotMotion) { Solo.gotMotion = true; Solo.stale = false; updateSoloHud(); }
+    if (!Solo.lastMag) { Solo.lastMag = mag; return; }
+    var d = Math.abs(mag - Solo.lastMag);
+    Solo.lastMag = mag;
+    var now = Date.now();
+    // 중력 없는 가속도(acceleration)는 값이 작아서 기준을 낮춥니다.
+    var threshold = e.accelerationIncludingGravity ? 7 : 4.2;
+    if (d > threshold && now - Solo.lastShake > 90) {
+      Solo.lastShake = now; Solo.shakes++;
+      Solo.add(4);
+      flashSoloTap("+4", true);
+    }
+  }
+
+  function flashSoloTap(txt, boost) {
+    var b = $("#btn-solo-tap");
+    if (!b) return;
+    b.classList.remove("hit");
+    void b.offsetWidth;
+    b.classList.add("hit");
+    if (boost) b.classList.add("boost");
+    clearTimeout(flashSoloTap._t);
+    flashSoloTap._t = setTimeout(function () {
+      b.classList.remove("hit"); b.classList.remove("boost");
+    }, 120);
+  }
+
+  function soloTap(e) {
+    if (e && e.cancelable && e.type === "pointerdown") e.preventDefault();
+    if (!S.soloPlay) return;
+    if (S.phase === "countdown") { toast("곧 시작해요! 3·2·1 다음에 눌러 주세요.", 1200); return; }
+    if (S.phase !== "racing") {
+      if (S.phase === "podium") toast("아래 [다시 해보기]를 누르면 한 번 더 달려요.", 1600);
+      return;
+    }
+    var now = Date.now();
+    if (now - Solo.lastTap < 35) return;
+    Solo.lastTap = now;
+    Solo.taps++;
+    Solo.add(2);
+    flashSoloTap("+2");
+    if (now - Solo.lastPop > 70) {
+      Solo.lastPop = now;
+      if (S.sound) Sound.pop();
+    }
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) {}
+  }
+
+  function soloMyUnit() {
+    var out = null;
+    (S.units || []).forEach(function (u) { if (u.key === S.meKey) out = u; });
+    return out;
+  }
+
+  function updateSoloHud() {
+    if (!S.soloPlay) return;
+    var cnt = $("#solo-tap-n");
+    if (cnt) cnt.textContent = SR.fmtNum(Math.round(Solo.count));
+    var main = $("#solo-status-main");
+    var sub = $("#solo-status-sub");
+    if (!main || !sub) return;
+    var me = soloMyUnit();
+    if (S.phase === "countdown") {
+      main.textContent = "📱 곧 시작! 폰을 잡고 준비하세요";
+      sub.innerHTML = "흔들면 <b>4회</b> · 연타하면 <b>2회</b>씩 앞으로!";
+    } else if (S.phase === "racing") {
+      if (Solo.gotMotion || (Solo.attached && !Solo.denied && !Solo.stale)) {
+        main.textContent = "📱 폰을 흔들어 주세요!";
+        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "센서 좋아요! 연타도 됩니다";
+      } else {
+        main.textContent = "센서 미지원 환경 — 아래 버튼을 연타하세요!";
+        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "버튼을 빠르게 누를수록 빨라져요";
+      }
+    } else if (S.phase === "podium" && me) {
+      main.textContent = "🏁 " + me.rank + "위 · " + SR.fmtNum(me.value) + "회!";
+      sub.textContent = "수고했어요. 다시 해보기로 한 번 더!";
+    }
+  }
+
+  function startSoloSensor() {
+    if (!S.soloPlay) return;
+    var DM = window.DeviceMotionEvent;
+    var touchy = (navigator.maxTouchPoints || 0) > 0 ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+      !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    if (!DM || !touchy) { Solo.denied = true; updateSoloHud(); return; }   // 노트북 → 연타 안내
+    // 안드로이드·데스크톱: 런타임 권한이 없어 바로 붙입니다.
+    if (typeof DM.requestPermission !== "function") {
+      Solo.attach();
+      watchSoloMotion();
+      updateSoloHud();
+      return;
+    }
+    // iOS 13+ Safari: 클릭 핸들러 안에서 물어봐야 합니다.
+    var p = null;
+    try { p = DM.requestPermission(); } catch (e) { p = null; }
+    if (!p || typeof p.then !== "function") { Solo.attach(); watchSoloMotion(); updateSoloHud(); return; }
+    p.then(function (res) {
+      if (res === "granted") { Solo.attach(); watchSoloMotion(); updateSoloHud(); }
+      else { Solo.denied = true; updateSoloHud(); }
+    }, function () { Solo.denied = true; updateSoloHud(); });
+  }
+
+  function watchSoloMotion() {
+    clearTimeout(Solo.watchTimer);
+    Solo.watchTimer = setTimeout(function () {
+      if (S.soloPlay && !Solo.gotMotion) { Solo.stale = true; updateSoloHud(); }
+    }, 6000);
+  }
+
+  function soloUnitOrder(units) {
+    var idx = {};
+    S.soloOrder.forEach(function (k, i) { idx[k] = i; });
+    return units.slice().sort(function (a, b) {
+      var ia = idx[a.key] == null ? 99 : idx[a.key];
+      var ib = idx[b.key] == null ? 99 : idx[b.key];
+      return ia - ib;
+    });
+  }
+
+  async function startSoloPlay() {
+    Sound.init(); Sound.click();
+    S.soloPlay = true;
+    S.mode = "solo";
+    S.room = "SOLO";
+    S.raceId = 1;
+    S.meKey = "p" + SOLO_ME;
+    SoloSource.reset(S.raceId);
+    S.soloOrder = SoloSource.order.map(function (pid) { return "p" + pid; });
+    Solo.reset();
+    resetSoloUi();
+    S.source = SoloSource;
+    var meta = soloMeta();
+    SoloSource.meta = meta;
+    S.roomData = { meta: meta, players: SoloSource.snapshot() };
+    S.rosterSig = ""; S.lastJoinCount = -1;
+    hideErr();
+    startPolling();
+    await beginRace(meta);
+    startSoloSensor();
+    updateSoloHud();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  async function restartSolo() {
+    if (!S.soloPlay) return;
+    Sound.init(); Sound.click();
+    S.raceId = num(S.raceId) + 1 || 1;
+    S.result = null;
+    S.finishGuard = false;
+    stopPolling(); stopTicker();
+    SoloSource.reset(S.raceId);
+    var meta = soloMeta();
+    SoloSource.meta = meta;
+    S.roomData = { meta: meta, players: SoloSource.snapshot() };
+    startPolling();
+    await beginRace(meta);
+    if (!Solo.attached && !Solo.denied) startSoloSensor();
+    updateSoloHud();
+  }
+
+  function resetSoloUi() {
+    var panel = $("#solo-panel");
+    if (panel) panel.hidden = !S.soloPlay;
+    var scr = $("#scr-race");
+    if (scr) scr.classList.toggle("is-solo", !!S.soloPlay);
+    var cnt = $("#solo-tap-n");
+    if (cnt) cnt.textContent = "0";
+  }
+
+  /* ======================================================================
      화면 전환
      ====================================================================== */
   function setPhase(p) {
@@ -1698,9 +2105,9 @@ h1, h2, h3, p { margin: 0; }
      폴링
      ====================================================================== */
   function pollInterval() {
-    if (S.phase === "racing") return S.mode === "demo" ? 90 : 200;
-    if (S.phase === "countdown") return S.mode === "demo" ? 120 : 300;
-    if (S.phase === "lobby") return S.mode === "demo" ? 120 : 700;
+    if (S.phase === "racing") return (S.mode === "demo" || S.mode === "solo") ? 90 : 200;
+    if (S.phase === "countdown") return (S.mode === "demo" || S.mode === "solo") ? 120 : 300;
+    if (S.phase === "lobby") return (S.mode === "demo" || S.mode === "solo") ? 120 : 700;
     return 1600;
   }
 
@@ -1719,7 +2126,7 @@ h1, h2, h3, p { margin: 0; }
     if (S.beatTimer) return;
     S.beatTimer = setInterval(function () {
       if (!S.source || S.phase === "setup") return;
-      if (S.mode === "demo") return;
+      if (S.mode !== "live") return;
       try { S.source.setMeta({ beat: Date.now() }); } catch (e) {}
     }, 900);
   }
@@ -1914,18 +2321,27 @@ h1, h2, h3, p { margin: 0; }
      ====================================================================== */
   async function startRace() {
     if (!S.source) return;
+    await beginRace(freshMeta({ state: "countdown", raceId: S.raceId }));
+  }
+
+  async function beginRace(meta) {
+    if (!S.source) return;
     Sound.init();
     S.finishGuard = false;
     S.result = null;
-    var meta = freshMeta({ state: "countdown", raceId: S.raceId });
+    meta.state = "countdown";
+    meta.raceId = S.raceId;
     meta.startAt = Date.now() + CD_MS;
     meta.endAt = meta.ruleType === "time" ? meta.startAt + Number(meta.seconds) * 1000 : 0;
     S.startAt = meta.startAt;
     S.endAt = meta.endAt;
 
     setPhase("countdown");
+    var hint = $("#countdown .hint");
+    if (hint) hint.textContent = S.soloPlay ? "폰을 잡고 흔들 준비!" : "휴대폰을 잡고 준비하세요!";
     prepareTrack();
     showCountdown("준비");
+    updateSoloHud();
 
     try {
       await S.source.zeroCounts(S.raceId);
@@ -2007,13 +2423,17 @@ h1, h2, h3, p { margin: 0; }
 
     var units = computeUnits();
     S.units = units;
-    var lanes = meta.mode === "team" ? units : units.slice(0, 8);
+    var lanes = S.soloPlay ? soloUnitOrder(units) : (meta.mode === "team" ? units : units.slice(0, 8));
     track.setAttribute("data-lanes", Math.max(1, Math.min(8, lanes.length)));
     lanes.forEach(function (u) { addLane(track, u, meta); });
-    $("#race-count").textContent = listPlayers().length + "명 참가";
-    var modeLabel = meta.mode === "team"
-      ? ("조별 " + num(meta.teamCount) + "개 조 · " + (meta.scoring === "avg" ? "팀 평균" : "팀 합산") + " · ")
-      : "개인전 · ";
+    $("#race-count").textContent = S.soloPlay
+      ? (SOLO_BOT_NAMES.length + 1) + "명 레이스"
+      : listPlayers().length + "명 참가";
+    var modeLabel = S.soloPlay
+      ? ("직접 체험 · 나 vs 봇 " + SOLO_BOT_NAMES.length + "명 · ")
+      : (meta.mode === "team"
+        ? ("조별 " + num(meta.teamCount) + "개 조 · " + (meta.scoring === "avg" ? "팀 평균" : "팀 합산") + " · ")
+        : "개인전 · ");
     $("#race-rule").textContent = modeLabel + (meta.ruleType === "time"
       ? "시간 제한 " + meta.seconds + "초"
       : "목표 " + SR.fmtNum(meta.target) + "회");
@@ -2024,7 +2444,9 @@ h1, h2, h3, p { margin: 0; }
     var lane = document.createElement("div");
     lane.className = "lane";
     lane.setAttribute("data-key", u.key);
-    var colorIdx = u.isTeam ? u.idx : hashIdx(u.key);
+    var isMe = S.soloPlay && u.key === S.meKey;
+    var colorIdx = isMe ? 5 : (u.isTeam ? u.idx : hashIdx(u.key));   // 나는 주황색
+    if (isMe) lane.classList.add("me");
     lane.innerHTML =
       '<div class="lane-head">' +
         '<div class="rk">' + u.rank + '</div>' +
@@ -2047,7 +2469,9 @@ h1, h2, h3, p { margin: 0; }
 
   function updateRaceFromUnits(units) {
     var meta = S.roomData.meta || {};
-    if (meta.mode === "solo") {
+    if (S.soloPlay) {
+      // 레인 순서를 고정해 둡니다 (1번 레인 = 나)
+    } else if (meta.mode === "solo") {
       var topKeys = units.slice(0, 8).map(function (u) { return u.key; });
       if (topKeys.join(",") !== S.soloKeys.join(",")) {
         S.soloKeys = topKeys;
@@ -2079,6 +2503,7 @@ h1, h2, h3, p { margin: 0; }
       lane.classList.toggle("lead", u.rank === 1 && u.value > 0);
       st.moving = Math.abs(u.progress - prev) > 0.002 ? 1 : 0;
     });
+    if (S.soloPlay) updateSoloHud();
   }
 
   function renderLanePositions() {
@@ -2152,7 +2577,6 @@ h1, h2, h3, p { margin: 0; }
     stopTicker();
     Sound.finish();
     $("#countdown").classList.remove("on");
-
     await sleep(420);
     try {
       var room = await S.source.fetch();
@@ -2231,6 +2655,7 @@ h1, h2, h3, p { margin: 0; }
       var colorIdx = isTeam ? num(String(u.key).replace("t", "")) : hashIdx(u.key);
       var d = document.createElement("div");
       d.className = "step s" + (i + 1);
+      if (S.soloPlay && u.key === S.meKey) d.classList.add("me");
       var medal = i === 0 ? "🥇" : (i === 1 ? "🥈" : "🥉");
       var val = isTeam
         ? SR.fmtNum(u.value) + "회" + (u.members ? " · " + u.members + "명" : "")
@@ -2262,6 +2687,7 @@ h1, h2, h3, p { margin: 0; }
     units.forEach(function (u, i) {
       var li = document.createElement("li");
       li.innerHTML = '<b>' + (i + 1) + '</b><span>' + SR.esc(u.name) + '</span><i>' + SR.fmtNum(u.value) + '</i>';
+      if (S.soloPlay && u.key === S.meKey) li.className = "me solo";
       list.appendChild(li);
     });
     if (!units.length) list.innerHTML = '<li><span>기록이 없어요</span></li>';
@@ -2270,6 +2696,19 @@ h1, h2, h3, p { margin: 0; }
     $("#podium-sub").textContent = result.totalPlayers
       ? result.totalPlayers + "명 참가 · " + (result.ruleType === "time" ? result.seconds + "초" : "목표 " + SR.fmtNum(result.target) + "회") + " · 수고하셨습니다!"
       : "수고하셨습니다!";
+
+    if (S.soloPlay) {
+      var myU = null;
+      units.forEach(function (u) { if (u.key === S.meKey) myU = u; });
+      $("#podium-title").textContent = "🏆 직접 흔들기 결과";
+      $("#podium-sub").textContent = myU
+        ? ("나 (서연) " + SR.fmtNum(myU.value) + "회 · " + myU.place + "위 / " + units.length + "명 · " + SOLO_SECONDS + "초 레이스")
+        : (units.length + "명 · " + SOLO_SECONDS + "초 레이스");
+      $("#btn-again").textContent = "🔁 다시 해보기";
+      updateSoloHud();
+    } else {
+      $("#btn-again").textContent = "🔁 같은 방에서 다시 하기";
+    }
 
     startConfetti();
 
@@ -2281,6 +2720,7 @@ h1, h2, h3, p { margin: 0; }
      다시 하기 / 새 방
      ====================================================================== */
   async function playAgain() {
+    if (S.soloPlay) { Sound.init(); Sound.click(); await restartSolo(); return; }
     if (!S.source) { setPhase("setup"); return; }
     Sound.init(); Sound.click();
     S.raceId = num(S.raceId) + 1;
@@ -2324,6 +2764,13 @@ h1, h2, h3, p { margin: 0; }
     if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
     stopTicker();
     S.source = null;
+    if (S.soloPlay) {
+      S.soloPlay = false;
+      S.mode = "demo";
+      Solo.reset();
+      resetSoloUi();
+      $("#btn-again").textContent = "🔁 같은 방에서 다시 하기";
+    }
     setPhase("setup");
     syncSettingsUI();
   }
@@ -2434,7 +2881,16 @@ h1, h2, h3, p { margin: 0; }
   function bindHost() {
     $("#btn-fb").addEventListener("click", openFbModal);
     $("#btn-demo").addEventListener("click", function () { Sound.init(); Sound.click(); openDemo(); });
+    $("#btn-solo").addEventListener("click", function () { startSoloPlay(); });
     $("#btn-live").addEventListener("click", function () { Sound.init(); Sound.click(); openLive(); });
+
+    var tapBtn = $("#btn-solo-tap");
+    if (tapBtn) {
+      tapBtn.addEventListener("pointerdown", soloTap);
+      tapBtn.addEventListener("touchstart", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      tapBtn.addEventListener("click", function (e) { if (e.detail === 0) soloTap(e); });   // 키보드 접근성
+      tapBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    }
 
     $("#fb-cancel").addEventListener("click", closeFbModal);
     $("#fb-save").addEventListener("click", function () {
