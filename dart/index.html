@@ -328,10 +328,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .solo-result .stat b { display: block; font-size: 1.5rem; font-weight: 900; color: var(--gold); }
 .solo-result .stat span { font-size: .7rem; color: var(--dim); font-weight: 700; }
 .solo-res-btns { display: flex; gap: .5em; margin-top: .6em; }
-.solo-foot { display: flex; align-items: center; justify-content: center; gap: 1.2em; }
+.solo-foot { display: flex; align-items: center; justify-content: center; gap: .9em; flex-wrap: wrap; }
 .solo-tip { font-size: .76rem; color: var(--dim); font-weight: 650; text-align: center; }
-.solo-throw { display: inline-flex; align-items: center; gap: .6em; padding: .8em 1.6em; border-radius: 99px;
-  background: linear-gradient(180deg, var(--accent), #e85c14); color: var(--accent-ink); font-weight: 900; font-size: 1rem;
+.solo-throw { display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: .85em 2.2em; border-radius: 99px; white-space: nowrap;
+  background: linear-gradient(180deg, var(--accent), #e85c14); color: var(--accent-ink); font-weight: 900; font-size: 1.05rem;
   box-shadow: 0 .6em 1.8em -.5em rgba(255,122,48,.85), inset 0 1px 0 rgba(255,255,255,.4); }
 .solo-throw:active { transform: scale(.97); }
 
@@ -622,7 +622,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
     <div class="solo-foot">
       <button class="solo-throw" id="solo-throw"><span>🎯</span><span>던지기!</span></button>
-      <div class="solo-tip">풍선을 직접 누르거나, 움직이는 과녁에 맞춰 <b>던지기!</b>를 누르세요</div>
+      <div class="solo-tip">움직이는 노란 과녁이 풍선에 올라올 때 <b>던지기!</b>를 누르세요</div>
     </div>
   </section>
 
@@ -1793,8 +1793,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
     $("#solo-wallhost").addEventListener("click", function (e) {
       if (!SOLO.active || SOLO.phase !== "play") return;
-      var c = e.target.closest && e.target.closest(".cubby");
-      if (c) soloThrow(num(c.getAttribute("data-i")));
+      soloThrow(SOLO.aim);
     });
     window.addEventListener("resize", function () {
       if (previewWall) { sizeWall(previewWall); }
