@@ -224,23 +224,42 @@ h1, h2, h3, p { margin: 0; }
 .balloon-box { position: relative; width: var(--base, 90px); height: calc(var(--base, 90px) * 1.28); }
 .balloon {
   position: absolute; inset: 0; transform-origin: 50% 0; transform: scale(.5);
+  transition: filter .25s ease;
+}
+/* 껍질(skin) — 크기는 .balloon 이 키우고, 스킨은 바람이 찰수록 더 잘게 떨립니다 */
+.balloon .skin {
+  position: absolute; inset: 0;
   border-radius: 50% 50% 47% 47% / 44% 44% 56% 56%;
   background:
     radial-gradient(circle at 33% 26%, rgba(255,255,255,.92) 0 3%, rgba(255,255,255,.45) 4% 9%, transparent 34%),
     radial-gradient(120% 105% at 32% 22%, color-mix(in srgb, var(--tc) 52%, #fff) 0%, var(--tc) 42%, color-mix(in srgb, var(--tc) 60%, #000) 100%);
   box-shadow: inset -.35rem -.6rem 1.6rem rgba(0,0,0,.34), 0 1.1rem 2.6rem -.7rem color-mix(in srgb, var(--tc) 62%, transparent);
-  transition: filter .2s ease;
+  transform-origin: 50% 30%;
+  animation: jiggle var(--jg, 3.1s) ease-in-out infinite;
+  will-change: transform;
 }
-.balloon::before { /* 매듭 */
+@keyframes jiggle {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  28% { transform: scale(calc(1 - var(--tense, 0) * .05), calc(1 + var(--tense, 0) * .075)) rotate(calc(-0.8deg - var(--tense, 0) * 2.2deg)); }
+  62% { transform: scale(calc(1 + var(--tense, 0) * .055), calc(1 - var(--tense, 0) * .04)) rotate(calc(0.8deg + var(--tense, 0) * 2.2deg)); }
+  84% { transform: scale(calc(1 - var(--tense, 0) * .018), calc(1 + var(--tense, 0) * .025)) rotate(calc(-0.3deg - var(--tense, 0) * .8deg)); }
+}
+.balloon .skin::before { /* 매듭 */
   content: ""; position: absolute; left: 50%; bottom: -0.55rem; transform: translateX(-50%);
   width: 0; height: 0; border-left: .42rem solid transparent; border-right: .42rem solid transparent;
   border-top: .72rem solid color-mix(in srgb, var(--tc) 72%, #000);
 }
-.balloon::after { /* 아래쪽 결 */
+.balloon .skin::after { /* 아래쪽 결 */
   content: ""; position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
   width: 34%; height: 3%; border-radius: 99px; background: rgba(0,0,0,.16); filter: blur(1px);
 }
-.balloon.hot { filter: saturate(1.16) brightness(1.08); }
+/* 팽팽해질수록 껍질이 얇아지며 하얗게 번쩍이는 느낌 */
+.balloon .skin::before { transition: border-top-width .2s ease; }
+.balloon.hot { filter: saturate(1.18) brightness(1.08); }
+.balloon.hot .skin { box-shadow: inset -.35rem -.6rem 1.6rem rgba(0,0,0,.3),
+  0 0 0 calc(1px + var(--tense, 0) * 3px) rgba(255,255,255,.16),
+  0 1.1rem 2.6rem -.7rem color-mix(in srgb, var(--tc) 70%, transparent); }
+.balloon .stress { display: none; }
 .pulse-ring { position: absolute; left: 50%; top: 42%; width: 40%; aspect-ratio: 1; border-radius: 50%;
   border: 2px solid color-mix(in srgb, var(--tc) 80%, #fff); opacity: 0; pointer-events: none; }
 .lane.puff .pulse-ring { animation: ring .55s ease-out; }
@@ -408,6 +427,7 @@ h1, h2, h3, p { margin: 0; }
   z-index: 50; animation: floatUp .8s ease-out forwards; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
 @keyframes floatUp { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -4rem) scale(1.4); } }
 </style>
+<script src="../lock.js"></script>
 </head>
 <body data-phase="setup">
 <div id="app">
@@ -451,11 +471,11 @@ h1, h2, h3, p { margin: 0; }
       <div class="card">
         <h2><b>2</b> 풍선 크기 (목표)</h2>
         <div class="row-line">
-          <button class="chip-btn" data-target="20">🔵 짧게</button>
-          <button class="chip-btn on" data-target="35">🟠 보통</button>
-          <button class="chip-btn" data-target="55">🟣 길게</button>
+          <button class="chip-btn" data-target="40">🔵 짧게</button>
+          <button class="chip-btn on" data-target="65">🟠 보통</button>
+          <button class="chip-btn" data-target="95">🟣 길게</button>
         </div>
-        <p class="note" id="target-note">1인당 평균 35번 바람을 넣으면 풍선이 터집니다. (한 조 5명이면 30초 안팎)</p>
+        <p class="note" id="target-note">1인당 평균 65번 바람을 넣으면 풍선이 터집니다. (한 조 5명이면 15~25초)</p>
       </div>
 
       <div class="card" style="grid-column:1/2">
@@ -660,9 +680,9 @@ h1, h2, h3, p { margin: 0; }
     color: ["레드", "블루", "그린", "옐로", "퍼플", "오렌지"]
   };
   var TARGET_NOTE = {
-    20: "1인당 평균 20번이면 터져요. 짧고 빠른 한 판(10~20초)에 좋습니다.",
-    35: "1인당 평균 35번이면 터져요. 5명이면 30초 안팎, 가장 무난합니다.",
-    55: "1인당 평균 55번이면 터져요. 길고 뜨거운 승부(40초~)에 좋습니다."
+    40: "1인당 평균 40번이면 터져요. 짧고 빠른 한 판(10~15초)에 좋습니다.",
+    65: "1인당 평균 65번이면 터져요. 5명이면 15~25초, 가장 무난합니다.",
+    95: "1인당 평균 95번이면 터져요. 길고 뜨거운 승부(30초~)에 좋습니다."
   };
   var BOT_NAMES = ["민준", "서준", "도윤", "예준", "시우", "하준", "지호", "준우", "건우", "현우", "지후", "선우",
     "연우", "유준", "정우", "승우", "지훈", "도현", "태윤", "은우", "서연", "지아", "서윤", "하은", "민서", "지유", "윤서", "채원", "수아", "다은"];
@@ -670,7 +690,7 @@ h1, h2, h3, p { margin: 0; }
   var S = {
     mode: "live", teamCount: 4,
     teamNames: PRESET_NAMES.jo.slice(),
-    target: 35,
+    target: 65,
     room: "", phase: "setup", players: {}, playersList: [],
     matchId: 0, startAt: 0, sound: true, offset: 0, synced: false, demo: false,
     fills: [], shown: [], sizes: [], sums: [], popped: [], popOrder: [], done: false,
@@ -812,7 +832,7 @@ h1, h2, h3, p { margin: 0; }
       b.classList.toggle("on", num(b.getAttribute("data-target")) === S.target);
     });
     $("#target-note").textContent = TARGET_NOTE[S.target] || "";
-    $("#lobby-mode-pill").textContent = S.teamCount + "조 · " + (S.target <= 20 ? "짧게" : S.target >= 55 ? "길게" : "보통");
+    $("#lobby-mode-pill").textContent = S.teamCount + "조 · " + (S.target <= 40 ? "짧게" : S.target >= 95 ? "길게" : "보통");
     renderPreview();
     var ed = $("#team-editor");
     if (ed.dataset.n !== String(S.teamCount)) {
@@ -970,7 +990,7 @@ h1, h2, h3, p { margin: 0; }
         '<div class="hang">' +
           '<div class="swing">' +
             '<div class="string"></div>' +
-            '<div class="balloon-box"><div class="balloon"><div class="pulse-ring"></div></div></div>' +
+            '<div class="balloon-box"><div class="balloon"><div class="skin"></div><div class="pulse-ring"></div></div></div>' +
           '</div>' +
           '<div class="shreds"></div>' +
           '<div class="rank-badge"><span class="medal">🥇</span><span class="rk">1위</span></div>' +
@@ -986,6 +1006,7 @@ h1, h2, h3, p { margin: 0; }
       out.push({
         el: lane,
         balloon: lane.querySelector(".balloon"),
+        skin: lane.querySelector(".balloon .skin"),
         swing: lane.querySelector(".swing"),
         box: lane.querySelector(".balloon-box"),
         meta: lane.querySelector(".lane-meta"),
@@ -1052,14 +1073,20 @@ h1, h2, h3, p { margin: 0; }
 
   function paintLane(l, fill, size, popped, rank, active, avg, tc) {
     var p = clamp(fill, 0, 1);
-    var s = 0.42 + 0.58 * p;
+    /* 바람이 찰수록 눈에 보이게 단계별로 커집니다 (기본 크기의 30% → 100%) */
+    var s = 0.22 + 0.78 * p;
+    var tense = Math.max(0, (p - 0.15) / 0.85);   // 15%부터 서서히 긴장
+    if (l.el) {
+      l.el.style.setProperty("--tense", tense.toFixed(3));
+      l.el.style.setProperty("--jg", (3.1 - tense * 2.15).toFixed(2) + "s");
+    }
     if (popped) {
       l.balloon.style.transform = "scale(0)";
       l.balloon.style.opacity = "0";
     } else {
       l.balloon.style.transform = "scale(" + s.toFixed(4) + ")";
       l.balloon.style.opacity = "1";
-      l.balloon.classList.toggle("hot", p > .82);
+      l.balloon.classList.toggle("hot", p > .8);
     }
     l.pct.textContent = Math.round(p * 100) + "%";
     l.pct.style.color = popped ? "var(--gold)" : (tc || "var(--accent-2)");
@@ -1073,8 +1100,8 @@ h1, h2, h3, p { margin: 0; }
       l.rk.textContent = rankLabel(rank);
       l.rk.className = "rk" + (rank === 2 ? " silver" : rank === 3 ? " bronze" : "");
     } else {
-      l.state.textContent = active === false ? "쉬는 조" : (p >= .82 ? "곧 터져요!" : p > 0 ? "바람 넣는 중" : "대기");
-      l.state.className = "lane-state" + (p >= .82 ? " go" : "");
+      l.state.textContent = active === false ? "쉬는 조" : (p >= .92 ? "터지기 직전!!" : p >= .75 ? "곧 터져요!" : p >= .45 ? "빵빵해요" : p > 0 ? "바람 넣는 중" : "대기");
+      l.state.className = "lane-state" + (p >= .75 ? " go" : "");
     }
   }
 

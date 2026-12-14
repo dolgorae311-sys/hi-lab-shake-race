@@ -1,5 +1,5 @@
 /* ============================================================================
-   HI lab 레크레이션 게임 6종 · 공용 게임 전환 바
+   HI lab 레크레이션 게임 7종 · 공용 게임 전환 바
    ----------------------------------------------------------------------------
    사용법
      <script src="nav.js"></script>                     → 아래쪽 작은 독(dock) 형태
@@ -18,7 +18,7 @@
     var src = (script && script.src) || "";
     base = src.replace(/[^\/]*$/, "");           // nav.js 가 있는 폴더 = 사이트 루트
   } catch (e) {}
-  if (!base) base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\//.test(location.pathname) ? "../" : "";
+  if (!base) base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\/|\/dart\//.test(location.pathname) ? "../" : "";
 
   var style = (script && script.getAttribute("data-style")) || "dock";
   var path = location.pathname.replace(/index\.html$/, "");
@@ -29,7 +29,8 @@
     { key: "tug", ico: "🪢", label: "조별 줄다리기", href: base + "tug-of-war/", match: /\/tug-of-war\/$/ },
     { key: "balloon", ico: "🎈", label: "풍선 팡팡", href: base + "balloon/", match: /\/balloon\/$/ },
     { key: "territory", ico: "🎨", label: "땅따먹기", href: base + "territory/", match: /\/territory\/$/ },
-    { key: "pinata", ico: "🎊", label: "박 터뜨리기", href: base + "pinata/", match: /\/pinata\/$/ }
+    { key: "pinata", ico: "🎊", label: "박 터뜨리기", href: base + "pinata/", match: /\/pinata\/$/ },
+    { key: "dart", ico: "🎯", label: "풍선 다트", href: base + "dart/", match: /\/dart\/$/ }
   ];
 
   var current = "race";

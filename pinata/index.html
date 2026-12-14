@@ -255,6 +255,33 @@ h1, h2, h3, p { margin: 0; }
 .gourd .cracks path { stroke: rgba(42,20,6,.72); stroke-width: 1.1; fill: none; stroke-linecap: round;
   opacity: 0; transition: opacity .35s ease; filter: drop-shadow(0 0 1px rgba(255,255,255,.5)); }
 .gourd .cracks path.on { opacity: 1; }
+/* 벌어지는 틈 — 70%부터 서서히 벌어지며 속의 사탕색이 비칩니다 */
+.gourd .seam {
+  position: absolute; left: 50%; top: 6%; height: 88%;
+  width: calc(.7% + var(--gap, 0) * 1%);
+  transform: translateX(-50%); transform-origin: 50% 40%;
+  background:
+    radial-gradient(58% 42% at 50% 48%, rgba(255,168,64,.62) 0%, rgba(190,96,26,.42) 42%, rgba(48,18,3,.96) 100%),
+    linear-gradient(180deg, #1a0800, #0f0500);
+  filter: drop-shadow(0 0 2px rgba(10,3,0,.98)) drop-shadow(0 0 9px rgba(255,160,60,.4));
+  opacity: 0; transition: opacity .32s ease; pointer-events: none; z-index: 6;
+  clip-path: polygon(50% 0, 84% 14%, 100% 34%, 100% 66%, 84% 86%, 50% 100%,
+    16% 86%, 0 66%, 0 34%, 16% 14%);
+}
+.gourd .seam.on { opacity: 1; }
+.gourd .seam.strain { animation: seamWob .8s ease-in-out infinite; }
+@keyframes seamWob {
+  0%, 100% { transform: translateX(-50%) rotate(-1.5deg) scaleX(1); }
+  35% { transform: translateX(-50%) rotate(1.8deg) scaleX(1.12); }
+  70% { transform: translateX(-50%) rotate(-.9deg) scaleX(.94); }
+}
+/* 70% 이후 — 박 전체가 "어어 벌어진다" 하고 버티는 떨림 */
+.gourd-box.strain { animation: strainPulse 1.15s ease-in-out infinite; }
+@keyframes strainPulse {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  32% { transform: translateY(-.16rem) rotate(-1.1deg); }
+  68% { transform: translateY(.08rem) rotate(1.1deg); }
+}
 .gourd-box.shake .gourd { animation: gshake .42s cubic-bezier(.3,1.4,.4,1); }
 @keyframes gshake {
   0% { transform: scale(var(--sc, 1)) rotate(0); }
@@ -450,6 +477,7 @@ h1, h2, h3, p { margin: 0; }
   z-index: 50; animation: floatUp .8s ease-out forwards; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
 @keyframes floatUp { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -4rem) scale(1.4); } }
 </style>
+<script src="../lock.js"></script>
 </head>
 <body data-phase="setup">
 <div id="app">
@@ -491,11 +519,11 @@ h1, h2, h3, p { margin: 0; }
       <div class="card">
         <h2><b>2</b> 박 단단함</h2>
         <div class="row-line">
-          <button class="chip-btn" data-target="9">🌱 약하게</button>
-          <button class="chip-btn on" data-target="14">🪵 보통</button>
-          <button class="chip-btn" data-target="22">🪨 단단하게</button>
+          <button class="chip-btn" data-target="30">🌱 약하게</button>
+          <button class="chip-btn on" data-target="50">🪵 보통</button>
+          <button class="chip-btn" data-target="75">🪨 단단하게</button>
         </div>
-        <p class="note" id="target-note">1인당 평균 14번 맞으면 박이 갈라집니다. (한 조 5명이면 20초 안팎)</p>
+        <p class="note" id="target-note">1인당 평균 50번 맞으면 박이 갈라집니다. (한 조 5명이면 15~25초)</p>
       </div>
 
       <div class="card">
@@ -700,9 +728,9 @@ h1, h2, h3, p { margin: 0; }
     color: ["레드", "블루", "그린", "옐로", "퍼플", "오렌지"]
   };
   var TARGET_NOTE = {
-    9: "1인당 평균 9번 맞으면 갈라져요. 짧고 가볍게(10~15초) 진행할 때 좋습니다.",
-    14: "1인당 평균 14번 맞으면 갈라져요. 5명이면 20초 안팎, 가장 무난합니다.",
-    22: "1인당 평균 22번 맞으면 갈라져요. 힘을 제대로 쏟는 긴 승부(30초~)에 좋습니다."
+    30: "1인당 평균 30번 맞으면 갈라져요. 짧고 가볍게(10~15초) 진행할 때 좋습니다.",
+    50: "1인당 평균 50번 맞으면 갈라져요. 5명이면 15~25초, 가장 무난합니다.",
+    75: "1인당 평균 75번 맞으면 갈라져요. 힘을 제대로 쏟는 긴 승부(30초~)에 좋습니다."
   };
   var BOT_NAMES = ["민준", "서준", "도윤", "예준", "시우", "하준", "지호", "준우", "건우", "현우", "지후", "선우",
     "연우", "유준", "정우", "승우", "지훈", "도현", "태윤", "은우", "서연", "지아", "서윤", "하은", "민서", "지유", "윤서", "채원", "수아", "다은"];
@@ -717,7 +745,7 @@ h1, h2, h3, p { margin: 0; }
   var S = {
     mode: "live", teamCount: 4,
     teamNames: PRESET_NAMES.jo.slice(),
-    target: 14,
+    target: 50,
     room: "", phase: "setup", players: {}, playersList: [],
     matchId: 0, startAt: 0, sound: true, offset: 0, synced: false, demo: false,
     fills: [], shown: [], sizes: [], sums: [], popped: [], popOrder: [], ranks: {},
@@ -1033,6 +1061,7 @@ h1, h2, h3, p { margin: 0; }
                 '<div class="body"></div>' +
                 '<div class="belt"></div>' +
                 '<div class="knot"></div>' +
+                '<div class="seam"></div>' +
                 '<svg class="cracks" viewBox="0 0 100 138" preserveAspectRatio="none">' + cracks + '</svg>' +
               '</div>' +
               '<div class="thud"></div>' +
@@ -1054,6 +1083,7 @@ h1, h2, h3, p { margin: 0; }
       out.push({
         el: lane,
         gourd: lane.querySelector(".gourd"),
+        seam: lane.querySelector(".gourd .seam"),
         gbox: lane.querySelector(".gourd-box"),
         pct: lane.querySelector(".pct"),
         bar: lane.querySelector(".mini-bar i"),
@@ -1102,10 +1132,17 @@ h1, h2, h3, p { margin: 0; }
       l.gourd.style.transform = "scale(" + s.toFixed(4) + ")";
       l.gourd.style.opacity = "1";
     }
-    // 금 가는 단계: 0~30 / 30~60 / 60~90 / 90~
-    var stage = p >= .9 ? 4 : p >= .6 ? 3 : p >= .3 ? 2 : 0;
+    /* 금 가는 단계: 20% / 40% / 60% 에 차례로 금이 가고, 70%부터 틈이 벌어집니다 */
+    var stage = p >= .8 ? 4 : p >= .6 ? 3 : p >= .4 ? 2 : p >= .2 ? 1 : 0;
     l.cracks.forEach(function (c, i) { c.classList.toggle("on", stage >= i + 1); });
     if (l.cracks2) l.cracks2.forEach(function (c) { c.classList.toggle("on", stage >= 4); });
+    var gap = p >= .7 ? (p - .7) / .3 : 0;
+    if (l.seam) {
+      l.gourd.style.setProperty("--gap", (gap * 11).toFixed(2));
+      l.seam.classList.toggle("on", p >= .7 && !popped);
+      l.seam.classList.toggle("strain", p >= .78 && !popped);
+    }
+    if (l.gbox) l.gbox.classList.toggle("strain", p >= .7 && !popped);
     l.pct.textContent = Math.round(p * 100) + "%";
     l.pct.style.color = popped ? "var(--gold)" : (tc || "var(--accent-2)");
     l.bar.style.width = (p * 100).toFixed(1) + "%";
