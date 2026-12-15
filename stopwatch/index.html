@@ -400,6 +400,18 @@ h1, h2, h3, p { margin: 0; }
 .team-row-res .nm i { font-style: normal; color: var(--dim); font-weight: 650; font-size: .78em; }
 .team-row-res .avg { color: var(--accent-2); font-weight: 850; font-variant-numeric: tabular-nums; }
 .team-row-res.first { border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.08); }
+.final-btn { background: linear-gradient(180deg,#ffe08a,#ffb020) !important; color: #2a1600 !important;
+  border-color: transparent !important; font-weight: 900 !important;
+  box-shadow: 0 10px 26px -10px rgba(255,180,40,.85), inset 0 1px 0 rgba(255,255,255,.55) !important;
+  animation: finalGlow 1.8s ease-in-out infinite; }
+@keyframes finalGlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.team-row-res .ace { display: block; font-size: .76rem; font-weight: 750; color: var(--dim); margin-top: .2rem; }
+.team-row-res .ace b { color: var(--gold, #ffd166); }
+.team-row-res .win-tag { font-size: .66rem; font-weight: 900; letter-spacing: .04em; padding: .16em .48em;
+  border-radius: 999px; background: rgba(255,209,102,.18); color: var(--gold,#ffd166); margin-left: .3em; }
+.team-row-res.ace-row { align-items: center; }
+.champ-title { text-align: center; font-size: clamp(1.5rem,3.6vh,2.4rem); font-weight: 900; letter-spacing: -.04em;
+  margin: .1rem 0 .4rem; color: var(--gold,#ffd166); }
 .reveal-foot { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .reveal-foot .spacer { flex: 1; }
 .suspense {
@@ -527,20 +539,7 @@ h1, h2, h3, p { margin: 0; }
 
       <div class="card">
         <h2><b>2</b> 진행 방식</h2>
-        <div class="mode-cards">
-          <button class="mode-card on" data-mode="solo">
-            <span class="ico">🙋</span><b>개인전</b><span class="sub">전원 개인 순위</span>
-          </button>
-          <button class="mode-card" data-mode="team">
-            <span class="ico">👥</span><b>조별전</b><span class="sub">조 평균으로 겨루기</span>
-          </button>
-        </div>
-        <div class="team-row" id="team-row">
-          <span class="lbl">조 수</span>
-          <button class="chip-btn" data-teams="2">2조</button>
-          <button class="chip-btn" data-teams="3">3조</button>
-          <button class="chip-btn on" data-teams="4">4조</button>
-        </div>
+        <div id="hilab-team"></div>
         <p class="note">조별전은 인원이 달라도 <b>조 평균 오차</b>로 겨루니 공평합니다.</p>
       </div>
 
@@ -690,7 +689,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="reveal-head">
       <div>
         <div class="brandmark">HI lab <span>· RESULT</span></div>
-        <h2>눈감고 <b id="reveal-target">10초</b> · 결과 발표</h2>
+        <h2 id="reveal-title">눈감고 <b id="reveal-target">10초</b> · 결과 발표</h2>
         <p class="sub" id="reveal-sub">가장 가까운 사람이 오늘의 감각왕!</p>
       </div>
       <div style="display:flex;gap:.5rem">
@@ -709,6 +708,10 @@ h1, h2, h3, p { margin: 0; }
           <h3>👥 조별 순위</h3>
           <div class="team-list" id="team-list"></div>
         </div>
+        <div class="team-card" id="ace-card" style="display:none">
+          <h3>👑 팀별 1등 · 에이스</h3>
+          <div class="team-list" id="ace-list"></div>
+        </div>
         <div class="rank-card" style="flex:1">
           <h3>전체 순위</h3>
           <div class="rank-list" id="rank-list"></div>
@@ -719,6 +722,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="reveal-foot">
       <span style="font-size:.8rem;color:var(--dim)" id="reveal-note"></span>
       <span class="spacer"></span>
+      <button class="btn final-btn" id="btn-final" style="display:none">🏆 팀 대표 결승전 (최종 1인 가리기)</button>
       <button class="btn" id="btn-again">🔁 같은 방에서 다시 하기</button>
       <button class="btn primary" id="btn-newround">▶ 한 번 더</button>
     </div>
@@ -731,6 +735,7 @@ h1, h2, h3, p { margin: 0; }
 <div id="errbar"><span id="errbar-text"></span><button onclick="document.getElementById('errbar').classList.remove('on')">✕</button></div>
 
 <script src="../qrcode.js"></script>
+<script src="../team-config.js"></script>
 <script src="../config.js"></script>
 <script src="../nav.js" data-style="bar"></script>
 <script>
@@ -751,7 +756,7 @@ h1, h2, h3, p { margin: 0; }
     target: 10,
     playMode: "solo",
     teamCount: 4,
-    teamNames: ["1조", "2조", "3조", "4조"],
+    teamNames: ["1조", "2조", "3조", "4조", "5조", "6조", "7조", "8조", "9조", "10조"],
     room: "",
     gameId: 0,
     startAt: 0,
@@ -761,6 +766,7 @@ h1, h2, h3, p { margin: 0; }
     offset: 0,
     synced: false,
     lastPoll: 0,
+    finalActive: false, finalPids: null, finalNames: null,
     pressedSeen: {},
     demo: null,
     clockTimer: 0,
@@ -979,10 +985,7 @@ h1, h2, h3, p { margin: 0; }
     $$(".mode-card").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-mode") === S.playMode);
     });
-    $("#team-row").classList.toggle("on", S.playMode === "team");
-    $$("#team-row [data-teams]").forEach(function (b) {
-      b.classList.toggle("on", num(b.getAttribute("data-teams")) === S.teamCount);
-    });
+    if (teamUI) teamUI.set({ mode: S.playMode === "team" ? "team" : "solo", count: S.teamCount, names: S.teamNames });
     $("#lobby-mode-pill").textContent =
       (S.playMode === "team" ? "👥 " + S.teamCount + "조별전" : "🙋 개인전") + " · 목표 " + S.target.toFixed(2) + "초";
     $("#run-target").textContent = S.target.toFixed(2) + "초";
@@ -1091,6 +1094,7 @@ h1, h2, h3, p { margin: 0; }
   async function startRound() {
     if (!S.players || !Object.keys(S.players).length) { toast("참가자를 기다려 주세요."); return; }
     Sound.init();
+    S.finalActive = false; S.finalPids = null; S.finalNames = null;
     if (S.mode === "demo") { startDemoRound(); return; }
 
     await syncClock(true);
@@ -1102,7 +1106,8 @@ h1, h2, h3, p { margin: 0; }
       await SR.dbPatch(SR.roomPath(S.room, "meta"), {
         phase: "armed", gameId: S.gameId, startAt: Math.round(S.startAt), target: S.target,
         mode: S.playMode, teamCount: S.playMode === "team" ? S.teamCount : 0,
-        teamNames: S.playMode === "team" ? S.teamNames.slice(0, S.teamCount) : []
+        teamNames: S.playMode === "team" ? S.teamNames.slice(0, S.teamCount) : [],
+        finalMode: null, finalists: null, finalNames: null
       });
       await SR.dbPut(SR.roomPath(S.room, "result"), null);
     } catch (e) { showErr(SR.errorText(e)); }
@@ -1112,14 +1117,18 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function goRun() {
-    $("#run-total").textContent = Object.keys(S.players).length;
+    var totalN = S.finalActive && S.finalPids ? S.finalPids.length : Object.keys(S.players).length;
+    $("#run-total").textContent = totalN;
     $("#run-pressed").textContent = "0";
-    $("#press-strip").innerHTML = '<span class="cap">완료</span><span style="font-size:.85rem;color:var(--dim)">아직 아무도 누르지 않았어요</span>';
+    $("#press-strip").innerHTML = '<span class="cap">완료</span><span style="font-size:.85rem;color:var(--dim)">' +
+      (S.finalActive ? "🏆 팀 대표 " + totalN + "명의 결승전 — 아직 아무도 누르지 않았어요" : "아직 아무도 누르지 않았어요") + '</span>';
     $("#progress-bar").style.width = "0%";
-    $("#progress-txt").textContent = "0 / " + Object.keys(S.players).length;
+    $("#progress-txt").textContent = "0 / " + totalN;
     $("#clock").className = "clock";
     $("#clock").innerHTML = '0.00<small>초</small>';
-    $("#clock-label").innerHTML = "시계를 보지 말고, 감으로 세어 보세요";
+    $("#clock-label").innerHTML = S.finalActive
+      ? "🏆 최종 챔피언 결정전 · 각 팀 대표만 누를 수 있어요"
+      : "시계를 보지 말고, 감으로 세어 보세요";
     go("run");
     S.phase = "armed";
   }
@@ -1265,22 +1274,34 @@ h1, h2, h3, p { margin: 0; }
         badge: badgeOf(Math.abs(st - S.target))
       };
     }).sort(function (a, b) { return a.diff - b.diff; });
+    // 결승전이면 결승 진출자 기록만으로 순위를 냅니다
+    if (S.finalActive && S.finalPids && S.finalPids.length) {
+      rows = rows.filter(function (r) { return S.finalPids.indexOf(r.pid) >= 0; });
+    }
     rows.forEach(function (r, i) { r.rank = i + 1; });
 
     var teams = [];
+    var aces = [];
     if (S.playMode === "team") {
       for (var i = 0; i < S.teamCount; i++) {
         var ms = rows.filter(function (r) { return r.team === i; });
         if (!ms.length) continue;
         var avg = ms.reduce(function (s, r) { return s + r.diff; }, 0) / ms.length;
-        teams.push({ idx: i, name: teamName(i), avg: Math.round(avg * 1000) / 1000, count: ms.length });
+        var best = ms[0];
+        for (var q = 1; q < ms.length; q++) if (ms[q].diff < best.diff) best = ms[q];
+        teams.push({ idx: i, name: teamName(i), avg: Math.round(avg * 1000) / 1000, count: ms.length,
+          ace: { pid: best.pid, name: best.name, stop: best.stop, diff: best.diff } });
       }
       teams.sort(function (a, b) { return a.avg - b.avg; });
+      teams.forEach(function (t) { aces.push({ team: t.idx, teamName: t.name, pid: t.ace.pid, name: t.ace.name, stop: t.ace.stop, diff: t.ace.diff }); });
+      aces.sort(function (a, b) { return a.diff - b.diff; });
     }
 
     var result = {
       gameId: S.gameId, target: S.target, mode: S.playMode,
-      rows: rows, teams: teams, at: Date.now()
+      rows: rows, teams: teams, aces: aces, final: !!S.finalActive,
+      finalists: S.finalActive ? (S.finalPids || []) : null,
+      at: Date.now()
     };
     S.result = result;
     renderResult(result);
@@ -1304,9 +1325,15 @@ h1, h2, h3, p { margin: 0; }
 
   function renderResult(r) {
     var rows = r.rows || [];
-    $("#reveal-sub").textContent = rows.length
-      ? "참가자 " + rows.length + "명 · " + (r.mode === "team" ? "조 평균 오차" : "목표와의 차이") + "가 작은 순서"
-      : "이번 라운드에는 기록이 없어요.";
+    var isFinal = !!r.final;
+    $("#reveal-title").innerHTML = isFinal
+      ? "🏆 <b>최종 챔피언</b> 결정전 결과"
+      : '눈감고 <b id="reveal-target">' + S.target.toFixed(0) + '초</b> · 결과 발표';
+    $("#reveal-sub").textContent = isFinal
+      ? (rows.length ? "각 팀 대표 " + rows.length + "명 중 가장 정확한 1명!" : "결승전 기록이 없어요.")
+      : (rows.length
+        ? "참가자 " + rows.length + "명 · " + (r.mode === "team" ? "조 평균 오차" : "목표와의 차이") + "가 작은 순서"
+        : "이번 라운드에는 기록이 없어요.");
     // 시상대
     var podium = $("#podium");
     var order = [1, 0, 2]; // 2등, 1등, 3등 배치
@@ -1337,20 +1364,71 @@ h1, h2, h3, p { margin: 0; }
         '<span class="df">' + (r0.stop >= r.target ? "+" : "−") + fmt(r0.diff) + '</span></div>';
     }).join("") || '<div style="color:var(--dim);font-size:.88rem;padding:1.2rem;text-align:center">기록이 없습니다</div>';
 
-    // 조별 순위
+    // 조별 순위 + 팀별 1등(에이스)
     var tc = $("#team-card");
+    var ac = $("#ace-card");
+    var fb = $("#btn-final");
     if (r.mode === "team" && (r.teams || []).length) {
       tc.style.display = "";
       $("#team-list").innerHTML = r.teams.map(function (t, i) {
+        var ace = t.ace;
         return '<div class="team-row-res' + (i === 0 ? " first" : "") + '">' +
           '<span class="no">' + (i + 1) + '</span>' +
-          '<span class="nm">' + esc(t.name) + ' <i>' + t.count + '명</i></span>' +
+          '<span class="nm" style="flex:1">' + esc(t.name) + ' <i>' + t.count + '명</i>' +
+            (i === 0 ? '<span class="win-tag">🏆 우승 팀</span>' : '') +
+            (ace ? '<span class="ace">👑 1등 <b>' + esc(ace.name) + '</b> · ' + fmt(ace.stop) + '초</span>' : '') +
+          '</span>' +
           '<span class="avg">평균 ' + fmt(t.avg) + '초 차</span></div>';
       }).join("");
     } else {
       tc.style.display = "none";
     }
+
+    if (r.mode === "team" && (r.aces || []).length && !isFinal) {
+      ac.style.display = "";
+      $("#ace-list").innerHTML = r.aces.map(function (a, i) {
+        return '<div class="team-row-res ace-row' + (i === 0 ? " first" : "") + '">' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<span class="nm" style="flex:1"><span class="win-tag" style="background:' + colorOf(a.team) + '22;color:' + colorOf(a.team) + '">' + esc(a.teamName) + '</span> ' + esc(a.name) + '</span>' +
+          '<span class="avg">' + fmt(a.stop) + '초 · ' + fmt(a.diff) + ' 차</span></div>';
+      }).join("");
+    } else {
+      ac.style.display = "none";
+    }
+    if (fb) {
+      var canFinal = r.mode === "team" && !isFinal && (r.aces || []).length >= 2;
+      fb.style.display = canFinal ? "" : "none";
+      fb.disabled = !canFinal;
+    }
     $("#reveal-note").textContent = rows.length ? "목표 " + r.target.toFixed(2) + "초 · 오차가 작은 순서" : "";
+  }
+
+  async function startFinalRound() {
+    if (!S.result || !(S.result.aces || []).length || S.result.aces.length < 2) {
+      toast("결승에 올릴 팀 대표가 2명 이상이어야 해요.");
+      return;
+    }
+    Sound.init(); Sound.click();
+    S.finalPids = S.result.aces.map(function (a) { return a.pid; });
+    S.finalNames = S.result.aces.map(function (a) { return a.name; });
+    S.finalActive = true;
+    if (S.mode === "demo") { startDemoRound(); return; }
+    await syncClock(true);
+    S.gameId++;
+    S.result = null;
+    S.pressedSeen = {};
+    S.startAt = serverNow() + 3700;
+    try {
+      await SR.dbPatch(SR.roomPath(S.room, "meta"), {
+        phase: "armed", gameId: S.gameId, startAt: Math.round(S.startAt), target: S.target,
+        mode: "team", teamCount: S.teamCount, teamNames: S.teamNames.slice(0, S.teamCount),
+        finalMode: true, finalists: S.finalPids, finalNames: S.finalNames
+      });
+      await SR.dbPut(SR.roomPath(S.room, "result"), null);
+    } catch (e) { showErr(SR.errorText(e)); }
+    goRun();
+    beginClock();
+    runCountdown(S.startAt);
   }
 
   async function backToLobby(reset) {
@@ -1608,7 +1686,9 @@ h1, h2, h3, p { margin: 0; }
     beginClock();
     runCountdown(S.startAt);
     // 봇들은 start 이후 목표 ± 오차로 누른다
-    var bots = Object.keys(S.players);
+    var bots = Object.keys(S.players).filter(function (pid) {
+      return !S.finalActive || !S.finalPids || S.finalPids.indexOf(pid) >= 0;
+    });
     bots.forEach(function (pid) {
       var p = S.players[pid];
       var base = S.target;
@@ -1666,13 +1746,6 @@ h1, h2, h3, p { margin: 0; }
         renderSetup();
       });
     });
-    $$("#team-row [data-teams]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        S.teamCount = num(b.getAttribute("data-teams"));
-        Sound.init(); Sound.click();
-        renderSetup();
-      });
-    });
 
     $("#btn-copy").addEventListener("click", copyLink);
     $("#btn-back-setup").addEventListener("click", function () {
@@ -1688,6 +1761,7 @@ h1, h2, h3, p { margin: 0; }
     $("#btn-start").addEventListener("click", startRound);
     $("#btn-finish").addEventListener("click", function () { if (S.phase === "running") reveal(); });
     $("#btn-again").addEventListener("click", function () { backToLobby(false); });
+    $("#btn-final").addEventListener("click", startFinalRound);
     $("#btn-newround").addEventListener("click", function () { startRound(); });
 
     ["#btn-mute2", "#btn-mute3", "#btn-mute4"].forEach(function (sel) {
@@ -1746,9 +1820,36 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* ------------------------------------------------------------ 시작 */
+  var teamUI = null;
+  function mountTeamUI() {
+    var host = $("#hilab-team");
+    if (!host || !window.HILAB) return;
+    teamUI = HILAB.mount(host, {
+      mode: S.playMode === "team" ? "team" : "solo",
+      count: S.teamCount,
+      names: S.teamNames,
+      note: "게임을 바꿔도 오늘 입력한 팀 수·팀 이름이 그대로 이어집니다.",
+      soloNote: "개인전 — 참가자 각자가 자기 오차로 순위를 냅니다.",
+      onChange: function (v) {
+        S.playMode = v.mode === "team" ? "team" : "solo";
+        S.teamCount = v.count;
+        S.teamNames = v.names;
+        Sound.init(); Sound.click();
+        renderSetup();
+      }
+    });
+  }
+
   bind();
+  if (window.HILAB) {
+    var daily = HILAB.load();
+    if (daily) { S.teamCount = daily.count; S.teamNames = daily.names; }
+    S.teamNames = HILAB.normalizeNames(S.teamNames, HILAB.MAX);
+    S.teamCount = HILAB.clampCount(S.teamCount);
+  }
   S.sound = SR.ls.get(SR.LS.sound, "1") !== "0";
   Sound.setOn(S.sound);
+  mountTeamUI();
   renderSetup();
   setConn(!!SR.getDbUrl());
   if (SR.getDbUrl()) {

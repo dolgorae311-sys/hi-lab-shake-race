@@ -261,7 +261,7 @@ h1, h2, h3, p { margin: 0; }
   "use strict";
   var SR = window.SR;
   var $ = function (s) { return document.querySelector(s); };
-  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f91", "#8bd17c", "#59d3d3"];
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var qs = new URLSearchParams(location.search);
 
   var P = {
@@ -283,7 +283,8 @@ h1, h2, h3, p { margin: 0; }
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2400);
   }
-  function teamColor(i) { return TEAM_COLORS[(i % 8 + 8) % 8]; }
+  function teamColor(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
+  function isSolo() { return !!(P.meta && P.meta.mode === "solo"); }
   function teamName(idx) {
     var names = P.meta && P.meta.teams;
     if (Array.isArray(names) && names[idx]) return names[idx];
@@ -394,6 +395,18 @@ h1, h2, h3, p { margin: 0; }
         $("#t-pulls").textContent = "0";
         if (!P.synced) syncClock();
       }
+      if (m.mode === "solo" || m.soloRound) {
+        P.playing = true;
+        P.startAt = num(m.startAt);
+        $("#t-other").textContent = "모두 함께";
+        $("#t-round").textContent = "🙋 개인전 · 한 판 승부";
+        $("#t-mine").textContent = P.name || "나";
+        goView("tap");
+        updateTimer();
+        var st0 = serverNow() >= P.startAt;
+        if (st0) { if (!P.started) { P.started = true; enableTap(); } } else disableTap();
+        return;
+      }
       if (P.team !== a && P.team !== b) {
         // 우리 조 경기가 아님
         $("#t-round").textContent = "다른 조 경기";
@@ -489,6 +502,24 @@ h1, h2, h3, p { margin: 0; }
 
   /* 결과 */
   function showResult(m) {
+    if (m.mode === "solo" || m.soloRound) {
+      goView("done");
+      P.playing = false;
+      var rank = m.soloRank;
+      if (rank && !Array.isArray(rank)) rank = Object.keys(rank).sort(function (x, y) { return num(x) - num(y); }).map(function (k) { return rank[k]; });
+      var me = -1;
+      (rank || []).forEach(function (o, i) { if (o && o.name === P.name) me = i; });
+      $("#d-emoji").textContent = me === 0 ? "🏆" : "💪";
+      $("#d-title").innerHTML = me === 0 ? "<b>개인전 우승!</b>" : (me > 0 ? "<b>" + (me + 1) + "위</b> / " + rank.length + "명" : "개인전 결과");
+      $("#d-score").innerHTML = Math.round(num(P.pulls)) + " <small>회</small>";
+      $("#d-who").textContent = m.winnerName ? "우승 " + m.winnerName : "";
+      $("#d-note").innerHTML = (rank || []).slice(0, 3).map(function (o, i) {
+        return (i + 1) + "위 " + SR.esc(o.name) + " " + Math.round(num(o.pulls)) + "회";
+      }).join(" · ");
+      $("#d-wait").textContent = "진행자가 다시 시작하면 새 판이 열립니다.";
+      if (me === 0) { Sound.win(); vibrate([30, 60, 30]); }
+      return;
+    }
     var winner = num(m.winner), a = num(m.a), b = num(m.b);
     var mine = P.team === winner;
     var played = P.team === a || P.team === b;
@@ -533,9 +564,17 @@ h1, h2, h3, p { margin: 0; }
     var box = $("#teams");
     var m = P.meta;
     if (!m) return;
-    var cnt = Math.max(2, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
+    if (m.mode === "solo") {
+      $("#field-team").style.display = "none";
+      P.team = -1;
+      return;
+    }
+    $("#field-team").style.display = "";
+    var cnt = HILAB_COUNT(m);
     var saved = num(SR.ls.get(SR.LS.team, "0"));
     if (P.team < 0 || P.team >= cnt) P.team = saved >= 0 && saved < cnt ? saved : 0;
+    if (box.dataset.n === String(cnt)) return;
+    box.dataset.n = String(cnt);
     box.innerHTML = "";
     for (var i = 0; i < cnt; i++) {
       (function (idx) {
@@ -556,6 +595,11 @@ h1, h2, h3, p { margin: 0; }
       })(i);
     }
     applyTeamColor();
+  }
+  function HILAB_COUNT(m) {
+    var n = num(m && m.teamCount);
+    if (!n && m && m.teams) n = Array.isArray(m.teams) ? m.teams.length : Object.keys(m.teams).length;
+    return Math.max(1, n || 2);
   }
 
   function showJoinError(msg) {

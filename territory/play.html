@@ -280,7 +280,7 @@ h1, h2, h3, p { margin: 0; }
   "use strict";
   var SR = window.SR;
   var $ = function (s) { return document.querySelector(s); };
-  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff"];
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var N = 64;
   var qs = new URLSearchParams(location.search);
 
@@ -300,8 +300,31 @@ h1, h2, h3, p { margin: 0; }
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2400);
   }
-  function teamColor(i) { return TEAM_COLORS[(i % 4 + 4) % 4]; }
+  function teamColor(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
+  function isSolo() { return !!(P.meta && P.meta.mode === "solo"); }
+  function entCount() {
+    if (!P.meta) return 2;
+    if (isSolo()) return Math.max(1, num(P.meta.entCount) || (P.meta.solo ? Object.keys(P.meta.solo).length : 1));
+    return Math.max(1, num(P.meta.teamCount) || 2);
+  }
+  /* 개인전: 서버가 정한 입장 순서에서 내 번호를 찾습니다 */
+  function syncSoloIdx() {
+    if (!isSolo() || !P.meta || !P.meta.solo) { if (!isSolo()) P.team = num(P.team); return; }
+    var arr = P.meta.solo;
+    if (!Array.isArray(arr)) arr = Object.keys(arr).sort(function (a, b) { return num(a) - num(b); }).map(function (k) { return arr[k]; });
+    var idx = arr.indexOf(P.pid);
+    if (idx >= 0) P.team = idx;
+  }
   function teamName(idx) {
+    if (isSolo()) {
+      var sn = P.meta && P.meta.soloNames;
+      if (Array.isArray(sn) && sn[idx]) return sn[idx];
+      if (sn && typeof sn === "object") {
+        var l2 = Object.keys(sn).sort(function (a, b) { return num(a) - num(b); }).map(function (k) { return sn[k]; });
+        if (l2[idx]) return l2[idx];
+      }
+      return (idx + 1) + "번";
+    }
     var names = P.meta && P.meta.teams;
     if (Array.isArray(names) && names[idx]) return names[idx];
     if (names && typeof names === "object") {
@@ -416,28 +439,31 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function counts() {
-    var c = [0, 0, 0, 0];
-    for (var i = 0; i < N; i++) if (P.board[i] >= 0) c[P.board[i]]++;
+    var c = [];
+    for (var k = 0; k < Math.max(entCount(), 2); k++) c.push(0);
+    for (var i = 0; i < N; i++) if (P.board[i] >= 0 && c[P.board[i]] != null) c[P.board[i]]++;
     return c;
   }
   function updateStats() {
     var c = counts();
-    var cnt = Math.max(1, num(P.meta && P.meta.teamCount) || 2);
+    var cnt = entCount();
     var mine = c[P.team] || 0;
     $("#t-mine").textContent = Math.round(mine / N * 100) + "%";
     $("#t-mine-cnt").textContent = mine + "칸";
     var lead = 0, leadN = 0;
     for (var i = 0; i < cnt; i++) {
-      if (c[i] > leadN) { lead = i; leadN = c[i]; }
+      if ((c[i] || 0) > leadN) { lead = i; leadN = c[i] || 0; }
     }
     $("#t-lead").textContent = leadN > 0 ? teamName(lead) : "-";
     $("#t-lead-pc").textContent = leadN > 0 ? Math.round(leadN / N * 100) + "% 차지" : "";
     var html = "";
-    for (var j = 0; j < cnt; j++) {
+    var shown = Math.min(cnt, 10);
+    for (var j = 0; j < shown; j++) {
       html += '<div class="barline" style="--tc:' + teamColor(j) + '"><div class="lb"><span>' + SR.esc(teamName(j)) +
         '</span><span>' + Math.round((c[j] || 0) / N * 100) + '%</span></div>' +
         '<div class="bar"><i style="width:' + ((c[j] || 0) / N * 100) + '%"></i></div></div>';
     }
+    if (cnt > 10) html += '<div style="font-size:.72rem;color:var(--dim);font-weight:700;margin-top:.2rem">그 외 ' + (cnt - 10) + '명</div>';
     $("#bars").innerHTML = html;
   }
 
@@ -510,6 +536,7 @@ h1, h2, h3, p { margin: 0; }
     if (m.game !== "territory") { showJoinError("이 방은 '땅따먹기' 방이 아니에요."); return; }
     P.meta = m;
     P.duration = num(m.duration) || 20;
+    if (isSolo()) syncSoloIdx();
     if (!P.joined) return;
     $("#w-team").textContent = teamName(P.team);
     $("#w-team2").textContent = teamName(P.team);
@@ -580,14 +607,14 @@ h1, h2, h3, p { margin: 0; }
     $("#d-title").innerHTML = mine ? "<b>" + SR.esc(teamName(P.team)) + "</b> 우승!"
       : (winner >= 0 ? SR.esc(teamName(winner)) + " 우승" : "무승부");
     $("#d-score").innerHTML = Math.round(pct) + "<small>%</small> <span style='font-size:.45em;color:var(--dim)'>· " + cnt + "칸</span>";
-    $("#d-who").textContent = "우리 조 " + teamName(P.team);
+    $("#d-who").textContent = isSolo() ? "나 · " + teamName(P.team) : "우리 조 " + teamName(P.team);
     var all = [];
-    for (var k = 0; k < 4; k++) {
+    for (var k = 0; k < entCount(); k++) {
       var c2 = num(m["cnt_t" + k]);
       if (m["cnt_t" + k] != null) all.push({ team: k, c: c2, p: num(m["pct_t" + k]) });
     }
     all.sort(function (a, b) { return b.c - a.c; });
-    $("#d-note").innerHTML = all.slice(0, 4).map(function (o) {
+    $("#d-note").innerHTML = all.slice(0, 6).map(function (o) {
       return '<span style="color:' + teamColor(o.team) + '">' + SR.esc(teamName(o.team)) + " " + Math.round(o.p) + "%</span>";
     }).join(" · ");
     $("#d-wait").textContent = "다음 판은 진행자가 시작합니다.";
@@ -641,12 +668,25 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function renderTeams() {
-    var box = $("#teams");
+    var box = $("#teams"), field = $("#field-team");
     var m = P.meta;
     if (!m) return;
-    var cnt = Math.max(2, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
+    if (isSolo()) {
+      field.style.display = "none";
+      syncSoloIdx();
+      applyTeamColor();
+      return;
+    }
+    field.style.display = "";
+    var cnt = Math.max(1, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
     var saved = num(SR.ls.get(SR.LS.team, "0"));
     if (P.team < 0 || P.team >= cnt) P.team = saved >= 0 && saved < cnt ? saved : 0;
+    if (box.dataset.n === String(cnt)) {
+      Array.prototype.forEach.call(box.children, function (c, i) { c.classList.toggle("on", i === P.team); });
+      applyTeamColor();
+      return;
+    }
+    box.dataset.n = String(cnt);
     box.innerHTML = "";
     for (var i = 0; i < cnt; i++) {
       (function (idx) {
@@ -734,7 +774,7 @@ h1, h2, h3, p { margin: 0; }
       if (m.game !== "territory") { showJoinError("이 방은 '땅따먹기' 방이 아니에요."); return; }
       P.meta = m; P.duration = num(m.duration) || 20;
       renderTeams();
-      $("#join-hint").textContent = "참여할 수 있어요 · " + (num(m.teamCount) || 2) + "조 · " + P.duration + "초";
+      $("#join-hint").textContent = "참여할 수 있어요 · " + (isSolo() ? "개인전" : (num(m.teamCount) || 2) + "조") + " · " + P.duration + "초";
       $("#btn-join").disabled = false; $("#btn-join").textContent = "참여하기";
       syncClock(); startPolling();
     } catch (e) { showJoinError(SR.errorText(e)); }

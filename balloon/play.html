@@ -312,7 +312,7 @@ h1, h2, h3, p { margin: 0; }
   "use strict";
   var SR = window.SR;
   var $ = function (s) { return document.querySelector(s); };
-  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f91", "#8bd17c", "#59d3d3"];
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var qs = new URLSearchParams(location.search);
 
   var P = {
@@ -330,7 +330,16 @@ h1, h2, h3, p { margin: 0; }
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2400);
   }
-  function teamColor(i) { return TEAM_COLORS[(i % 8 + 8) % 8]; }
+  function teamColor(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
+  function isSolo() { return !!(P.meta && P.meta.mode === "solo"); }
+  /* 개인전: 진행자가 정한 참가자 순서에서 내 풍선 번호를 찾습니다 */
+  function syncSoloIdx() {
+    if (!isSolo() || !P.meta || !P.meta.solo) return;
+    var arr = P.meta.solo;
+    if (!Array.isArray(arr)) arr = Object.keys(arr).sort(function (a, b) { return num(a) - num(b); }).map(function (k) { return arr[k]; });
+    var ix = arr.indexOf(P.pid);
+    if (ix >= 0) P.team = ix;
+  }
   function teamName(idx) {
     var names = P.meta && P.meta.teams;
     if (Array.isArray(names) && names[idx]) return names[idx];
@@ -442,6 +451,7 @@ h1, h2, h3, p { margin: 0; }
     if (!m) return;
     if (m.game !== "balloon") { showJoinError("이 방은 '조별 풍선 팡팡' 방이 아니에요."); return; }
     P.meta = m;
+    if (m.mode === "solo") syncSoloIdx();
     if (!P.joined) return;
     $("#w-team").textContent = teamName(P.team);
     $("#w-team2").textContent = teamName(P.team);
@@ -626,7 +636,14 @@ h1, h2, h3, p { margin: 0; }
     var box = $("#teams");
     var m = P.meta;
     if (!m) return;
-    var cnt = Math.max(2, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
+    if (m.mode === "solo") {
+      $("#field-team").style.display = "none";
+      return;
+    }
+    $("#field-team").style.display = "";
+    var cnt = Math.max(1, num(m.teamCount) || (Array.isArray(m.teams) ? m.teams.length : 2));
+    if (box.dataset.n === String(cnt)) return;
+    box.dataset.n = String(cnt);
     var saved = num(SR.ls.get(SR.LS.team, "0"));
     if (P.team < 0 || P.team >= cnt) P.team = saved >= 0 && saved < cnt ? saved : 0;
     box.innerHTML = "";
@@ -714,7 +731,7 @@ h1, h2, h3, p { margin: 0; }
       P.meta = m;
       renderTeams();
       $(".orb .ico").textContent = "🎈";
-      $("#join-hint").textContent = "참여할 수 있어요 · " + (num(m.teamCount) || 2) + "조 · 1인당 " + (num(m.target) || 35) + "번";
+      $("#join-hint").textContent = "참여할 수 있어요 · " + (m.mode === "solo" ? "개인전" : (num(m.teamCount) || 2) + "조") + " · 1인당 " + (num(m.target) || 65) + "번";
       $("#btn-join").disabled = false; $("#btn-join").textContent = "참여하기";
       syncClock(); startPolling();
     } catch (e) { showJoinError(SR.errorText(e)); }

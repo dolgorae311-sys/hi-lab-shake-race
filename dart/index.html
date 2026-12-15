@@ -493,24 +493,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     <div class="setup-grid">
       <div class="card">
         <h2><b>1</b> 진행 방식</h2>
-        <div class="row-line">
-          <button class="chip-btn on" data-mode="team">🏆 조별 대결</button>
-          <button class="chip-btn" data-mode="person">🙋 개인 챌린지</button>
-        </div>
-        <div class="row-line only-team" id="team-count-row">
-          <span class="lbl">조 개수</span>
-          <button class="chip-btn" data-teams="2">2조</button>
-          <button class="chip-btn" data-teams="3">3조</button>
-          <button class="chip-btn on" data-teams="4">4조</button>
-          <button class="chip-btn" data-teams="5">5조</button>
-          <button class="chip-btn" data-teams="6">6조</button>
-        </div>
-        <div class="row-line only-team">
-          <span class="lbl">조 이름</span>
-          <button class="chip-btn" data-preset="jo">1조~6조</button>
-          <button class="chip-btn" data-preset="color">색깔</button>
-        </div>
-        <p class="note" id="mode-note">조별 대결 — 조 전원이 <b>동시에</b> 자기 다트를 던지고, 조 합계로 겨룹니다.</p>
+        <div id="hilab-team"></div>
+        <p class="note" id="mode-note">팀전 — 팀 차례가 돌아오면 그 팀이 던지고, 팀 합계로 겨룹니다.</p>
       </div>
 
       <div class="card">
@@ -632,10 +616,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     <div class="play-body">
       <div class="stage" id="stage"></div>
       <div class="side">
+        <div class="side-card" id="turn-bar" style="display:none"></div>
         <div class="side-card">
           <h4>터진 풍선</h4>
           <div class="wall-stat"><b id="pop-n">0</b><span>/ 20개</span></div>
           <div class="tier-live" id="tier-live">아직 터진 풍선이 없어요.</div>
+          <button class="btn" id="btn-next-turn" style="display:none;width:100%;margin-top:.5rem">🎈 다음 팀 새 풍선판 세팅</button>
         </div>
         <div class="side-card grow">
           <h4 id="scores-title">조별 점수</h4>
@@ -745,6 +731,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 <div id="errbar"><span id="errbar-text"></span><button onclick="document.getElementById('errbar').classList.remove('on')">✕</button></div>
 
 <script src="../qrcode.js"></script>
+<script src="../team-config.js"></script>
 <script src="../config.js"></script>
 <script src="../nav.js" data-style="bar"></script>
 <script>
@@ -754,7 +741,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f91"];
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var TEAM_NAMES = { jo: ["1조", "2조", "3조", "4조", "5조", "6조"], color: ["레드", "블루", "그린", "옐로", "퍼플", "오렌지"] };
   var BAL = [
     { c1: "#ef3b32", c2: "#b81b18" },  // 빨강
@@ -777,8 +764,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     "연우", "유준", "정우", "승우", "지훈", "도현", "태윤", "은우", "지아", "서윤", "하은", "민서", "지유", "윤서", "채원", "수아", "다은", "예린"];
 
   var S = {
-    mode: "team", teamCount: 4, teamNames: TEAM_NAMES.jo.slice(), darts: 5, speed: "normal",
+    mode: "team", teamCount: 4, teamNames: (window.HILAB ? HILAB.defaultNames(10) : ["1조", "2조", "3조", "4조", "5조", "6조"]), darts: 5, speed: "normal",
     prizes: ["소소 상품", "스페셜 선물", "대박 인형 · 1등 선물!", "전설의 스나이퍼!"],
+    turn: 0, turnStartedAt: 0,
     room: "", phase: "setup", live: false, demo: false,
     players: {}, list: [], matchId: 0, startAt: 0, offset: 0,
     popped: {}, counts: {}, hits: {}, popOrder: [],
@@ -791,8 +779,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function now() { return Date.now() + (S.demo ? 0 : S.offset); }
-  function colorOf(i) { return TEAM_COLORS[i % TEAM_COLORS.length]; }
+  function colorOf(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
   function teamName(i) { return S.teamNames[i] || ((i + 1) + "조"); }
+  /* 팀전 릴레이: 지금 던질 수 있는 팀 (개인전은 null = 전원) */
+  function activeTurn() { return S.mode === "team" ? S.turn : null; }
   function toast(msg, ms) {
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2600);
@@ -1163,17 +1153,35 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   /* ------------------------------------------------------------ 설정 UI */
   var previewWall = null;
+  var teamUI = null;
+  function mountTeamUI() {
+    var host = $("#hilab-team");
+    if (!host || !window.HILAB) return;
+    teamUI = HILAB.mount(host, {
+      mode: S.mode,
+      count: S.teamCount,
+      names: S.teamNames,
+      note: "팀전은 팀 차례가 돌아올 때마다 새 풍선판에서 릴레이로 던집니다. 게임을 바꿔도 오늘의 팀 설정이 이어집니다.",
+      soloNote: "개인전 — 전원이 동시에 자기 다트를 던지고, 개인 기록으로 순위를 냅니다.",
+      onChange: function (v) {
+        S.mode = v.mode;
+        S.teamCount = v.count;
+        S.teamNames = v.names;
+        Sound.init(); Sound.click();
+        renderSetup();
+      }
+    });
+  }
+
   function renderSetup() {
-    $$("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === S.mode); });
-    $$("[data-teams]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-teams")) === S.teamCount); });
     $$("[data-darts]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-darts")) === S.darts); });
     $$("[data-speed]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-speed") === S.speed); });
-    $$(".only-team").forEach(function (el) { el.style.display = S.mode === "team" ? "" : "none"; });
     $("#mode-note").innerHTML = S.mode === "team"
-      ? "조별 대결 — 조 전원이 <b>동시에</b> 자기 다트를 던지고, 조 합계로 겨룹니다."
-      : "개인 챌린지 — 한 사람이 다트를 다 던져 <b>몇 개 맞히는지</b>로 겨룹니다.";
+      ? "팀전 릴레이 — 한 팀이 다 던지면 <b>새 풍선판</b>으로 다음 팀 차례! 팀 합계로 겨룹니다."
+      : "개인전 — 전원이 동시에 던지고, 한 사람 기록으로 순위를 냅니다.";
     $("#darts-note").innerHTML = "한 사람이 " + S.darts + "발. 풍선이 다 터지면 벽을 새로 채우고 계속합니다.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.darts + "발";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조 릴레이") : "개인전") + " · " + S.darts + "발";
+    if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
     if (previewWall) { paintWall(previewWall, S.mode === "team" ? { 3: 1, 9: 1, 12: 1 } : { 0: 1, 6: 1, 8: 1, 15: 1 }); sizeWall(previewWall); }
   }
 
@@ -1318,6 +1326,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (!S.list.length) { toast("참가자를 기다려 주세요."); return; }
     Sound.init();
     S.matchId++;
+    S.turn = 0;
     resetMatchState();
     if (!hostWall) hostWall = makeWall($("#stage"));
     clearStuck(hostWall);
@@ -1330,6 +1339,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     go("play"); S.phase = "play";
     setTimeout(function () { sizeWall(hostWall); }, 30);
     countdown(S.startAt);
+    paintTurnBar();
     if (S.live) {
       (async function () {
         await syncClock();
@@ -1340,7 +1350,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
             phase: "ready", matchId: S.matchId, startAt: Math.round(S.startAt),
             mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount,
             darts: S.darts, prizes: S.prizes.slice(), popped: [], lucky: S.lucky.slice(),
-            acks: null, counts: null, hits: null, refill: 0
+            turn: S.turn, acks: null, counts: null, hits: null, refill: 0
           });
         } catch (e) { showErr(SR.errorText(e)); }
       })();
@@ -1348,6 +1358,63 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     startPoll();
     if (S.demo) startDemoBots();
     loopClock();
+  }
+
+  /* ---- 팀 릴레이 차례 ---- */
+  function paintTurnBar() {
+    var bar = $("#turn-bar");
+    if (!bar) return;
+    if (S.mode !== "team") { bar.style.display = "none"; return; }
+    bar.style.display = "";
+    var cur = teamName(S.turn);
+    bar.innerHTML = "🎯 지금은 <b style='color:" + colorOf(S.turn) + "'>" + SR.esc(cur) + "</b> 차례" +
+      " <small>(" + (S.turn + 1) + "/" + S.teamCount + "팀)</small>";
+    var btn = $("#btn-next-turn");
+    if (btn) {
+      if (S.turn + 1 < S.teamCount) {
+        btn.style.display = "";
+        btn.innerHTML = "🎈 다음 팀 새 풍선판 세팅 (" + SR.esc(teamName(S.turn + 1)) + " 차례)";
+      } else {
+        btn.style.display = "";
+        btn.innerHTML = "🏁 마지막 팀입니다 — 지금 결과 보기";
+      }
+    }
+  }
+
+  function teamDone(members) {
+    for (var i = 0; i < members.length; i++) {
+      if (num(S.counts[members[i]]) < S.darts) return false;
+    }
+    return members.length > 0;
+  }
+
+  function checkTurnEnd() {
+    if (S.phase !== "play") return;
+    if (S.mode !== "team") {
+      /* 개인전: 전원이 다트를 다 쓰면 자동 결과 */
+      var all = S.list.length && S.list.every(function (p) { return num(S.counts[p.pid]) >= S.darts; });
+      if (all) finishMatch();
+      return;
+    }
+    var members = S.list.filter(function (p) { return num(p.team) === S.turn; }).map(function (p) { return p.pid; });
+    if (!teamDone(members)) return;
+    if (S.turn + 1 < S.teamCount) {
+      var nxt = teamName(S.turn + 1);
+      flash("🎈 " + SR.esc(teamName(S.turn)) + " 끝!", "다음은 " + SR.esc(nxt) + " 차례 — 새 풍선판을 세팅하세요");
+      Sound.tier();
+    } else {
+      finishMatch();          // 마지막 팀까지 끝 → 자동 결과
+    }
+  }
+
+  function nextTurn() {
+    if (S.phase !== "play" || S.mode !== "team") return;
+    if (S.turn + 1 >= S.teamCount) { finishMatch(); return; }
+    S.turn++;
+    refillWall(false);
+    paintTurnBar();
+    SR.dbPatch(SR.roomPath(S.room, "meta"), { turn: S.turn }).catch(function () {});
+    flash("🎈 " + SR.esc(teamName(S.turn)) + " 차례!", "새 풍선판 20개를 세팅했어요 — 던져 주세요!");
   }
 
   var cdTimer = 0;
@@ -1430,6 +1497,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.teamOf[pid] = team;
     var at = num(t.at);
     if (at < S.startAt - 800) return;
+    /* 팀 릴레이: 차례가 아닌 팀의 투척은 무효 처리 */
+    if (S.mode === "team" && team !== S.turn) {
+      S.acks[tid] = { hit: false, blocked: true, cell: num(t.cell), by: pid, at: at, team: team };
+      trimAcks();
+      return;
+    }
     var left = S.darts - num(S.counts[pid]);
     if (left <= 0) {
       S.acks[tid] = { hit: false, full: true, cell: num(t.cell), by: pid, at: at };
@@ -1447,6 +1520,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.acks[tid] = { hit: isHit, cell: cell, by: pid, at: at, team: team, lucky: (isHit && !!S.luckyMap[cell]) ? 1 : 0 };
     trimAcks();
     enqueueFlight(cell, isHit, team, pid);
+    setTimeout(function () { checkTurnEnd(); }, 60);
   }
 
   function trimAcks() {
@@ -1571,8 +1645,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       rows.sort(function (a, b) { return b.score - a.score; });
       var max = Math.max(1, rows[0] ? rows[0].score : 1);
       box.innerHTML = rows.map(function (r) {
-        return '<div class="sc-row" style="--tc:' + r.color + '"><span class="sc-dot"></span>' +
-          '<span class="sc-name">' + SR.esc(r.name) + gemBadge(r.gems) + '</span>' +
+        var cur = S.mode === "team" && r.key === S.turn && S.phase === "play";
+        return '<div class="sc-row" style="--tc:' + r.color + (cur ? ";background:rgba(255,176,32,.14)" : "") + '"><span class="sc-dot"></span>' +
+          '<span class="sc-name">' + (cur ? "▶ " : "") + SR.esc(r.name) + gemBadge(r.gems) + '</span>' +
           '<span class="sc-val">' + r.hits + '펑</span>' +
           '<span class="bar"><i style="width:' + Math.round(r.score / max * 100) + '%"></i></span></div>';
       }).join("");
@@ -1700,7 +1775,18 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       if (S.phase !== "play") return;
       if (now() < S.startAt) return;
       if (S.popOrder.length >= 20) return;
-      var bot = demoBots[Math.floor(Math.random() * demoBots.length)];
+      var pool = demoBots;
+      if (S.mode === "team") {
+        var tPool = demoBots.filter(function (b2) { return num(b2.team) === S.turn; });
+        if (tPool.length && tPool.every(function (b2) { return num(S.counts[b2.pid]) >= S.darts; })) {
+          checkTurnEnd();
+          return;   // 이 팀 차례 끝 — 진행자가 다음 팀을 세팅하기를 기다립니다
+        }
+        if (tPool.length) pool = tPool;
+      }
+      var bot = pool[Math.floor(Math.random() * pool.length)];
+      if (!bot) return;
+      if (S.mode === "team" && num(S.counts[bot.pid]) >= S.darts) return;
       var cells = [];
       for (var i = 0; i < 20; i++) if (!S.popped[i]) cells.push(i);
       if (!cells.length) return;
@@ -2064,26 +2150,6 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
     $("#btn-test").addEventListener("click", testConnection);
     $("#btn-db").addEventListener("click", openDbSetting);
-    $$("[data-mode]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        S.mode = b.getAttribute("data-mode"); Sound.init(); Sound.click();
-        renderSetup(); rosterKey = "";
-      });
-    });
-    $$("[data-teams]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        S.teamCount = num(b.getAttribute("data-teams"));
-        S.teamNames = TEAM_NAMES.jo.slice();
-        Sound.init(); Sound.click(); renderSetup(); rosterKey = "";
-      });
-    });
-    $$("[data-preset]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var names = TEAM_NAMES[b.getAttribute("data-preset")] || TEAM_NAMES.jo;
-        S.teamNames = names.slice();
-        Sound.init(); Sound.click(); renderSetup();
-      });
-    });
     $$("[data-darts]").forEach(function (b) {
       b.addEventListener("click", function () { S.darts = num(b.getAttribute("data-darts")); Sound.init(); Sound.click(); renderSetup(); });
     });
@@ -2105,6 +2171,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
     $("#btn-start").addEventListener("click", startMatch);
     $("#btn-end").addEventListener("click", function () { if (S.phase === "play") finishMatch(); });
+    $("#btn-next-turn").addEventListener("click", nextTurn);
     $("#btn-refill").addEventListener("click", function () { if (S.phase === "play") refillWall(false); });
     $("#btn-again").addEventListener("click", againSameRoom);
     $("#btn-restart").addEventListener("click", openLive);
@@ -2180,8 +2247,15 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
   }
   bind();
+  if (window.HILAB) {
+    var daily = HILAB.load();
+    if (daily) { S.teamCount = daily.count; S.teamNames = daily.names; }
+    S.teamNames = HILAB.normalizeNames(S.teamNames, HILAB.MAX);
+    S.teamCount = HILAB.clampCount(S.teamCount);
+  }
   S.sound = SR.ls.get(SR.LS.sound, "1") !== "0";
   Sound.setOn(S.sound);
+  mountTeamUI();
   buildPreview();
   renderSetup();
   renderPrizes();

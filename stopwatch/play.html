@@ -223,6 +223,27 @@ h1, h2, h3, p { margin: 0; }
     </div>
   </section>
 
+  <!-- 팀 대표 결승전 응원 -->
+  <section id="scr-cheer" class="view">
+    <div class="top">
+      <div class="who">
+        <div class="avatar" id="c-avatar">나</div>
+        <div><b id="c-name">참가자</b><span id="c-team">응원석</span></div>
+      </div>
+      <span class="room-chip">방 <b id="c-room">----</b></span>
+    </div>
+    <div class="wait-body">
+      <div class="wait-orb">
+        <div class="halo"></div><div class="ring"></div>
+        <div class="eye">🔥</div>
+      </div>
+      <h2 style="color:var(--gold,#ffd166)">팀 대표 결승전!</h2>
+      <p id="c-desc">우리 팀 대표를 응원하세요 🎉<br>결승 진출자만 <b>지금!</b> 버튼을 누를 수 있어요.</p>
+      <div class="press-strip" id="cheer-list" style="display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-top:.4rem"></div>
+      <p class="wait-note">결과는 진행 화면에서 공개됩니다</p>
+    </div>
+  </section>
+
   <!-- 진행 -->
   <section id="scr-run" class="view">
     <div class="run-wrap">
@@ -387,27 +408,51 @@ h1, h2, h3, p { margin: 0; }
     $("#w-room").textContent = P.room;
     $("#r-room").textContent = P.room;
     $("#d-room").textContent = P.room;
-    var modeTxt = m.mode === "team" ? "조별전" : "개인전";
-    $("#w-team").textContent = m.mode === "team" ? (teamName(P.team) + " · " + modeTxt) : modeTxt;
-    $("#w-target").textContent = "🎯 목표는 비밀! · " + (m.mode === "team" ? "조별전" : "개인전");
+    var modeTxt = m.finalMode ? "팀 대표 결승전" : (m.mode === "team" ? "조별전" : "개인전");
+    $("#w-team").textContent = m.mode === "team" && !m.finalMode ? (teamName(P.team) + " · " + modeTxt) : modeTxt;
+    $("#w-target").textContent = m.finalMode
+      ? "🏆 최종 챔피언 결정전 · 목표는 비밀!"
+      : "🎯 목표는 비밀! · " + (m.mode === "team" ? "조별전" : "개인전");
 
     if (P.color) { $("#w-avatar").style.background = P.color; }
 
     if (m.phase === "armed" && num(m.startAt) > 0) {
       var gid = num(m.gameId);
-      if (gid !== P.gameId || (P.view !== "run" && P.view !== "done")) {
+      if (gid !== P.gameId || (P.view !== "run" && P.view !== "done" && P.view !== "cheer")) {
         prepareRound(m);
       }
     } else if (m.phase === "running") {
       if (!P.running && !P.stopped && P.view !== "done") {
         // 늦게 들어왔거나 armed 를 놓친 경우
+        if (finalistState(m) === "no") { showCheer(); return; }
         if (num(m.startAt) > 0 && num(m.gameId) === P.gameId) beginRun();
         else if (P.view === "wait") { /* 다음 라운드 대기 */ }
       }
     } else if (m.phase === "revealed") {
-      if (P.view === "run" || P.view === "done") fetchResult();
+      if (P.view === "run" || P.view === "done" || P.view === "cheer") fetchResult();
       else if (P.view === "wait") { $("#w-title").textContent = "이번 라운드는 시작됐어요"; $("#w-desc").innerHTML = "다음 라운드를 기다려 주세요.<br>진행자가 다시 시작하면 화면이 바뀝니다."; }
     }
+  }
+
+  /* 결승전: 결승 진출자만 누를 수 있습니다 */
+  function finalistState(m) {
+    m = m || P.meta;
+    if (!m || !m.finalMode) return "all";
+    var f = m.finalists;
+    if (!f) return "all";
+    var arr = Array.isArray(f) ? f : Object.keys(f).sort(function (a, b) { return num(a) - num(b); }).map(function (k) { return f[k]; });
+    if (!arr.length) return "all";
+    return arr.indexOf(P.pid) >= 0 ? "yes" : "no";
+  }
+  function showCheer() {
+    goView("cheer");
+    P.running = false;
+    var names = [];
+    var f = P.meta && P.meta.finalNames;
+    if (f) names = Array.isArray(f) ? f : Object.keys(f).map(function (k) { return f[k]; });
+    $("#cheer-list").innerHTML = names.length
+      ? names.map(function (n) { return '<span class="press-chip">🏹 ' + SR.esc(n) + '</span>'; }).join("")
+      : "";
   }
 
   function resetRound(gid) {
@@ -432,8 +477,12 @@ h1, h2, h3, p { margin: 0; }
     P.running = false;
     P.result = null;
     if (P.view === "join") return;
+    if (finalistState(m) === "no") { showCheer(); return; }
     goView("run");
     P.running = true;
+    if (finalistState(m) === "yes") {
+      $("#run-hint").innerHTML = "🏆 <b>우리 팀 대표!</b><br>결승전답게 감각을 믿으세요";
+    }
     $("#stop-btn").className = "stop-btn";
     $("#stop-btn").innerHTML = '<span class="big">지금!</span><span class="small">STOP</span>';
     $("#my-status").className = "my-status";
@@ -497,6 +546,7 @@ h1, h2, h3, p { margin: 0; }
   /* ---------- STOP ---------- */
   async function press() {
     Sound.init();
+    if (finalistState() === "no") return;
     if (!P.running || P.stopped) return;
     var elapsed = (performance.now() - P.startPerf) / 1000;
     if (elapsed < 0) return;
@@ -549,12 +599,15 @@ h1, h2, h3, p { margin: 0; }
     goView("done");
     releaseWakeLock();
     if (!mine) {
-      $("#d-emoji").textContent = "😅";
-      $("#d-title").textContent = "이번엔 기록이 없어요";
-      $("#d-time").innerHTML = "--.--<small>초</small>";
+      var isCheer = !!(P.meta && P.meta.finalMode);
+      $("#d-emoji").textContent = isCheer ? "🔥" : "😅";
+      $("#d-title").textContent = isCheer ? "팀 대표 결승전 결과" : "이번엔 기록이 없어요";
+      $("#d-time").innerHTML = isCheer ? "🏆<small></small>" : "--.--<small>초</small>";
       $("#d-meta").innerHTML = "";
-      $("#d-note").textContent = "다음 라운드에는 꼭 눌러 보세요!";
-      $("#mini-top").innerHTML = "";
+      $("#d-note").textContent = isCheer ? "최종 챔피언은 진행 화면에서 확인하세요!" : "다음 라운드에는 꼭 눌러 보세요!";
+      $("#mini-top").innerHTML = isCheer ? rows.slice(0, 3).map(function (t) {
+        return '<div class="mini-row"><b>' + t.rank + "</b><span>" + SR.esc(t.name) + "</span><em>" + fmt(t.stop) + "초</em></div>";
+      }).join("") : "";
       return;
     }
     var d = mine.diff;
@@ -633,10 +686,16 @@ h1, h2, h3, p { margin: 0; }
   /* ---------- 화면 전환 ---------- */
   function goView(v) {
     P.view = v;
-    ["join", "wait", "run", "done"].forEach(function (k) {
+    ["join", "wait", "cheer", "run", "done"].forEach(function (k) {
       var el = $("#scr-" + k);
       if (el) el.classList.toggle("on", k === v);
     });
+    if (v === "cheer") {
+      $("#c-name").textContent = P.name || "참가자";
+      $("#c-team").textContent = (P.meta && P.meta.mode === "team") ? teamName(P.team) + " 응원석" : "응원석";
+      $("#c-room").textContent = P.room;
+      $("#c-avatar").textContent = (P.name || "나").slice(0, 1);
+    }
   }
 
   /* ---------- 폴링 ---------- */
@@ -646,7 +705,7 @@ h1, h2, h3, p { margin: 0; }
       try {
         var m = await SR.dbGet(SR.roomPath(P.room, "meta"));
         if (m) applyMeta(m);
-        if (m && m.phase === "revealed" && P.view === "run" && P.stopped) fetchResult();
+        if (m && m.phase === "revealed" && (P.view === "run" || P.view === "cheer") && (P.stopped || P.view === "cheer")) fetchResult();
       } catch (e) {}
       P.pollTimer = setTimeout(loop, 300);
     })();

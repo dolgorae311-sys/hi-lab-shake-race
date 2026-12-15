@@ -428,6 +428,8 @@ h1, h2, h3, p { margin: 0; }
 .track[data-lanes="6"] { --rsize: 3.7rem; }
 .track[data-lanes="7"] { --rsize: 3.3rem; }
 .track[data-lanes="8"] { --rsize: 3rem; }
+.track[data-lanes="9"] { --rsize: 2.72rem; }
+.track[data-lanes="10"] { --rsize: 2.5rem; }
 .track::before {
   content: ""; position: absolute; left: 8.5rem; right: 0; top: 4%; bottom: 4%;
   border-radius: 1rem;
@@ -804,31 +806,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="setup-grid">
       <section class="card">
         <h2><b>1</b> 진행 방식</h2>
-        <div class="mode-cards" id="seg-mode">
-          <button class="mode-card on" data-v="team">
-            <span class="ico">👥</span>
-            <b>조별 대항전</b>
-            <span class="sub">2~8개 조로 나눠 겨루기</span>
-          </button>
-          <button class="mode-card" data-v="solo">
-            <span class="ico">🙋</span>
-            <b>개인전</b>
-            <span class="sub">전원 개인 순위로 겨루기</span>
-          </button>
-        </div>
-        <div id="team-box">
-          <div class="chips-row" style="margin-bottom:.45rem">
-            <span class="lbl">팀 수</span>
-            <span id="team-counts" style="display:flex;gap:.3rem;flex-wrap:wrap"></span>
-          </div>
-          <div class="chips-row" style="margin-bottom:.5rem">
-            <span class="lbl">이름</span>
-            <button class="chip-btn on" data-preset="jo">1조~8조</button>
-            <button class="chip-btn" data-preset="disc">DISC</button>
-            <button class="chip-btn" data-preset="color">컬러</button>
-          </div>
-          <div class="team-editor" id="team-editor"></div>
-        </div>
+        <div id="hilab-team"></div>
         <p class="note" id="mode-note">팀을 나눠 팀 평균으로 겨룹니다. 인원이 달라도 공평해요.</p>
       </section>
 
@@ -1047,6 +1025,7 @@ h1, h2, h3, p { margin: 0; }
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
 
+<script src="team-config.js"></script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -1060,7 +1039,7 @@ h1, h2, h3, p { margin: 0; }
   var COLORS = ["#ff7b7b", "#4bc0ff", "#8b5cf6", "#ffd166", "#4be3a3", "#ff9f43", "#7ee0f2", "#f78fb3"];
   var DEFAULTS = {
     mode: "team", teamCount: 4,
-    teamNames: ["1조", "2조", "3조", "4조", "5조", "6조", "7조", "8조"],
+    teamNames: ["1조", "2조", "3조", "4조", "5조", "6조", "7조", "8조", "9조", "10조"],
     preset: "jo", theme: "human", ruleType: "time",
     seconds: 20, target: 200, scoring: "avg"
   };
@@ -1423,31 +1402,25 @@ h1, h2, h3, p { margin: 0; }
     document.documentElement.setAttribute("data-theme", S.settings.theme);
   }
 
+  var teamUI = null;
   function buildSettingsUI() {
-    var counts = $("#team-counts");
-    counts.innerHTML = "";
-    for (var i = 2; i <= 8; i++) {
-      var b = document.createElement("button");
-      b.className = "chip-btn";
-      b.setAttribute("data-count", i);
-      b.textContent = i;
-      counts.appendChild(b);
-    }
-    var ed = $("#team-editor");
-    ed.innerHTML = "";
-    for (var j = 0; j < 8; j++) {
-      var inp = document.createElement("input");
-      inp.setAttribute("data-i", j);
-      inp.maxLength = 8;
-      inp.setAttribute("aria-label", (j + 1) + "번째 팀 이름");
-      inp.addEventListener("input", function (e) {
-        var k = Number(e.target.getAttribute("data-i"));
-        S.settings.teamNames[k] = e.target.value;
-        S.settings.preset = "custom";
-        saveSettings();
-        syncSettingsUI();
+    var host = $("#hilab-team");
+    if (host && window.HILAB) {
+      teamUI = HILAB.mount(host, {
+        mode: S.settings.mode,
+        count: S.settings.teamCount,
+        names: S.settings.teamNames,
+        note: "게임을 바꿔도 오늘 입력한 팀 수·팀 이름이 그대로 이어집니다.",
+        soloNote: "개인전 — 참가자 각자가 자기 이름으로 달립니다. 팀을 고르지 않습니다.",
+        onChange: function (v) {
+          S.settings.mode = v.mode;
+          S.settings.teamCount = v.count;
+          S.settings.teamNames = v.names;
+          saveSettings();
+          syncSettingsUI();
+          Sound.click();
+        }
       });
-      ed.appendChild(inp);
     }
     [["human", 0, 3], ["animal", 1, 4], ["neon", 1, 3], ["space", 1, 5]].forEach(function (cfg) {
       var box = $("#prev-" + cfg[0]);
@@ -1460,22 +1433,15 @@ h1, h2, h3, p { margin: 0; }
   function syncSettingsUI() {
     var st = S.settings;
     $$("#seg-mode button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === st.mode); });
-    $("#team-box").style.display = st.mode === "team" ? "" : "none";
-    $("#card-scoring").classList.toggle("off", st.mode !== "team");
+$("#card-scoring").classList.toggle("off", st.mode !== "team");
     $("#mode-note").textContent = st.mode === "team"
-      ? "팀을 나눠 겨룹니다. 팀 평균으로 계산하면 인원이 달라도 공평해요."
+      ? (Number(st.teamCount) === 1
+        ? "1팀 — 모두 한마음으로 힘을 모아 협동 기록에 도전합니다."
+        : "팀을 나눠 겨룹니다. 팀 평균으로 계산하면 인원이 달라도 공평해요.")
       : "모두 개인으로 겨룹니다. 화면에는 상위 8명이 달리고, 나머지는 이름표로 표시됩니다.";
-
-    $$("#team-counts [data-count]").forEach(function (b) {
-      b.classList.toggle("on", Number(b.getAttribute("data-count")) === Number(st.teamCount));
-    });
+    if (teamUI) teamUI.set({ mode: st.mode, count: st.teamCount, names: st.teamNames });
     $$("[data-preset]").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-preset") === st.preset);
-    });
-    $$("#team-editor input").forEach(function (inp) {
-      var k = Number(inp.getAttribute("data-i"));
-      inp.value = st.teamNames[k] || "";
-      inp.classList.toggle("hide", k >= Number(st.teamCount));
     });
     $$("#theme-list .theme-card").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-theme") === st.theme);
@@ -1497,29 +1463,7 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function bindSettings() {
-    $("#seg-mode").addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-v]");
-      if (!b) return;
-      S.settings.mode = b.getAttribute("data-v");
-      saveSettings(); syncSettingsUI(); Sound.click();
-    });
-    $("#team-counts").addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-count]");
-      if (!b) return;
-      S.settings.teamCount = Number(b.getAttribute("data-count"));
-      saveSettings(); syncSettingsUI(); Sound.click();
-    });
-    document.addEventListener("click", function (e) {
-      var p = e.target.closest("[data-preset]");
-      if (!p) return;
-      var key = p.getAttribute("data-preset");
-      var names = SR.PRESETS[key] || SR.PRESETS.jo;
-      S.settings.preset = key;
-      S.settings.teamNames = names.slice(0, 8);
-      while (S.settings.teamNames.length < 8) S.settings.teamNames.push((S.settings.teamNames.length + 1) + "조");
-      if (key === "disc") S.settings.teamCount = 4;
-      saveSettings(); syncSettingsUI(); Sound.click();
-    });
+
     $("#theme-list").addEventListener("click", function (e) {
       var b = e.target.closest("[data-theme]");
       if (!b) return;
@@ -2425,7 +2369,7 @@ h1, h2, h3, p { margin: 0; }
     var units = computeUnits();
     S.units = units;
     var lanes = S.soloPlay ? soloUnitOrder(units) : (meta.mode === "team" ? units : units.slice(0, 8));
-    track.setAttribute("data-lanes", Math.max(1, Math.min(8, lanes.length)));
+    track.setAttribute("data-lanes", Math.max(1, Math.min(10, lanes.length)));
     lanes.forEach(function (u) { addLane(track, u, meta); });
     $("#race-count").textContent = S.soloPlay
       ? (SOLO_BOT_NAMES.length + 1) + "명 레이스"
@@ -2968,6 +2912,16 @@ h1, h2, h3, p { margin: 0; }
      시작
      ====================================================================== */
   function boot() {
+    // 오늘 이미 입력한 팀 설정이 있으면 그대로 이어서 씁니다
+    if (window.HILAB) {
+      var daily = HILAB.load();
+      if (daily) {
+        S.settings.teamCount = daily.count;
+        S.settings.teamNames = daily.names;
+      }
+      S.settings.teamNames = HILAB.normalizeNames(S.settings.teamNames, HILAB.MAX);
+      S.settings.teamCount = HILAB.clampCount(S.settings.teamCount);
+    }
     buildSettingsUI();
     syncSettingsUI();
     bindSettings();

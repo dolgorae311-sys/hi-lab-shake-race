@@ -329,20 +329,8 @@ h1, h2, h3, p { margin: 0; }
 
     <div class="setup-grid">
       <div class="card">
-        <h2><b>1</b> 조 편성</h2>
-        <div class="row-line" id="team-count-row">
-          <span class="lbl">조 개수</span>
-          <button class="chip-btn" data-teams="2">2조</button>
-          <button class="chip-btn" data-teams="3">3조</button>
-          <button class="chip-btn on" data-teams="4">4조</button>
-        </div>
-        <div class="row-line">
-          <span class="lbl">이름 한 번에</span>
-          <button class="chip-btn" data-preset="jo">1조~4조</button>
-          <button class="chip-btn" data-preset="disc">DISC</button>
-          <button class="chip-btn" data-preset="color">색깔</button>
-        </div>
-        <p class="note">조 색은 <b style="color:var(--accent-2)">주황 · 파랑 · 초록 · 보라</b> 로 자동 배정됩니다. 칸 수 그대로 승부!</p>
+        <h2><b>1</b> 팀 편성</h2>
+        <div id="hilab-team"></div>
       </div>
 
       <div class="card">
@@ -356,13 +344,7 @@ h1, h2, h3, p { margin: 0; }
       </div>
 
       <div class="card">
-        <h2><b>3</b> 조 이름</h2>
-        <div class="team-editor" id="team-editor"></div>
-        <p class="note">조 개수를 고르면 입력칸이 늘어납니다. 그대로 써도 됩니다.</p>
-      </div>
-
-      <div class="card">
-        <h2><b>4</b> 진행 순서</h2>
+        <h2><b>3</b> 진행 순서</h2>
         <div class="rules">
           <div><i>①</i><span>참가자는 QR로 접속해 이름과 <b>우리 조</b>를 고릅니다.</span></div>
           <div><i>②</i><span>진행자가 <b style="color:var(--accent-2)">시작</b>을 누르면 3·2·1 후 64칸이 열립니다.</span></div>
@@ -528,6 +510,7 @@ h1, h2, h3, p { margin: 0; }
 <div id="errbar"><span id="errbar-text"></span><button onclick="document.getElementById('errbar').classList.remove('on')">✕</button></div>
 
 <script src="../qrcode.js"></script>
+<script src="../team-config.js"></script>
 <script src="../config.js"></script>
 <script src="../nav.js" data-style="bar"></script>
 <script>
@@ -537,7 +520,8 @@ h1, h2, h3, p { margin: 0; }
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff"];
+  var TEAM_COLORS = (window.HILAB && HILAB.COLORS) ||
+    ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var PRESET_NAMES = {
     jo: ["1조", "2조", "3조", "4조"],
     disc: ["D 형", "I 형", "S 형", "C 형"],
@@ -548,20 +532,30 @@ h1, h2, h3, p { margin: 0; }
   var N = 64;
 
   var S = {
-    mode: "live", teamCount: 4, teamNames: PRESET_NAMES.jo.slice(), duration: 20,
+    mode: "live", playMode: "team", teamCount: 4, teamNames: PRESET_NAMES.jo.slice(), duration: 20,
     room: "", phase: "setup", players: {}, playersList: [],
+    soloOrder: [], soloNames: [],
     matchId: 0, startAt: 0, sound: true, offset: 0, synced: false, demo: false,
-    tiles: new Array(N).fill(-1), counts: [0,0,0,0], lastPick: [0,0,0,0], lastAt: [0,0,0,0],
+    tiles: new Array(N).fill(-1), counts: [0,0,0,0], lastPick: [0,0,0,0], lastAt: [0,0,0,0,0],
     done: false, raf: 0, pollTimer: 0, lastPush: 0, finalCounts: null
   };
   window.TERRITORY_HOST = { state: S };
+
+  function zeros(n) { var a = []; for (var i = 0; i < n; i++) a.push(0); return a; }
+  function entCount() {
+    if (S.playMode === "solo") return Math.max(1, S.soloOrder.length);
+    return Math.max(1, S.teamCount);
+  }
 
   /* ------------------------------------------------------------ 도우미 */
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function now() { return S.mode === "demo" ? Date.now() : Date.now() + S.offset; }
-  function colorOf(i) { return TEAM_COLORS[i % 4]; }
-  function teamName(i) { return S.teamNames[i] || ((i + 1) + "조"); }
+  function colorOf(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
+  function teamName(i) {
+    if (S.playMode === "solo") return S.soloNames[i] || ((i + 1) + "번");
+    return S.teamNames[i] || ((i + 1) + "조");
+  }
   function toast(msg, ms) {
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2600);
@@ -669,37 +663,33 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* ------------------------------------------------------------ 설정 UI */
-  function renderSetup() {
-    $$("#team-count-row [data-teams]").forEach(function (b) {
-      b.classList.toggle("on", num(b.getAttribute("data-teams")) === S.teamCount);
+  var teamUI = null;
+  function mountTeamUI() {
+    var host = $("#hilab-team");
+    if (!host || !window.HILAB) return;
+    teamUI = HILAB.mount(host, {
+      mode: S.playMode,
+      count: S.teamCount,
+      names: S.teamNames,
+      note: "팀 색은 자동으로 배정됩니다. 게임을 바꿔도 오늘 입력한 팀 수·팀 이름이 그대로 이어집니다.",
+      soloNote: "개인전 — 참가자 각자가 자기 색으로 칠하고, 칸 수로 개인 순위를 냅니다.",
+      onChange: function (v) {
+        S.playMode = v.mode === "solo" ? "solo" : "team";
+        S.teamCount = v.count;
+        S.teamNames = v.names;
+        Sound.init(); Sound.click();
+        renderSetup();
+      }
     });
+  }
+
+  function renderSetup() {
     $$("[data-dur]").forEach(function (b) {
       b.classList.toggle("on", num(b.getAttribute("data-dur")) === S.duration);
     });
-    $("#lobby-mode-pill").textContent = S.teamCount + "조 · " + S.duration + "초";
+    $("#lobby-mode-pill").textContent = (S.playMode === "solo" ? "개인전" : S.teamCount + "조") + " · " + S.duration + "초";
+    if (teamUI) teamUI.set({ mode: S.playMode, count: S.teamCount, names: S.teamNames });
     renderPreview();
-    var ed = $("#team-editor");
-    if (ed.dataset.n !== String(S.teamCount)) {
-      ed.dataset.n = String(S.teamCount);
-      ed.innerHTML = "";
-      for (var i = 0; i < S.teamCount; i++) {
-        var inp = document.createElement("input");
-        inp.value = S.teamNames[i] || ((i + 1) + "조");
-        inp.maxLength = 8;
-        inp.setAttribute("data-i", i);
-        inp.style.borderColor = colorOf(i) + "66";
-        inp.addEventListener("input", function (e) {
-          var idx = num(e.target.getAttribute("data-i"));
-          S.teamNames[idx] = e.target.value.slice(0, 8) || ((idx + 1) + "조");
-          renderPreview();
-        });
-        ed.appendChild(inp);
-      }
-    } else {
-      $$("#team-editor input").forEach(function (inp, idx) {
-        if (document.activeElement !== inp) inp.value = S.teamNames[idx] || ((idx + 1) + "조");
-      });
-    }
   }
 
   /* ------------------------------------------------------------ 그리드 */
@@ -731,34 +721,49 @@ h1, h2, h3, p { margin: 0; }
 
   /* ------------------------------------------------------------ 사이드 패널 */
   var panelEls = [];
+  function panelOrder() {
+    var n = entCount(), a = [];
+    for (var i = 0; i < n; i++) a.push(i);
+    if (S.playMode === "solo" && n > 10) {
+      a.sort(function (x, y) { return (S.counts[y] || 0) - (S.counts[x] || 0) || x - y; });
+      a = a.slice(0, 10);
+    }
+    return a;
+  }
   function buildPanels(lSel, rSel) {
     var left = $(lSel), right = $(rSel);
     left.innerHTML = ""; right.innerHTML = "";
     panelEls = [];
-    for (var i = 0; i < S.teamCount; i++) {
+    var order = panelOrder();
+    for (var k = 0; k < order.length; k++) {
+      var i = order[k];
       var p = document.createElement("div");
       p.className = "tpanel";
       p.style.setProperty("--tc", colorOf(i));
       p.innerHTML = '<div class="row1"><span class="nm">' + SR.esc(teamName(i)) + '</span><span class="pc">0%</span></div>' +
         '<div class="bar"><i></i></div><div class="meta">0칸 · 0명</div>';
-      (i % 2 === 0 ? left : right).appendChild(p);
-      panelEls.push({ el: p, pc: p.querySelector(".pc"), bar: p.querySelector(".bar i"), meta: p.querySelector(".meta") });
+      (k % 2 === 0 ? left : right).appendChild(p);
+      panelEls.push({ idx: i, el: p, pc: p.querySelector(".pc"), bar: p.querySelector(".bar i"), meta: p.querySelector(".meta") });
     }
   }
   function paintPanels() {
+    var n = entCount();
     var max = 0;
-    for (var i = 0; i < S.teamCount; i++) max = Math.max(max, S.counts[i] || 0);
-    for (var j = 0; j < S.teamCount; j++) {
+    for (var i = 0; i < n; i++) max = Math.max(max, S.counts[i] || 0);
+    var tied = 0;
+    for (var q = 0; q < n; q++) if ((S.counts[q] || 0) === max) tied++;
+    for (var j = 0; j < panelEls.length; j++) {
       var p = panelEls[j]; if (!p) continue;
-      var pc = Math.round((S.counts[j] || 0) / N * 100);
+      var pc = Math.round((S.counts[p.idx] || 0) / N * 100);
       p.pc.textContent = pc + "%";
-      p.bar.style.width = (pc) + "%";
+      p.bar.style.width = pc + "%";
       var size = 0;
-      Object.keys(S.players).forEach(function (pid) { if (num(S.players[pid].team) === j) size++; });
-      p.meta.textContent = (S.counts[j] || 0) + "칸 · " + size + "명";
-      var tied = 0;
-      for (var q = 0; q < S.teamCount; q++) if ((S.counts[q] || 0) === max) tied++;
-      p.el.classList.toggle("lead", max > 0 && (S.counts[j] || 0) === max && tied === 1);
+      Object.keys(S.players).forEach(function (pid) {
+        var pl = S.players[pid];
+        if ((S.playMode === "solo" ? S.soloOrder.indexOf(pid) : num(pl.team)) === p.idx) size++;
+      });
+      p.meta.textContent = (S.counts[p.idx] || 0) + "칸" + (S.playMode === "solo" ? "" : " · " + size + "명");
+      p.el.classList.toggle("lead", max > 0 && (S.counts[p.idx] || 0) === max && tied === 1);
     }
   }
 
@@ -767,7 +772,7 @@ h1, h2, h3, p { margin: 0; }
     var cells = buildGrid($("#preview-grid"));
     buildPanels("#preview-side-l", "#preview-side-r");
     S.previewTiles = new Array(N).fill(-1);
-    var n = S.teamCount;
+    var n = Math.max(1, Math.min(S.playMode === "solo" ? 4 : S.teamCount, TEAM_COLORS.length));
     for (var i = 0; i < N; i++) {
       // 예시 패턴: 물결치는 세로 영역으로 조 색을 나눠 보여 줍니다
       var rr = Math.floor(i / 8), cc2 = i % 8;
@@ -776,16 +781,17 @@ h1, h2, h3, p { margin: 0; }
       S.previewTiles[i] = v;
       paintTile(cells[i], v, false);
     }
-    var counts = [0,0,0,0];
-    S.previewTiles.forEach(function (t) { if (t >= 0) counts[t]++; });
-    var max = Math.max.apply(null, counts.slice(0, n));
-    for (var j = 0; j < n; j++) {
+    var counts = zeros(n);
+    S.previewTiles.forEach(function (t) { if (t >= 0 && t < n) counts[t]++; });
+    var max = Math.max.apply(null, counts);
+    var tied = counts.filter(function (c) { return c === max; }).length;
+    for (var j = 0; j < panelEls.length; j++) {
       var p = panelEls[j]; if (!p) continue;
-      var pc = Math.round(counts[j] / N * 100);
+      var pc = Math.round((counts[j] || 0) / N * 100);
       p.pc.textContent = pc + "%";
       p.bar.style.width = pc + "%";
-      p.meta.textContent = counts[j] + "칸 · 예시";
-      p.el.classList.toggle("lead", counts[j] === max && counts.filter(function (c) { return c === max; }).length === 1);
+      p.meta.textContent = (counts[j] || 0) + "칸 · 예시";
+      p.el.classList.toggle("lead", counts[j] === max && tied === 1);
     }
   }
 
@@ -835,12 +841,24 @@ h1, h2, h3, p { margin: 0; }
 
   function resetBoard() {
     S.tiles = new Array(N).fill(-1);
-    S.counts = [0,0,0,0];
-    S.lastPick = [0,0,0,0];
-    S.lastAt = [0,0,0,0];
+    S.counts = zeros(entCount());
+    S.lastPick = zeros(entCount());
+    S.lastAt = zeros(entCount());
     S.done = false;
     S.finalCounts = null;
     S.forceEnd = false;
+  }
+
+  /* 개인전: 입장 순서대로 자기 색(번호)을 받습니다 */
+  function buildSoloOrder(list) {
+    var order = [], names = [];
+    (list || S.playersList || []).forEach(function (p) {
+      if (order.indexOf(p.pid) >= 0) return;
+      order.push(p.pid);
+      names.push(p.name || ((order.length) + "번"));
+    });
+    S.soloOrder = order.slice(0, 40);
+    S.soloNames = names.slice(0, 40);
   }
 
   async function openLive() {
@@ -850,11 +868,14 @@ h1, h2, h3, p { margin: 0; }
     S.mode = "live"; S.demo = false;
     S.room = SR.roomCode(4);
     S.players = {}; S.playersList = []; S.matchId = 0;
+    S.soloOrder = []; S.soloNames = [];
     resetBoard();
     try {
       await SR.dbPut(SR.roomPath(S.room, "meta"), {
-        game: "territory", phase: "lobby", teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, duration: S.duration, matchId: 0, createdAt: Date.now()
+        game: "territory", phase: "lobby", mode: S.playMode,
+        teams: S.playMode === "solo" ? [] : S.teamNames.slice(0, S.teamCount),
+        teamCount: S.playMode === "solo" ? 0 : S.teamCount, solo: [], soloNames: [],
+        duration: S.duration, matchId: 0, createdAt: Date.now()
       });
       await SR.dbDelete(SR.roomPath(S.room, "players")).catch(function () {});
       await SR.dbDelete(SR.roomPath(S.room, "tiles")).catch(function () {});
@@ -881,12 +902,20 @@ h1, h2, h3, p { margin: 0; }
       return;
     }
     var cols = "";
-    for (var i = 0; i < S.teamCount; i++) {
-      var members = list.filter(function (p) { return num(p.team) === i; });
-      cols += '<div class="team-col"><h3 style="color:' + colorOf(i) + '">' + SR.esc(teamName(i)) +
-        ' <i>' + members.length + '명</i></h3><div class="members">' +
-        members.map(function (p) { return '<span class="chip">' + SR.esc(p.name) + '</span>'; }).join("") +
+    if (S.playMode === "solo") {
+      cols = '<div class="team-col"><h3>' + SR.esc("참가자") + ' <i>' + list.length + '명</i></h3><div class="members">' +
+        list.map(function (p, i) {
+          return '<span class="chip" style="border-color:' + colorOf(i) + '55">' + SR.esc(p.name) + '</span>';
+        }).join("") +
         '</div></div>';
+    } else {
+      for (var i = 0; i < S.teamCount; i++) {
+        var members = list.filter(function (p) { return num(p.team) === i; });
+        cols += '<div class="team-col"><h3 style="color:' + colorOf(i) + '">' + SR.esc(teamName(i)) +
+          ' <i>' + members.length + '명</i></h3><div class="members">' +
+          members.map(function (p) { return '<span class="chip">' + SR.esc(p.name) + '</span>'; }).join("") +
+          '</div></div>';
+      }
     }
     box.innerHTML = '<div class="roster-teams">' + cols + '</div>';
   }
@@ -920,6 +949,7 @@ h1, h2, h3, p { margin: 0; }
     if (!Object.keys(S.players).length) { toast("참가자를 기다려 주세요."); return; }
     Sound.init();
     S.matchId++;
+    if (S.playMode === "solo") buildSoloOrder(S.playersList);
     resetBoard();
     S.forceEnd = false;
     buildPanels("#side-l", "#side-r");
@@ -933,7 +963,12 @@ h1, h2, h3, p { margin: 0; }
         await SR.dbDelete(SR.roomPath(S.room, "tiles")).catch(function () {});
         await SR.dbPatch(SR.roomPath(S.room, "meta"), {
           phase: "ready", matchId: S.matchId, startAt: Math.round(S.startAt),
-          teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount,
+          mode: S.playMode,
+          teams: S.playMode === "solo" ? null : S.teamNames.slice(0, S.teamCount),
+          teamCount: S.playMode === "solo" ? 0 : S.teamCount,
+          solo: S.playMode === "solo" ? S.soloOrder.slice() : null,
+          soloNames: S.playMode === "solo" ? S.soloNames.slice() : null,
+          entCount: entCount(),
           duration: S.duration, pcts: null, results: null
         });
       } catch (e) { showErr(SR.errorText(e)); }
@@ -1011,8 +1046,28 @@ h1, h2, h3, p { margin: 0; }
           ]);
           applyServerTiles(res[0]);
           var list = Object.keys(res[1] || {}).map(function (pid) { return Object.assign({ pid: pid }, res[1][pid]); });
+          list.sort(function (a, b) { return num(a.joinedAt) - num(b.joinedAt); });
           S.players = {}; list.forEach(function (p) { S.players[p.pid] = p; });
           S.playersList = list;
+          // 개인전: 경기 중에 늦게 들어온 참가자도 자기 번호를 받도록
+          if (S.playMode === "solo") {
+            var before = S.soloOrder.length;
+            var add = [];
+            list.forEach(function (p) {
+              if (S.soloOrder.indexOf(p.pid) < 0 && S.soloOrder.length < 40) add.push(p);
+            });
+            if (add.length) {
+              add.forEach(function (p) {
+                S.soloOrder.push(p.pid);
+                S.soloNames.push(p.name || ((S.soloOrder.length) + "번"));
+                S.counts.push(0); S.lastPick.push(0); S.lastAt.push(0);
+              });
+              buildPanels("#side-l", "#side-r");
+              SR.dbPatch(SR.roomPath(S.room, "meta"), {
+                solo: S.soloOrder.slice(), soloNames: S.soloNames.slice(), entCount: entCount()
+              }).catch(function () {});
+            } else if (S.soloOrder.length !== before) { buildPanels("#side-l", "#side-r"); }
+          }
         }
         paintPanels();
       } catch (e) {}
@@ -1046,11 +1101,11 @@ h1, h2, h3, p { margin: 0; }
   function pushMeta() {
     if (S.mode !== "live") return;
     var pcts = {}, cnt = {};
-    for (var i = 0; i < S.teamCount; i++) {
+    for (var i = 0; i < entCount(); i++) {
       pcts["t" + i] = Math.round((S.counts[i] || 0) / N * 1000) / 10;
       cnt["t" + i] = S.counts[i] || 0;
     }
-    SR.dbPatch(SR.roomPath(S.room, "meta"), { pcts: pcts, counts: cnt }).catch(function () {});
+    SR.dbPatch(SR.roomPath(S.room, "meta"), { pcts: pcts, counts: cnt, entCount: entCount() }).catch(function () {});
   }
 
   /* ------------------------------------------------------------ 결과 */
@@ -1103,7 +1158,7 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function renderResult() {
-    var counts = S.finalCounts || S.counts.slice(0, S.teamCount);
+    var counts = S.finalCounts || S.counts.slice(0, entCount());
     var win = S.winner;
     var total = N;
     $("#res-trophy").textContent = win >= 0 ? "🏆" : "🤝";
@@ -1114,13 +1169,15 @@ h1, h2, h3, p { margin: 0; }
       ? counts[win] + "칸 · " + Math.round(counts[win] / total * 100) + "%"
       : "아직 칠한 땅이 없어요";
     var order = [];
-    for (var i = 0; i < S.teamCount; i++) order.push({ t: i, c: counts[i] || 0 });
+    for (var i = 0; i < counts.length; i++) order.push({ t: i, c: counts[i] || 0 });
     order.sort(function (a, b) { return b.c - a.c; });
-    $("#res-bars").innerHTML = order.map(function (o) {
+    var shown = order.slice(0, 10);
+    $("#res-bars").innerHTML = shown.map(function (o) {
       return '<div class="wbar" style="--tc:' + colorOf(o.t) + '"><span class="nm">' + SR.esc(teamName(o.t)) + '</span>' +
         '<span class="bar"><i style="width:' + (o.c / total * 100).toFixed(1) + '%"></i></span>' +
         '<span class="pc">' + Math.round(o.c / total * 100) + '%</span></div>';
-    }).join("");
+    }).join("") + (order.length > 10
+      ? '<div style="font-size:.78rem;color:var(--dim);font-weight:700;margin-top:.3rem">그 외 ' + (order.length - 10) + '명</div>' : "");
     var mini = "";
     for (var k = 0; k < N; k++) {
       var tm = S.tiles[k];
@@ -1159,7 +1216,12 @@ h1, h2, h3, p { margin: 0; }
         await SR.dbDelete(SR.roomPath(S.room, "tiles")).catch(function () {});
         await SR.dbPatch(SR.roomPath(S.room, "meta"), {
           phase: "ready", matchId: S.matchId, startAt: Math.round(S.startAt),
-          teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount,
+          mode: S.playMode,
+          teams: S.playMode === "solo" ? null : S.teamNames.slice(0, S.teamCount),
+          teamCount: S.playMode === "solo" ? 0 : S.teamCount,
+          solo: S.playMode === "solo" ? S.soloOrder.slice() : null,
+          soloNames: S.playMode === "solo" ? S.soloNames.slice() : null,
+          entCount: entCount(),
           duration: S.duration, pcts: null, results: null
         });
       } catch (e) {}
@@ -1357,7 +1419,7 @@ h1, h2, h3, p { margin: 0; }
       var pid = "bot" + i;
       arr[pid] = {
         pid: pid, name: BOT_NAMES[i % BOT_NAMES.length] + (i >= BOT_NAMES.length ? (i + 1) : ""),
-        team: i % S.teamCount, taps: 0, joinedAt: i, rate: .06 + Math.random() * .2
+        team: S.playMode === "solo" ? i : (i % S.teamCount), taps: 0, joinedAt: i, rate: .06 + Math.random() * .2
       };
     }
     return arr;
@@ -1385,7 +1447,9 @@ h1, h2, h3, p { margin: 0; }
     S.players = makeDemoPlayers();
     S.playersList = Object.keys(S.players).map(function (k) { return Object.assign({ pid: k }, S.players[k]); });
     S.matchId = 0;
+    if (S.playMode === "solo") buildSoloOrder(S.playersList); else { S.soloOrder = []; S.soloNames = []; }
     resetBoard();
+    buildPanels("#side-l", "#side-r");
     $("#room-code").textContent = "DEMO";
     $("#qr").innerHTML = '<div style="color:#3a3040;font-size:.9rem;text-align:center;line-height:1.7;font-weight:800">데모 모드<br><span style="font-size:.78rem;font-weight:650">가상 참가자 22명과<br>한 판을 연습합니다</span></div>';
     $("#qr-url").textContent = "";
@@ -1461,20 +1525,6 @@ h1, h2, h3, p { margin: 0; }
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
     $("#btn-test").addEventListener("click", testConnection);
     $("#btn-db").addEventListener("click", openDbSetting);
-    $$("#team-count-row [data-teams]").forEach(function (b) {
-      b.addEventListener("click", function () { S.teamCount = num(b.getAttribute("data-teams")); Sound.init(); Sound.click(); renderSetup(); });
-    });
-    $$("[data-preset]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var key = b.getAttribute("data-preset");
-        var names = PRESET_NAMES[key] || PRESET_NAMES.jo;
-        S.teamNames = PRESET_NAMES.jo.slice();
-        names.forEach(function (nm, i) { S.teamNames[i] = nm; });
-        S.teamCount = names.length;
-        $$("#team-editor input").forEach(function (inp) { inp.value = ""; });
-        Sound.init(); Sound.click(); renderSetup();
-      });
-    });
     $$("[data-dur]").forEach(function (b) {
       b.addEventListener("click", function () { S.duration = num(b.getAttribute("data-dur")); Sound.init(); Sound.click(); renderSetup(); });
     });
@@ -1516,8 +1566,15 @@ h1, h2, h3, p { margin: 0; }
 
   /* ------------------------------------------------------------ 시작 */
   bind();
+  if (window.HILAB) {
+    var daily = HILAB.load();
+    if (daily) { S.teamCount = daily.count; S.teamNames = daily.names; }
+    S.teamNames = HILAB.normalizeNames(S.teamNames, HILAB.MAX);
+    S.teamCount = HILAB.clampCount(S.teamCount);
+  }
   S.sound = SR.ls.get(SR.LS.sound, "1") !== "0";
   Sound.setOn(S.sound);
+  mountTeamUI();
   resetBoard();
   renderSetup();
   setConn(!!SR.getDbUrl());

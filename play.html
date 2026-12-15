@@ -382,7 +382,7 @@ h1, h2, h3, p { margin: 0; }
   var SR = window.SR;
   var $ = function (s) { return document.querySelector(s); };
 
-  var TEAM_COLORS = ["#ff7b7b", "#4bc0ff", "#c084fc", "#ffd166", "#4be3a3", "#ff9f43", "#7ee0f2", "#f78fb3"];
+  var TEAM_COLORS = ["#ff7b7b", "#4bc0ff", "#c084fc", "#ffd166", "#4be3a3", "#ff9f43", "#7ee0f2", "#f78fb3", "#c9f06b", "#ff8fd0"];
   var POLL_MS = { join: 2000, wait: 700, countdown: 300, race: 700, done: 1200 };
   var FLUSH_MS = 260;
 
@@ -638,7 +638,7 @@ h1, h2, h3, p { margin: 0; }
       (function (idx) {
         var b = document.createElement("button");
         b.className = "team-btn" + (idx === P.team ? " on" : "");
-        b.innerHTML = '<i style="--tc:' + TEAM_COLORS[idx % 8] + '"></i>' + SR.esc(names[idx] || (idx + 1) + "조");
+        b.innerHTML = '<i style="--tc:' + TEAM_COLORS[idx % TEAM_COLORS.length] + '"></i>' + SR.esc(names[idx] || (idx + 1) + "조");
         b.addEventListener("click", function () {
           P.team = idx;
           SR.ls.set(SR.LS.team, idx);
@@ -711,7 +711,7 @@ h1, h2, h3, p { margin: 0; }
     var tn = teamName(P.team);
     $("#w-team").textContent = P.meta && P.meta.mode === "team" ? tn : "개인전";
     $("#r-team").textContent = P.meta && P.meta.mode === "team" ? tn : "개인전";
-    var col = P.team >= 0 ? TEAM_COLORS[P.team % 8] : "var(--accent)";
+    var col = P.team >= 0 ? TEAM_COLORS[((P.team % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length] : "var(--accent)";
     $("#w-avatar").style.background = col;
     $("#r-avatar").style.background = col;
   }

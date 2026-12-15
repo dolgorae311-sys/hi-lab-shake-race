@@ -94,6 +94,10 @@ h1, h2, h3, p { margin: 0; }
 .icon-btn { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: .6rem;
   background: var(--card); border: 1px solid var(--line); font-size: .86rem; flex: 0 0 auto; }
 .stats { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: .4rem; }
+.turn-banner { grid-column: 1 / -1; text-align: center; font-size: .86rem; font-weight: 850; letter-spacing: -.01em;
+  padding: .5em .8em; border-radius: .8rem; background: rgba(255,255,255,.05); border: 1px solid var(--line2,rgba(255,255,255,.12)); color: #d9cfe2; }
+.turn-banner b { color: var(--tc, #ffd166); }
+.turn-banner.mine { background: rgba(95,227,161,.12); border-color: rgba(95,227,161,.5); color: #bdf3da; }
 .stat-pill { padding: .5rem .55rem; border-radius: .75rem; background: rgba(255,255,255,.055);
   border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 0; }
 .stat-pill b { font-size: 1.16rem; font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -305,6 +309,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
 
     <div class="stats">
+      <div class="turn-banner" id="turn-banner" style="display:none"></div>
       <div class="stat-pill">
         <b id="darts-num">5</b><span>남은 다트</span>
       </div>
@@ -375,7 +380,7 @@ h1, h2, h3, p { margin: 0; }
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var Q = new URLSearchParams(location.search);
 
-  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f91"];
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var BAL = [
     { c1: "#ef3b32", c2: "#b81b18" }, { c1: "#f7c931", c2: "#cf9a09" },
     { c1: "#ff83b4", c2: "#e1437f" }, { c1: "#5be0b4", c2: "#22a780" },
@@ -398,7 +403,7 @@ h1, h2, h3, p { margin: 0; }
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function now() { return Date.now() + P.offset; }
-  function colorOf(i) { return TEAM_COLORS[i % TEAM_COLORS.length]; }
+  function colorOf(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
   function toast(msg, ms) {
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2200);
@@ -551,8 +556,16 @@ h1, h2, h3, p { margin: 0; }
   /* ------------------------------------------------------------ 메타 반영 */
   function applyMeta(m) {
     if (!m) return;
+    var prevTurn = P.meta ? num(P.meta.turn) : 0;
     P.meta = m;
     var phase = String(m.phase || "lobby");
+    /* 팀 릴레이: 차례가 바뀌면 안내를 띄웁니다 */
+    if (m.mode === "team" && P.joined && (phase === "ready" || phase === "play") && num(m.turn) !== prevTurn) {
+      var tn = (Array.isArray(m.teams) && m.teams[num(m.turn)]) || ((num(m.turn) + 1) + "조");
+      if (num(m.turn) === P.team) toast("🎈 우리 팀 차례! 던져 주세요 🎯", 2600);
+      else toast("지금은 " + tn + " 차례입니다! 응원해 주세요 🎯", 2600);
+    }
+    paintTurnBanner(m);
     var mid = num(m.matchId);
     if (phase === "lobby") {
       if (P.joined && P.phase !== "wait") showWait("진행자가 시작하면 다트가 열립니다.<br>휴대폰을 세워 두고 기다려 주세요.");
@@ -734,8 +747,32 @@ h1, h2, h3, p { margin: 0; }
     renderThrowWho();
     $("#darts-dots").innerHTML = dots;
     renderPrizeMini(prizes, tier);
+    paintTurnBanner(P.meta);
     if (left <= 0 && P.phase === "throw" && !P.doneShown) {
       setTimeout(function () { if (P.thrown >= darts) showDone(false); }, 900);
+    }
+  }
+
+  /* 팀 릴레이 배너: 우리 차례인지 누구 차례인지 항상 보여 줍니다 */
+  function paintTurnBanner(m) {
+    if (!m || m.mode !== "team") {
+      var b0 = $("#turn-banner"); if (b0) b0.style.display = "none";
+      return;
+    }
+    var b = $("#turn-banner");
+    if (!b) return;
+    var names = Array.isArray(m.teams) ? m.teams : [];
+    var cur = num(m.turn);
+    var curName = names[cur] || ((cur + 1) + "조");
+    var mine = cur === P.team;
+    b.style.display = "";
+    b.style.setProperty("--tc", colorOf(cur));
+    if (mine) {
+      b.innerHTML = "🎈 <b>우리 팀 차례!</b> 던져 주세요 🎯";
+      b.className = "turn-banner mine";
+    } else {
+      b.innerHTML = "지금은 <b>" + esc(curName) + "</b> 차례입니다! 응원해 주세요 🎯";
+      b.className = "turn-banner";
     }
   }
 
@@ -949,6 +986,11 @@ h1, h2, h3, p { margin: 0; }
 
   function throwPad(power, angle) {
     if (P.phase !== "throw") return false;
+    /* 팀 릴레이: 지금은 우리 팀 차례가 아니면 던질 수 없습니다 */
+    if (P.meta && P.meta.mode === "team" && num(P.meta.turn) !== P.team) {
+      toast("지금은 " + ((P.meta && P.meta.teams) ? "다른 팀" : "다른 조") + " 차례예요! 응원해 주세요 🎯");
+      return false;
+    }
     var darts = P.meta ? (num(P.meta.darts) || 5) : 5;
     if (P.thrown >= darts) { toast("이번 판 다트를 모두 던졌어요"); return false; }
 
