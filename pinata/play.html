@@ -228,7 +228,7 @@ h1, h2, h3, p { margin: 0; }
   padding: .3rem .8rem; border-radius: .8rem; background: rgba(255,255,255,.055); border: 1px solid var(--line); }
 .foot .st b { font-size: 1.05rem; font-weight: 900; color: var(--accent-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .foot .st span { font-size: .6rem; font-weight: 850; color: var(--dim); letter-spacing: .04em; }
-.foot .tip { flex: 1; justify-content: center; font-size: .74rem; font-weight: 750; color: var(--muted);
+.foot .tip { flex: 1; justify-content: center; font-size: .7rem; font-weight: 750; color: var(--muted);
   text-align: left; padding: .3rem .8rem; line-height: 1.35; }
 .row { display: flex; align-items: center; gap: .55rem; padding: 0 .25rem; }
 .bpct { display: inline-flex; align-items: baseline; gap: .1em; padding: .3rem .6rem .26rem; border-radius: .7rem;
@@ -434,12 +434,12 @@ h1, h2, h3, p { margin: 0; }
         <div class="pad-line"><span id="pad-hint">← 옆으로 끌어 조준 →</span><span class="cnt">던진 <b id="t-thrown">0</b></span></div>
         <div class="pile"><i style="--c:#ff7a4d"></i><i style="--c:#4bb8ff"></i><i style="--c:#ffd166"></i><i style="--c:#5fe3a1"></i><i style="--c:#ff6f9c"></i></div>
         <div class="throwline"></div>
-        <div class="pad-x" id="pad-x">손을 떼면 던집니다 · 박이 좌우로 흔들려요</div>
+        <div class="pad-x" id="pad-x">손을 떼면 던집니다</div>
       </div>
       <div class="foot">
         <div class="st"><b id="st-thrown">0</b><span>던진 오재미</span></div>
         <div class="st"><b id="st-acc">0%</b><span>명중률</span></div>
-        <div class="st tip" id="st-tip">박이 흔들려요 · 타이밍을 노려 조준!</div>
+        <div class="st tip" id="st-tip">타이밍을 노려 조준!</div>
       </div>
     </div>
   </section>
@@ -825,7 +825,7 @@ h1, h2, h3, p { margin: 0; }
   function enableThrow() {
     $("#throw-pad").classList.remove("waiting");
     $("#t-state").textContent = "경기 중";
-    $("#pad-x").textContent = "박이 좌우로 흔들려요 · 타이밍을 노려 조준!";
+    $("#pad-x").textContent = "타이밍을 노려 조준!";
     measureGeom();
     startSwayLoop();
     Sound.init(); Sound.go(); vibrate(40);
@@ -866,7 +866,7 @@ h1, h2, h3, p { margin: 0; }
       },
       onHit: function (info) { onHit(info); },
       onMiss: function (info) {
-        $("#pad-x").textContent = "아깝다! 박이 흔들려요 — 다시 조준!";
+        $("#pad-x").textContent = "아깝다! 다시 조준!";
         var g = info.target || {};
         if (g.x) floatTxt(g.x + (Math.random() < .5 ? -34 : 34), g.y - 10, "아깝다!", "var(--muted)");
         Sound.tone(220, .12, { type: "sine", gain: .06, to: 150 });
