@@ -568,6 +568,14 @@ h1, h2, h3, p { margin: 0; }
 }
 .solo-tap.hit { transform: scale(.96); filter: brightness(1.15); }
 .solo-tap.boost { filter: brightness(1.1) saturate(1.15); }
+.solo-motion {
+  flex: 0 0 auto;
+  padding: .55rem 1rem; min-height: 2.9rem; border-radius: .95rem;
+  font-weight: 850; font-size: clamp(.86rem, 1.9vh, 1.05rem); letter-spacing: -.01em;
+  color: var(--accent-ink); background: var(--accent); border: 0; cursor: pointer;
+  box-shadow: 0 .4em 1.2em -.4em var(--glow);
+}
+.solo-motion[hidden] { display: none; }
 @media (max-width: 640px) {
   .solo-panel { flex-direction: column; align-items: stretch; gap: .35rem; padding-bottom: .1rem; }
   .solo-status { text-align: center; }
@@ -937,17 +945,18 @@ h1, h2, h3, p { margin: 0; }
       </div>
     </div>
 
-    <!-- 직접 체험(솔로) 모드 전용 조작판 -->
+    <!-- 직접 체험(솔로) 모드 전용 — 휴대폰 흔들기 표시(누르는 버튼 아님) -->
     <div class="solo-panel" id="solo-panel" hidden>
       <div class="solo-status" id="solo-status">
         <b id="solo-status-main">📱 폰을 흔들어 주세요!</b>
-        <span id="solo-status-sub">흔들면 <b>4회</b>, 연타하면 <b>2회</b>씩 앞으로!</span>
+        <span id="solo-status-sub">휴대폰을 흔들면 그만큼 앞으로 달려요</span>
       </div>
-      <button class="solo-tap" id="btn-solo-tap" type="button" aria-label="터치 연타 부스터">
-        <span class="ic">🔥</span>
-        <span class="tx">터치 연타 / 부스터!</span>
+      <div class="solo-tap" id="solo-shake">
+        <span class="ic">📳</span>
+        <span class="tx">폰 흔들기</span>
         <span class="cnt" id="solo-tap-n">0</span>
-      </button>
+      </div>
+      <button class="solo-motion" id="btn-solo-motion" type="button" hidden>흔들기 센서 켜기 (아이폰)</button>
     </div>
     <div id="countdown"><div class="num">3</div><div class="hint">휴대폰을 잡고 준비하세요!</div></div>
   </section>
@@ -1620,7 +1629,7 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
 
   /* ======================================================================
      직접 체험(솔로) — 나(서연) vs 친절한 페이스봇 3명
-     휴대폰 흔들기(devicemotion)와 화면 연타로 내 레인을 달리게 함
+     휴대폰 흔들기(devicemotion)만으로 내 레인을 달리게 함 (화면 누르기는 점수 없음)
      ====================================================================== */
   var SOLO_SECONDS = 20;
   var SOLO_BOT_NAMES = ["민준", "지우", "도윤"];
@@ -1697,13 +1706,13 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
 
   var Solo = {
     count: 0, taps: 0, shakes: 0,
-    attached: false, gotMotion: false, denied: false, stale: false,
-    lastMag: 0, lastShake: 0, lastTap: 0, lastPop: 0, watchTimer: 0,
+    attached: false, gotMotion: false, denied: false, stale: false, desktop: false,
+    lastMag: 0, lastShake: 0, watchTimer: 0,
     reset: function () {
       this.detach();
       this.count = 0; this.taps = 0; this.shakes = 0;
-      this.gotMotion = false; this.denied = false; this.stale = false;
-      this.lastMag = 0; this.lastShake = 0; this.lastTap = 0; this.lastPop = 0;
+      this.gotMotion = false; this.denied = false; this.stale = false; this.desktop = false;
+      this.lastMag = 0; this.lastShake = 0;
       clearTimeout(this.watchTimer);
       this.watchTimer = 0;
     },
@@ -1753,7 +1762,7 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
   }
 
   function flashSoloTap(txt, boost) {
-    var b = $("#btn-solo-tap");
+    var b = $("#solo-shake");
     if (!b) return;
     b.classList.remove("hit");
     void b.offsetWidth;
@@ -1763,27 +1772,6 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     flashSoloTap._t = setTimeout(function () {
       b.classList.remove("hit"); b.classList.remove("boost");
     }, 120);
-  }
-
-  function soloTap(e) {
-    if (e && e.cancelable && e.type === "pointerdown") e.preventDefault();
-    if (!S.soloPlay) return;
-    if (S.phase === "countdown") { toast("곧 시작해요! 3·2·1 다음에 눌러 주세요.", 1200); return; }
-    if (S.phase !== "racing") {
-      if (S.phase === "podium") toast("아래 [다시 해보기]를 누르면 한 번 더 달려요.", 1600);
-      return;
-    }
-    var now = Date.now();
-    if (now - Solo.lastTap < 35) return;
-    Solo.lastTap = now;
-    Solo.taps++;
-    Solo.add(2);
-    flashSoloTap("+2");
-    if (now - Solo.lastPop > 70) {
-      Solo.lastPop = now;
-      if (S.sound) Sound.pop();
-    }
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) {}
   }
 
   function soloMyUnit() {
@@ -1802,14 +1790,20 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     var me = soloMyUnit();
     if (S.phase === "countdown") {
       main.textContent = "📱 곧 시작! 폰을 잡고 준비하세요";
-      sub.innerHTML = "흔들면 <b>4회</b> · 연타하면 <b>2회</b>씩 앞으로!";
+      sub.innerHTML = "휴대폰을 흔들면 그만큼 앞으로 달려요";
     } else if (S.phase === "racing") {
-      if (Solo.gotMotion || (Solo.attached && !Solo.denied && !Solo.stale)) {
+      if (Solo.gotMotion) {
         main.textContent = "📱 폰을 흔들어 주세요!";
-        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "센서 좋아요! 연타도 됩니다";
+        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "센서 좋아요! 계속 흔들어 주세요";
+      } else if (Solo.attached && !Solo.denied && !Solo.stale) {
+        main.textContent = "📱 폰을 흔들어 주세요!";
+        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "센서 신호를 기다리는 중…";
+      } else if (Solo.desktop) {
+        main.textContent = "📱 휴대폰으로 열어 주세요";
+        sub.innerHTML = "이 게임은 <b>흔들기 전용</b>이에요. 노트북에서는 [🧪 데모]로 흐름을 익혀 보세요.";
       } else {
-        main.textContent = "센서 미지원 환경 — 아래 버튼을 연타하세요!";
-        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "버튼을 빠르게 누를수록 빨라져요";
+        main.textContent = "📱 휴대폰을 흔들어야 달려요";
+        sub.innerHTML = (me ? "<b class='rank'>" + me.rank + "위</b> · " : "") + "아이폰은 [흔들기 센서 켜기]를 눌러 주세요";
       }
     } else if (S.phase === "podium" && me) {
       main.textContent = "🏁 " + me.rank + "위 · " + SR.fmtNum(me.value) + "회!";
@@ -1823,22 +1817,45 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     var touchy = (navigator.maxTouchPoints || 0) > 0 ||
       /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
       !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-    if (!DM || !touchy) { Solo.denied = true; updateSoloHud(); return; }   // 노트북 → 연타 안내
+    if (!DM || !touchy) { Solo.denied = true; Solo.desktop = true; syncSoloMotionBtn(); updateSoloHud(); return; }   // 노트북 → 휴대폰 안내
     // 안드로이드·데스크톱: 런타임 권한이 없어 바로 붙입니다.
     if (typeof DM.requestPermission !== "function") {
       Solo.attach();
       watchSoloMotion();
+      syncSoloMotionBtn();
       updateSoloHud();
       return;
     }
-    // iOS 13+ Safari: 클릭 핸들러 안에서 물어봐야 합니다.
+    // iOS 13+ Safari: 버튼을 누른 그 순간에 물어봐야 해서, 버튼을 보여 줍니다.
+    syncSoloMotionBtn();
+    updateSoloHud();
+  }
+
+  function syncSoloMotionBtn() {
+    var b = $("#btn-solo-motion");
+    if (!b) return;
+    var DM = window.DeviceMotionEvent;
+    var need = !!S.soloPlay && !Solo.attached && !!DM && typeof DM.requestPermission === "function";
+    b.hidden = !need;
+  }
+
+  function askSoloMotion() {
+    Sound.init(); Sound.click();
+    var DM = window.DeviceMotionEvent;
+    if (!DM) { Solo.denied = true; syncSoloMotionBtn(); updateSoloHud(); return; }
+    if (typeof DM.requestPermission !== "function") {
+      Solo.attach(); watchSoloMotion(); syncSoloMotionBtn(); updateSoloHud(); return;
+    }
     var p = null;
     try { p = DM.requestPermission(); } catch (e) { p = null; }
-    if (!p || typeof p.then !== "function") { Solo.attach(); watchSoloMotion(); updateSoloHud(); return; }
+    if (!p || typeof p.then !== "function") {
+      Solo.attach(); watchSoloMotion(); syncSoloMotionBtn(); updateSoloHud(); return;
+    }
     p.then(function (res) {
-      if (res === "granted") { Solo.attach(); watchSoloMotion(); updateSoloHud(); }
-      else { Solo.denied = true; updateSoloHud(); }
-    }, function () { Solo.denied = true; updateSoloHud(); });
+      if (res === "granted") { Solo.attach(); watchSoloMotion(); }
+      else { Solo.denied = true; }
+      syncSoloMotionBtn(); updateSoloHud();
+    }, function () { Solo.denied = true; syncSoloMotionBtn(); updateSoloHud(); });
   }
 
   function watchSoloMotion() {
@@ -1906,6 +1923,7 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     if (scr) scr.classList.toggle("is-solo", !!S.soloPlay);
     var cnt = $("#solo-tap-n");
     if (cnt) cnt.textContent = "0";
+    syncSoloMotionBtn();
   }
 
   /* ======================================================================
@@ -2829,13 +2847,8 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     $("#btn-solo").addEventListener("click", function () { startSoloPlay(); });
     $("#btn-live").addEventListener("click", function () { Sound.init(); Sound.click(); openLive(); });
 
-    var tapBtn = $("#btn-solo-tap");
-    if (tapBtn) {
-      tapBtn.addEventListener("pointerdown", soloTap);
-      tapBtn.addEventListener("touchstart", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
-      tapBtn.addEventListener("click", function (e) { if (e.detail === 0) soloTap(e); });   // 키보드 접근성
-      tapBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-    }
+    var soloMotionBtn = $("#btn-solo-motion");
+    if (soloMotionBtn) soloMotionBtn.addEventListener("click", askSoloMotion);
 
     $("#fb-cancel").addEventListener("click", closeFbModal);
     $("#fb-save").addEventListener("click", function () {
@@ -2930,6 +2943,12 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     setPhase("setup");
     // 데모 종료 후 거리 모드 자동 종료 체크를 위한 폴링 훅
     setInterval(function () { checkDistanceFinish(); }, 120);
+    // ?try=1 → 1인 직접 체험(휴대폰 흔들기) 모드를 바로 시작합니다
+    try {
+      if (new URLSearchParams(location.search).get("try") === "1") {
+        setTimeout(function () { startSoloPlay(); }, 80);
+      }
+    } catch (e) {}
   }
 
   boot();

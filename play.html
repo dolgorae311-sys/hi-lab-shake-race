@@ -286,7 +286,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
 
     <button class="cta" id="btn-join" disabled>참여하기</button>
-    <p class="hintline" id="join-hint">센서가 안 되는 휴대폰도 화면을 톡톡 눌러 참여할 수 있어요.</p>
+    <p class="hintline" id="join-hint">이 경기는 <b>휴대폰 흔들기 전용</b>이에요. 아이폰은 참여 후 <b>흔들기 센서 켜기</b>를 한 번 눌러 주세요.</p>
   </section>
 
   <!-- ============ 2. 대기 ============ -->
@@ -318,7 +318,7 @@ h1, h2, h3, p { margin: 0; }
       </div>
       <button class="mini-btn primary" id="btn-motion" style="display:none">흔들기 센서 켜기 (아이폰)</button>
       <div class="msg info on" style="font-size:.78rem">
-        센서가 막혀 있어도 괜찮아요. 레이스 중에 <b>화면을 빠르게 톡톡</b> 누르면 똑같이 달립니다.
+        이 경기는 <b>휴대폰 흔들기 전용</b>이에요. 화면을 눌러도 달리지 않으니, 아래 <b>흔들기 센서 켜기</b>를 꼭 눌러 주세요.
       </div>
     </div>
     <button class="quit" id="btn-quit">이 방에서 나가기</button>
@@ -340,7 +340,7 @@ h1, h2, h3, p { margin: 0; }
         <div class="count" id="r-count">0<small>회</small></div>
         <div class="pad-label" id="r-label">흔들어요!</div>
       </div>
-      <div class="pad-sub" id="r-sub">센서가 안 되면 화면을 톡톡 누르세요</div>
+      <div class="pad-sub" id="r-sub">휴대폰을 위아래로 흔들어 주세요</div>
     </div>
 
     <div class="race-foot">
@@ -349,7 +349,8 @@ h1, h2, h3, p { margin: 0; }
         <span id="r-left">—</span>
         <span id="r-right">—</span>
       </div>
-      <div class="tap-hint">화면 아무 곳이나 빠르게 눌러도 됩니다</div>
+      <button class="mini-btn primary" id="btn-motion2" style="display:none">흔들기 센서 켜기 (아이폰)</button>
+      <div class="tap-hint">휴대폰을 흔들면 그만큼 앞으로 나가요</div>
     </div>
   </section>
 
@@ -558,15 +559,24 @@ h1, h2, h3, p { margin: 0; }
       btn.style.display = "block";
       btn.textContent = "센서 권한 다시 요청";
     } else if (st === "unsupported") {
-      stEl.textContent = "터치 모드"; stEl.className = "st warn";
-      title.textContent = "이 기기는 센서를 지원하지 않아요";
-      desc.textContent = "레이스 중 화면을 빠르게 톡톡 누르면 똑같이 달립니다!";
+      stEl.textContent = "센서 없음"; stEl.className = "st warn";
+      title.textContent = "이 기기에서는 흔들기 센서를 쓸 수 없어요";
+      desc.textContent = "휴대폰(아이폰·안드로이드)으로 접속하면 흔들어서 달릴 수 있어요.";
       btn.style.display = "none";
     } else if (st === "idle") {
       stEl.textContent = "확인 중"; stEl.className = "st";
       title.textContent = "흔들기 센서";
       desc.textContent = "휴대폰을 흔들면 자동으로 달려요.";
     }
+    syncRaceMotionBtn();
+  }
+
+  // 레이스 중에도 아이폰에서 센서를 켤 수 있게 같은 버튼을 한 번 더 보여 줍니다.
+  function syncRaceMotionBtn() {
+    var b = $("#btn-motion2");
+    if (!b) return;
+    var need = needsPermission() && P.sensor !== "on";
+    b.style.display = (P.view === "race" && need) ? "block" : "none";
   }
 
   /* ---------------- 입장 / 방 정보 ---------------- */
@@ -700,6 +710,7 @@ h1, h2, h3, p { margin: 0; }
       if (el) el.classList.toggle("on", k === v);
     });
     if (v !== "race") $("#cd").classList.remove("on");
+    syncRaceMotionBtn();
   }
 
   function paintIdentity() {
@@ -738,10 +749,12 @@ h1, h2, h3, p { margin: 0; }
     P.localEnd = P.duration ? P.localStart + P.duration : 0;
     P.ended = false;
     setView("race");
-    $("#r-label").textContent = P.sensor === "on" ? "흔들어요!" : "톡톡 눌러요!";
-    $("#r-sub").textContent = P.sensor === "on"
+    var ready = P.sensor === "on";
+    $("#r-label").textContent = ready ? "흔들어요!" : "센서를 켜 주세요";
+    $("#r-sub").textContent = ready
       ? "세게 흔들수록 빨라져요"
-      : "화면을 빠르게 연타하세요";
+      : "아래 '흔들기 센서 켜기'를 눌러야 달려요";
+    syncRaceMotionBtn();
     requestWakeLock();
     tickLoop();
   }
@@ -1085,43 +1098,26 @@ h1, h2, h3, p { margin: 0; }
 
   /* ---------------- 입력 ---------------- */
   function bindInputs() {
+    // 이 경기는 휴대폰 흔들기 전용입니다.
+    // 화면을 눌러도 점수(흔들기 횟수)는 절대 오르지 않고, 아이폰에서 소리 잠금만 풉니다.
     var pad = $("#pad");
     pad.addEventListener("pointerdown", function (e) {
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       Sound.init();
-      var now = Date.now();
-      if (now - P.lastTap < 45) return;
-      P.lastTap = now;
-      pad.classList.add("on-tap");
-      setTimeout(function () { pad.classList.remove("on-tap"); }, 90);
-      addShake();
     }, { passive: false });
-
-    // 레이스 중 화면 어디를 눌러도 카운트 (버튼 제외)
-    document.addEventListener("pointerdown", function (e) {
-      if (P.view !== "race") return;
-      if (e.target.closest("#pad")) return;
-      if (e.target.closest(".icon-btn")) return;
-      var now = Date.now();
-      if (now - P.lastTap < 45) return;
-      P.lastTap = now;
-      addShake();
-    }, { passive: true });
 
     $("#btn-join").addEventListener("click", joinRoom);
     $("#nick").addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); $("#nick").blur(); joinRoom(); }
     });
     $("#btn-motion").addEventListener("click", askMotion);
+    var b2 = $("#btn-motion2");
+    if (b2) b2.addEventListener("click", askMotion);
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!P.sound); });
     $("#btn-quit").addEventListener("click", async function () {
       try { await SR.dbDelete(SR.roomPath(P.room, "players/" + P.pid)); } catch (e) {}
       SR.ls.del(SR.LS.pid + P.room);
       location.reload();
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (P.view === "race" && (e.code === "Space" || e.key === " ")) { e.preventDefault(); addShake(); }
     });
 
     document.addEventListener("visibilitychange", function () {
@@ -1140,7 +1136,7 @@ h1, h2, h3, p { margin: 0; }
     // 센서는 켜졌는데 신호가 4초 이상 없으면 안내
     setInterval(function () {
       if (P.view === "race" && P.sensor === "on" && P.motionSeen && Date.now() - P.motionSeen > 5000 && P.count < 3) {
-        banner("센서 신호가 약해요. 화면을 톡톡 눌러도 됩니다!");
+        banner("센서 신호가 약해요. 휴대폰을 크게 흔들어 주세요!");
       }
     }, 3000);
   }
