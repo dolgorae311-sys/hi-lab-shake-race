@@ -396,7 +396,7 @@ h1, h2, h3, p { margin: 0; }
   background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 55%, #fff)); box-shadow: 0 0 5px rgba(0,0,0,.2); }
 .bit.paper { width: .46rem; height: .62rem; border-radius: 1px; background: var(--c); }
 .bit.candy { font-size: .9rem; line-height: 1; }
-.lane.broken .bit { animation: bitFall var(--dur, 1.9s) cubic-bezier(.3,.55,.5,1) var(--delay, 0s) forwards; }
+.lane.broken .bit { animation: bitFall var(--dur, 1.9s) cubic-bezier(.45,.05,.55,.95) var(--delay, 0s) forwards; }
 @keyframes bitFall {
   0% { opacity: 0; transform: translate(-50%, 0) rotate(0deg) scale(.55); }
   8% { opacity: 1; }
@@ -1676,7 +1676,7 @@ h1, h2, h3, p { margin: 0; }
   function burstBits(ln, i, rank) {
     if (!ln.bits) return;
     var W = ln.yard.clientWidth || 200, H = ln.yard.clientHeight || 300;
-    var n = rank === 1 ? 52 : 36;
+    var n = rank === 1 ? 60 : 44;
     var candyIcons = ["🍬", "🍭", "🎁", "⭐", "🎉", "🍩"];
     var html = "";
     for (var k = 0; k < n; k++) {
@@ -1684,8 +1684,8 @@ h1, h2, h3, p { margin: 0; }
       var c = BUNT_COLORS[k % BUNT_COLORS.length];
       var bx = ((Math.random() - .5) * W * 0.9).toFixed(0);
       var fall = (H * (0.55 + Math.random() * 0.5)).toFixed(0);
-      var dur = (2.3 + Math.random() * 1.5).toFixed(2);
-      var delay = (Math.random() * 0.85).toFixed(2);
+      var dur = (2.8 + Math.random() * 1.6).toFixed(2);
+      var delay = (Math.random() * 1.2).toFixed(2);
       var rot = ((Math.random() - .5) * 1080).toFixed(0);
       var top = (36 + Math.random() * 20).toFixed(0);
       html += '<i class="bit ' + kind + '" style="--c:' + c + ';--bx:' + bx + 'px;--bfall:' + fall +
