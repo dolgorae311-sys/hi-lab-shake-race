@@ -271,6 +271,7 @@ h1, h2, h3, p { margin: 0; }
     view: "join", pulls: 0, sent: -1, tgm: 0,
     playing: false, startAt: 0, duration: 20,
     lastPhase: "", finished: false, wakeLock: null,
+    lastTapAt: 0, lastTouchAt: 0,
     pollTimer: 0, sendTimer: 0
   };
   window.TUG_PLAY = { state: P };
@@ -465,10 +466,18 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* 탭 */
+  /* 연타 상한 — 70ms 쿨다운(초당 약 14회)으로 여러 손가락 동시 연타·중복 집계를 막습니다 */
+  var TAP_GAP_MS = 70;
+  var TOUCH_CLICK_MS = 350; // 터치로 센 뒤 350ms 안에 따라오는 click은 무시
+  function ghostClick() { return performance.now() - P.lastTouchAt < TOUCH_CLICK_MS; }
+
   function tap(e) {
     Sound.init();
     if (!P.playing) return;
     if (serverNow() < P.startAt) return;
+    var t = performance.now();
+    if (t - P.lastTapAt < TAP_GAP_MS) return;
+    P.lastTapAt = t;
     P.pulls++;
     P.tgm = P.matchId;
     $("#t-pulls").textContent = P.pulls;
@@ -674,8 +683,11 @@ h1, h2, h3, p { margin: 0; }
   $("#btn-join").addEventListener("click", join);
   $("#nick").addEventListener("keydown", function (e) { if (e.key === "Enter") join(); });
   $("#btn-join").addEventListener("touchstart", function () { Sound.init(); }, { passive: true });
-  $("#tap-btn").addEventListener("click", tap);
-  $("#tap-btn").addEventListener("touchstart", function (e) { e.preventDefault(); tap(e.touches[0]); }, { passive: false });
+  $("#tap-btn").addEventListener("click", function (e) { if (ghostClick()) return; tap(e); });
+  $("#tap-btn").addEventListener("touchstart", function (e) {
+    P.lastTouchAt = performance.now();
+    e.preventDefault(); tap(e.touches[0]);
+  }, { passive: false });
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") { requestWakeLock(); syncClock(); }
   });

@@ -122,6 +122,11 @@ h1, h2, h3, p { margin: 0; }
 .preview-stage .pct { font-size: .95rem; }
 .preview-stage .lane-meta, .preview-stage .lane-state { font-size: .58rem; }
 .preview-stage .mini-bar { height: .22rem; }
+/* 노트북 화면(높이 800px 이하)에서 맨 윗 카드 내용이 잘리지 않도록 미리보기 최소 높이를 낮춥니다 */
+@media (max-height: 800px) {
+  .setup-grid { grid-template-rows: auto auto minmax(120px, 1fr); }
+  .rules { gap: .34rem; font-size: .8rem; }
+}
 
 /* ---------------------------------------------------------------- 대기실 */
 #scr-lobby { gap: clamp(10px,1.5vh,18px); }
@@ -543,6 +548,9 @@ h1, h2, h3, p { margin: 0; }
         </div>
         <p class="note" id="target-note">1인당 평균 50번 맞으면 박이 갈라집니다. 제한 시간이 끝나면 금이 더 많이 간 팀이 승리!</p>
       </div>
+
+      <div class="card">
+        <h2><b>3</b> 진행 순서</h2>
         <div class="rules">
           <div><i>①</i><span>참가자는 QR로 접속해 이름과 <b>우리 조</b>를 고릅니다.</span></div>
           <div><i>②</i><span>진행자가 <b style="color:var(--accent-2)">시작</b>을 누르면 3·2·1 후 박이 흔들리기 시작합니다.</span></div>

@@ -336,7 +336,8 @@ h1, h2, h3, p { margin: 0; }
     meta: null, matchId: 0, offset: 0, synced: false,
     view: "join", taps: 0, sent: -1, sentMatch: null, tgm: 0,
     playing: false, startAt: 0, wakeLock: null,
-    pollTimer: 0, sendTimer: 0, popShown: false, lastFill: 0, doneShownMatch: -1
+    pollTimer: 0, sendTimer: 0, popShown: false, lastFill: 0, doneShownMatch: -1,
+    lastTapAt: 0, lastTouchAt: 0
   };
   window.PINATA_PLAY = { state: P };
 
@@ -546,11 +547,19 @@ h1, h2, h3, p { margin: 0; }
     Sound.init(); Sound.go(); vibrate(40);
   }
 
+  /* 연타 상한 — 70ms 쿨다운(초당 약 14회)으로 여러 손가락 동시 연타·중복 집계를 막습니다 */
+  var TAP_GAP_MS = 70;
+  var TOUCH_CLICK_MS = 350; // 터치로 센 뒤 350ms 안에 따라오는 click은 무시
+  function ghostClick() { return performance.now() - P.lastTouchAt < TOUCH_CLICK_MS; }
+
   function throwBag(e) {
     Sound.init();
     if (!P.playing) return;
     if (P.popShown || (P.meta && P.meta.phase === "done")) return;
     if (serverNow() < P.startAt) return;
+    var t = performance.now();
+    if (t - P.lastTapAt < TAP_GAP_MS) return;
+    P.lastTapAt = t;
     P.taps++;
     P.tgm = P.matchId;
     $("#t-taps").textContent = P.taps;
@@ -741,8 +750,11 @@ h1, h2, h3, p { margin: 0; }
   $("#btn-join").addEventListener("click", join);
   $("#nick").addEventListener("keydown", function (e) { if (e.key === "Enter") join(); });
   $("#btn-join").addEventListener("touchstart", function () { Sound.init(); }, { passive: true });
-  $("#throwbtn").addEventListener("click", throwBag);
-  $("#throwbtn").addEventListener("touchstart", function (e) { e.preventDefault(); throwBag(e.touches[0]); }, { passive: false });
+  $("#throwbtn").addEventListener("click", function (e) { if (ghostClick()) return; throwBag(e); });
+  $("#throwbtn").addEventListener("touchstart", function (e) {
+    P.lastTouchAt = performance.now();
+    e.preventDefault(); throwBag(e.touches[0]);
+  }, { passive: false });
   $("#btn-pop-close").addEventListener("click", function () { $("#pop-screen").classList.remove("on"); });
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") { requestWakeLock(); syncClock(); }

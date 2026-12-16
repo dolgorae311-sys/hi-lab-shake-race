@@ -97,6 +97,11 @@ h1, h2, h3, p { margin: 0; }
 .preview-stage .pct { font-size: .95rem; }
 .preview-stage .lane-meta, .preview-stage .lane-state { font-size: .58rem; }
 .preview-stage .mini-bar { height: .22rem; }
+/* 노트북 화면(높이 800px 이하)에서 맨 윗 카드 내용이 잘리지 않도록 미리보기 최소 높이를 낮춥니다 */
+@media (max-height: 800px) {
+  .setup-grid { grid-template-rows: auto auto minmax(120px, 1fr); }
+  .rules { gap: .34rem; font-size: .8rem; }
+}
 .card { border: 1px solid var(--line); background: linear-gradient(180deg,var(--card2),var(--card));
   border-radius: var(--radius); padding: clamp(.8rem,1.7vh,1.25rem) clamp(.95rem,1.5vw,1.4rem);
   display: flex; flex-direction: column; gap: .7rem; min-width: 0; overflow: hidden; }
@@ -481,7 +486,7 @@ h1, h2, h3, p { margin: 0; }
           <button class="chip-btn" data-time="45">45초</button>
           <button class="chip-btn" data-time="60">60초</button>
         </div>
-        <p class="note" id="target-note">1인당 평균 65번 바람을 넣으면 풍선이 터집니다. 제한 시간이 끝나면 많이 부푼 쪽이 승리!</p>
+        <p class="note" id="target-note">1인당 평균 90번 바람을 넣으면 풍선이 터집니다. 제한 시간이 끝나면 많이 부푼 쪽이 승리!</p>
       </div>
 
       <div class="card">
@@ -682,9 +687,9 @@ h1, h2, h3, p { margin: 0; }
     color: ["레드", "블루", "그린", "옐로", "퍼플", "오렌지"]
   };
   var TARGET_NOTE = {
-    40: "1인당 평균 40번이면 터져요. 짧고 빠른 한 판(10~15초)에 좋습니다.",
-    65: "1인당 평균 65번이면 터져요. 5명이면 15~25초, 가장 무난합니다.",
-    95: "1인당 평균 95번이면 터져요. 길고 뜨거운 승부(30초~)에 좋습니다."
+    60: "1인당 평균 60번이면 터져요. 짧고 빠른 한 판(15~20초)에 좋습니다.",
+    90: "1인당 평균 90번이면 터져요. 5명이면 20~30초, 가장 무난합니다.",
+    130: "1인당 평균 130번이면 터져요. 길고 뜨거운 승부(35초~)에 좋습니다."
   };
   var BOT_NAMES = ["민준", "서준", "도윤", "예준", "시우", "하준", "지호", "준우", "건우", "현우", "지후", "선우",
     "연우", "유준", "정우", "승우", "지훈", "도현", "태윤", "은우", "서연", "지아", "서윤", "하은", "민서", "지유", "윤서", "채원", "수아", "다은"];
@@ -692,7 +697,7 @@ h1, h2, h3, p { margin: 0; }
   var S = {
     mode: "live", playMode: "team", teamCount: 4,
     teamNames: PRESET_NAMES.jo.slice(),
-    target: 65, difficulty: "normal", duration: 20,
+    target: 90, difficulty: "normal", duration: 20,
     room: "", phase: "setup", players: {}, playersList: [], soloOrder: [],
     matchId: 0, startAt: 0, sound: true, offset: 0, synced: false, demo: false,
     fills: [], shown: [], sizes: [], sums: [], prevSums: [], popped: [], popOrder: [], done: false,
@@ -700,10 +705,10 @@ h1, h2, h3, p { margin: 0; }
   };
   window.BALLOON_HOST = { state: S };
   var DIFF = {
-    easy: { target: 45, label: "쉬움" },
-    normal: { target: 65, label: "보통" },
-    hard: { target: 95, label: "어려움" },
-    extreme: { target: 130, label: "극한" }
+    easy: { target: 60, label: "쉬움" },
+    normal: { target: 90, label: "보통" },
+    hard: { target: 130, label: "어려움" },
+    extreme: { target: 170, label: "극한" }
   };
 
   /* ------------------------------------------------------------ 도우미 */
@@ -1536,7 +1541,7 @@ h1, h2, h3, p { margin: 0; }
   /* ------------------------------------------------------------ 1인 체험 */
   var SOLO = {
     active: false, phase: "idle", dur: 0, startAt: 0, playStart: 0,
-    taps: 0, rate: 0, tapTimes: [], lanes: [], teams: [], raf: 0, cdTimer: 0, target: 65
+    taps: 0, rate: 0, tapTimes: [], lanes: [], teams: [], raf: 0, cdTimer: 0, target: 90
   };
   var SOLO_AI = [5.6, 4.7, 6.2];   // AI 세 조의 초당 바람(1인 기준)
   window.BALLOON_SOLO = SOLO;
@@ -1545,7 +1550,7 @@ h1, h2, h3, p { margin: 0; }
     Sound.init();
     clearInterval(SOLO.cdTimer); cancelAnimationFrame(SOLO.raf);
     SOLO.active = true; SOLO.phase = "countdown";
-    SOLO.taps = 0; SOLO.rate = 0; SOLO.tapTimes = []; SOLO.target = 65;
+    SOLO.taps = 0; SOLO.rate = 0; SOLO.tapTimes = []; SOLO.target = DIFF.normal.target;
     S.phase = "solo";
     document.body.setAttribute("data-phase", "play");
     var names = ["🙋 나", "🤖 AI 1", "🤖 AI 2", "🤖 AI 3"];

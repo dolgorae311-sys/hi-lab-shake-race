@@ -1351,7 +1351,8 @@ h1, h2, h3, p { margin: 0; }
     S.posTarget = target;
   }
 
-  var POS_SCALE = 0.035; // 1인당 1회 차이 = 줄 위치 약 3.5%
+  var POS_SCALE = 0.012; // 1인당 1회 차이 = 줄 위치 약 1.2% (약 83회 차이에서 결승선)
+  var KO_GRACE = 6; // 경기 시작 후 최소 6초는 KO 없이 버티기 (초반 순간 차이로 끝나는 것 방지)
 
   var lastFrame = 0;
   function loopRender() {
@@ -1367,8 +1368,9 @@ h1, h2, h3, p { margin: 0; }
         $("#timer-n").textContent = left.toFixed(1);
         var tm = $("#timer");
         tm.className = "timer" + (left <= 3 ? " danger" : left <= 7 ? " warn" : "");
-        // 줄 위치 부드럽게
+        // 줄 위치 부드럽게 (유예 시간 동안에는 결승선을 넘지 않도록 비례해서만 다가갑니다)
         var tp = S.posTarget || 0;
+        if (elapsed < KO_GRACE) tp *= Math.max(0, elapsed) / KO_GRACE;
         S.pos += (tp - S.pos) * Math.min(1, dt * 7);
         setRibbon(S.pos);
         // 힘 게이지
@@ -1388,7 +1390,7 @@ h1, h2, h3, p { margin: 0; }
         }
         if (S.phase === "play") {
           if (left <= 0) finishMatch("time");
-          else if (Math.abs(tp) >= 1) finishMatch("ko");
+          else if (elapsed >= KO_GRACE && Math.abs(tp) >= 1) finishMatch("ko");
         }
       }
       S.raf = requestAnimationFrame(frame);
