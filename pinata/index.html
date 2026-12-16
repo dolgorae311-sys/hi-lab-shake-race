@@ -861,9 +861,9 @@ h1, h2, h3, p { margin: 0; }
     color: ["레드", "블루", "그린", "옐로", "퍼플", "오렌지"]
   };
   var TARGET_NOTE = {
-    30: "1인당 평균 30번 맞으면 갈라져요. 짧고 가볍게(10~15초) 진행할 때 좋습니다.",
-    50: "1인당 평균 50번 맞으면 갈라져요. 5명이면 15~25초, 가장 무난합니다.",
-    75: "1인당 평균 75번 맞으면 갈라져요. 힘을 제대로 쏟는 긴 승부(30초~)에 좋습니다."
+    30: "1인당 평균 30개를 맞히면 갈라져요. 짧고 가볍게(8~12초) 진행할 때 좋습니다.",
+    50: "1인당 평균 50개를 맞히면 갈라져요. 5명이면 15~25초, 가장 무난합니다.",
+    75: "1인당 평균 75개를 맞히면 갈라져요. 힘을 제대로 쏟는 긴 승부(30초~)에 좋습니다."
   };
   var BOT_NAMES = ["민준", "서준", "도윤", "예준", "시우", "하준", "지호", "준우", "건우", "현우", "지후", "선우",
     "연우", "유준", "정우", "승우", "지훈", "도현", "태윤", "은우", "서연", "지아", "서윤", "하은", "민서", "지유", "윤서", "채원", "수아", "다은"];
@@ -1067,7 +1067,7 @@ h1, h2, h3, p { margin: 0; }
     $$("[data-time]").forEach(function (b) {
       b.classList.toggle("on", num(b.getAttribute("data-time")) === S.duration);
     });
-    $("#target-note").textContent = "1인당 평균 " + S.target + "번 맞으면 박이 갈라집니다. 제한 시간 " + S.duration + "초 안에 먼저 갈라뜨리면 승리!";
+    $("#target-note").textContent = "1인당 평균 " + S.target + "개를 맞히면 박이 갈라집니다. 제한 시간 " + S.duration + "초 안에 먼저 갈라뜨리면 승리!";
     $("#lobby-mode-pill").textContent = (S.playMode === "solo" ? "개인전" : S.teamCount + "조") + " · " + (DIFF[S.difficulty] || DIFF.normal).label + " · " + S.duration + "초";
     if (teamUI) teamUI.set({ mode: S.playMode, count: S.teamCount, names: S.teamNames });
     renderPreview();
@@ -1770,7 +1770,7 @@ h1, h2, h3, p { margin: 0; }
       var rk = ranks[tm] || "-";
       var avg = (S.sizes[tm] || 0) ? Math.round((S.sums[tm] || 0) / S.sizes[tm]) : 0;
       rows += '<div class="brow" style="--tc:' + colorOf(tm) + '"><i></i><b>' + (rk !== "-" ? rk + "위 " : "") + SR.esc(teamName(tm)) + '</b>' +
-        '<em>' + (S.sizes[tm] || 0) + '명 · 1인당 ' + avg + '번</em>' +
+        '<em>' + (S.sizes[tm] || 0) + '명 · 1인당 ' + avg + '개 적중</em>' +
         '<span class="val">' + Math.round((S.popped[tm] ? 100 : (S.fills[tm] || 0) * 100)) + '%</span></div>';
     });
     $("#board").innerHTML = rows;
