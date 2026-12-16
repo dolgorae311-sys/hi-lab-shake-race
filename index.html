@@ -549,25 +549,23 @@ h1, h2, h3, p { margin: 0; }
 .solo-status .rank { display: inline; color: #ffb46b; font-weight: 850; }
 .solo-tap {
   flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: center; gap: .6rem;
-  padding: .5rem 1.15rem; min-height: 3.2rem;
-  border-radius: 1.05rem;
-  font-weight: 900; font-size: clamp(.95rem, 2.1vh, 1.3rem); letter-spacing: -.02em;
-  color: #331203;
-  background: linear-gradient(180deg, #ffc76f 0%, #ff9b45 55%, #ff6f2c 100%);
-  border: 2px solid rgba(255,255,255,.4);
-  box-shadow: 0 .5em 1.5em -.35em rgba(255,138,61,.7), inset 0 1px 0 rgba(255,255,255,.6);
-  touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .07s ease, filter .12s ease;
+  display: flex; align-items: center; justify-content: center; gap: .55rem;
+  padding: .45rem 1rem; min-height: 3rem;
+  border-radius: 1rem;
+  font-weight: 850; font-size: clamp(.92rem, 2vh, 1.2rem); letter-spacing: -.02em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, .05);
+  border: 1.5px dashed rgba(255, 255, 255, .26);
+  user-select: none; -webkit-user-select: none;
+  transition: transform .08s ease, filter .12s ease, border-color .12s ease;
 }
-.solo-tap .ic { font-size: 1.45em; line-height: 1; }
+.solo-tap .ic { font-size: 1.3em; line-height: 1; }
 .solo-tap .cnt {
-  min-width: 2.4em; text-align: right; font-variant-numeric: tabular-nums;
-  font-size: .82em; font-weight: 900; opacity: .8;
+  min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums;
+  font-size: .86em; font-weight: 900; opacity: .85;
 }
-.solo-tap.hit { transform: scale(.96); filter: brightness(1.15); }
-.solo-tap.boost { filter: brightness(1.1) saturate(1.15); }
+.solo-tap.hit { transform: scale(.98); border-color: var(--accent); filter: brightness(1.2); }
+.solo-tap.boost { border-color: var(--accent); }
 .solo-motion {
   flex: 0 0 auto;
   padding: .55rem 1rem; min-height: 2.9rem; border-radius: .95rem;
@@ -580,7 +578,8 @@ h1, h2, h3, p { margin: 0; }
   .solo-panel { flex-direction: column; align-items: stretch; gap: .35rem; padding-bottom: .1rem; }
   .solo-status { text-align: center; }
   .solo-status b { font-size: .9rem; }
-  .solo-tap { min-height: 3.6rem; font-size: 1.12rem; padding: .5rem .8rem; }
+  .solo-tap { min-height: 2.6rem; font-size: 1rem; padding: .35rem .8rem; }
+  .solo-motion { min-height: 3rem; font-size: 1rem; }
   .race-top .side { min-width: 0; }
   .race-top .side.right { gap: .35rem; }
   .race-title { font-size: .66rem; letter-spacing: .04em; }
