@@ -392,9 +392,9 @@ h1, h2, h3, p { margin: 0; }
 /* 터질 때 쏟아지는 오색 테이프·색종이·사탕 */
 .bits { position: absolute; inset: 0; z-index: 11; pointer-events: none; overflow: hidden; }
 .bit { position: absolute; opacity: 0; left: 50%; }
-.bit.ribbon { width: 4px; height: 44px; border-radius: 3px;
+.bit.ribbon { width: 5px; height: 52px; border-radius: 3px;
   background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 55%, #fff)); box-shadow: 0 0 5px rgba(0,0,0,.2); }
-.bit.paper { width: .46rem; height: .62rem; border-radius: 1px; background: var(--c); }
+.bit.paper { width: .6rem; height: .8rem; border-radius: 1px; background: var(--c); }
 .bit.candy { font-size: .9rem; line-height: 1; }
 .lane.broken .bit { animation: bitFall var(--dur, 1.9s) cubic-bezier(.45,.05,.55,.95) var(--delay, 0s) forwards; }
 @keyframes bitFall {
@@ -1691,7 +1691,7 @@ h1, h2, h3, p { margin: 0; }
       html += '<i class="bit ' + kind + '" style="--c:' + c + ';--bx:' + bx + 'px;--bfall:' + fall +
         'px;--brot:' + rot + 'deg;--dur:' + dur + 's;--delay:' + delay + 's;left:' +
         (42 + Math.random() * 16).toFixed(0) + '%;top:' + top + '%;font-size:' +
-        Math.round(clamp(W * 0.05, 9, 18)) + 'px">' + (kind === "candy" ? candyIcons[k % candyIcons.length] : "") + '</i>';
+        Math.round(clamp(W * 0.072, 11, 24)) + 'px">' + (kind === "candy" ? candyIcons[k % candyIcons.length] : "") + '</i>';
     }
     ln.bits.innerHTML = html;
     setTimeout(function () { if (ln.bits) ln.bits.innerHTML = ""; }, 5400);
