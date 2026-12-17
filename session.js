@@ -308,7 +308,9 @@
         return;
       }
       var teams = teamButtons();
-      var teamsReady = teams.length > 0 || (tries > 30 && !teamFieldVisible());
+      /* 6개 게임 모두 "방 정보를 읽고 → 조 목록을 그리고 → 참여하기를 여는" 순서라
+         참여하기가 열렸는데 조 단추가 없으면 개인전으로 봅니다 */
+      var teamsReady = teams.length > 0 || (tries > 8 && !teamFieldVisible());
       if (!teamsReady) { if (tries > 100) clearInterval(timer); return; }
 
       clearInterval(timer);
@@ -366,7 +368,8 @@
         '<a class="hl-move-go" href="' + url + '">바로 이동</a>' +
       '</div>';
     (document.body || document.documentElement).appendChild(overlay);
-    setTimeout(function () { location.replace(url); }, 1250);
+    if (document.hidden) location.replace(url);           // 화면이 꺼져 있으면 바로 넘어갑니다
+    else setTimeout(function () { location.replace(url); }, 1250);
   }
 
   /* ------------------------------------------------------------- 세션 지켜보기 */
@@ -392,10 +395,11 @@
       });
     };
     setTimeout(loop, 1800);
-    /* 화면을 다시 켰을 때(수업 중 화면 꺼짐) 바로 확인합니다 */
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) check().catch(function () {});
-    });
+    /* 화면을 다시 켰을 때(수업 중 화면 꺼짐·탭 전환) 바로 확인합니다 */
+    var wake = function () { if (!document.hidden) check().catch(function () {}); };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("pageshow", wake);
   }
 
   /* ------------------------------------------------------- 이름·조 바꾸기 단추 */
