@@ -733,6 +733,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 <script src="../qrcode.js"></script>
 <script src="../team-config.js"></script>
 <script src="../config.js"></script>
+<script src="../session.js" data-game="dart"></script>
 <script src="../nav.js" data-style="bar"></script>
 <script>
 (function () {
@@ -1246,7 +1247,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var db = SR.getDbUrl();
     if (!db) { showErr("Firebase 주소가 없어 라이브 방을 열 수 없어요.\n[연결 설정]에서 Realtime Database 주소를 넣어 주세요."); return; }
     S.live = true; S.demo = false; S.mode = S.mode || "team";
-    S.room = SR.roomCode(4);
+    /* 오늘의 통합 세션 방 코드 (7개 게임이 같은 코드를 씁니다) */
+    S.room = window.HILAB_SESSION ? HILAB_SESSION.hostRoom("dart") : SR.roomCode(4);
+    if (window.HILAB_SESSION) HILAB_SESSION.setReopen(openLive);
     S.players = {}; S.list = []; S.matchId = 0;
     resetMatchState();
     try {

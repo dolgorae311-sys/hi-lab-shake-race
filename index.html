@@ -1035,6 +1035,7 @@ h1, h2, h3, p { margin: 0; }
 
 <script src="team-config.js"></script>
 <script src="config.js"></script>
+<script src="session.js" data-game="race"></script>
 <script src="qrcode.js"></script>
 <script>
 (function () {
@@ -1960,8 +1961,9 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     S.mode = "live";
     S.source = LiveBundle();
     S.raceId = 1;
-    var code = (SR.cfg.roomCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    S.room = code || SR.roomCode(4);
+    /* 오늘의 통합 세션 방 코드 (7개 게임이 같은 코드를 씁니다) */
+    S.room = window.HILAB_SESSION ? HILAB_SESSION.hostRoom("race") : SR.roomCode(4);
+    if (window.HILAB_SESSION) HILAB_SESSION.setReopen(openLive);
     S.roomData = { meta: null, players: {} };
     S.rosterSig = "";
     S.lastJoinCount = -1;

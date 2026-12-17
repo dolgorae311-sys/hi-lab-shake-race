@@ -737,6 +737,7 @@ h1, h2, h3, p { margin: 0; }
 <script src="../qrcode.js"></script>
 <script src="../team-config.js"></script>
 <script src="../config.js"></script>
+<script src="../session.js" data-game="stopwatch"></script>
 <script src="../nav.js" data-style="bar"></script>
 <script>
 (function () {
@@ -1001,7 +1002,9 @@ h1, h2, h3, p { margin: 0; }
       return;
     }
     S.mode = "live";
-    S.room = SR.roomCode(4);
+    /* 오늘의 통합 세션 방 코드 (7개 게임이 같은 코드를 씁니다) */
+    S.room = window.HILAB_SESSION ? HILAB_SESSION.hostRoom("stopwatch") : SR.roomCode(4);
+    if (window.HILAB_SESSION) HILAB_SESSION.setReopen(openLive);
     S.gameId = 1;
     S.players = {};
     S.result = null;

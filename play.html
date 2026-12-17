@@ -377,6 +377,7 @@ h1, h2, h3, p { margin: 0; }
 </div>
 
 <script src="config.js"></script>
+<script src="session.js" data-game="race"></script>
 <script>
 (function () {
   "use strict";
@@ -1169,7 +1170,8 @@ h1, h2, h3, p { margin: 0; }
     if (meta.state && meta.state !== "lobby") renderJoinState(meta.state);
 
     // 이미 입장한 참가자면 자동 재입장
-    if (savedPid) {
+    var editing = !!(window.HILAB_SESSION && HILAB_SESSION.inEdit());
+    if (savedPid && !editing) {
       try {
         var mine = await SR.dbGet(SR.roomPath(P.room, "players/" + savedPid));
         if (mine && mine.name) {
