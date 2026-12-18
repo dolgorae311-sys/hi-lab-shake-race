@@ -48,7 +48,7 @@
     { key: "nunchi", ico: "🫣", label: "눈치게임", full: "디지털 눈치게임 (시즌2)", href: base + "nunchi/", match: /\/nunchi\/$/ },
     { key: "synchro", ico: "⚡", label: "싱크로탭", full: "싱크로 탭 (시즌2)", href: base + "synchro/", match: /\/synchro\/$/ },
     { key: "quiz-derby", ico: "🏇", label: "퀴즈경마", full: "퀴즈 경마 (시즌2)", href: base + "quiz-derby/", match: /\/quiz-derby\/$/ },
-    { key: "yut", ico: "🎲", label: "윷놀이", full: "폰 윷놀이 (시즌2)", href: base + "yut/", match: /\/yut\/$/ }
+    { key: "yut", ico: "🪵", label: "윷놀이", full: "폰 윷놀이 (시즌2)", href: base + "yut/", match: /\/yut\/$/ }
   ];
 
   var current = "race";

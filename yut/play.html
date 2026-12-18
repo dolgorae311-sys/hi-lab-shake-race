@@ -157,9 +157,9 @@ h1, h2, h3, p { margin: 0; }
   <section id="v-join" class="view on">
     <div class="join-head">
       <div class="brand">HI lab <span>· YUT NORI</span></div>
-      <h1>폰 <b>윷놀이</b> 🎲</h1>
+      <h1>폰 <b>윷놀이</b> 🪵</h1>
       <p>우리 조 차례가 오면 <b style="color:var(--gold)">던지기 선수</b> 한 명이 자동으로 정해져요! 선수는 폰을 <b>위로 휘둘러</b> 윷을 던지고, 나머지 조원은 <b>📣 응원</b> 연타!</p>
-      <div class="emoji-row"><span>🎲</span><span>🐎</span><span>🏁</span></div>
+      <div class="emoji-row"><span>🪵</span><span>🐎</span><span>🏁</span></div>
     </div>
     <div class="field" id="room-field" style="display:none">
       <label>방 코드</label>
@@ -174,15 +174,15 @@ h1, h2, h3, p { margin: 0; }
       <div class="teams" id="team-picks"></div>
     </div>
     <div id="join-err"></div>
-    <button class="btn-big" id="btn-join">🎲 폰 윷놀이 참가하기</button>
+    <button class="btn-big" id="btn-join">🪵 폰 윷놀이 참가하기</button>
     <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>우리 조 차례가 되면 던지기 선수로 자동 지정돼요!</p>
   </section>
 
   <!-- 대기 -->
   <section id="v-wait" class="view">
-    <div class="wait-ring">🎲</div>
+    <div class="wait-ring">🪵</div>
     <div class="brand">HI lab <span>· READY</span></div>
-    <h2 id="wait-title">윷가락 준비 완료! 🎲</h2>
+    <h2 id="wait-title">윷가락 준비 완료! 🪵</h2>
     <p id="wait-msg">진행자가 시작하면 조별 차례가 돌아가요.<br>차례가 오면 폰을 휘둘러 던지거나 📣 응원해요!</p>
     <div class="who" id="wait-who"><i></i><span>나</span></div>
     <div class="chip-line" id="wait-chips"></div>
@@ -198,7 +198,7 @@ h1, h2, h3, p { margin: 0; }
       </div>
     </div>
     <div class="info-row">
-      <span class="info-chip red">🎲 차례 <b id="p-unit-turn">-</b></span>
+      <span class="info-chip red">🪵 차례 <b id="p-unit-turn">-</b></span>
       <span class="info-chip gold" id="p-role">대기</span>
       <span class="info-chip green">🐎 완주 <b id="p-done">0</b>/<b id="p-total">1</b></span>
       <span class="info-chip">📣 응원 <b id="p-cheer-total">0</b></span>
@@ -206,7 +206,7 @@ h1, h2, h3, p { margin: 0; }
 
     <div class="result-zone idle" id="result-zone">
       <div class="rz-unit" id="rz-unit">윷가락</div>
-      <div class="rz-big" id="rz-big">🎲</div>
+      <div class="rz-big" id="rz-big">🪵</div>
       <div class="rz-sub" id="rz-sub">차례를 기다리는 중…</div>
     </div>
 
@@ -214,10 +214,10 @@ h1, h2, h3, p { margin: 0; }
       <div class="role-card throw" id="panel-throw">
         <div class="rc-emoji">🎯</div>
         <h2>내가 던지기 선수!</h2>
-        <p>폰을 단단히 쥐고 <b>위로 휘둘러</b> 던지세요!<br>센서가 안 되면 아래 <b>🎲 던지기</b> 버튼을 눌러도 돼요.</p>
+        <p>폰을 단단히 쥐고 <b>위로 휘둘러</b> 던지세요!<br>센서가 안 되면 아래 <b>🪵 윷 던지기</b> 버튼을 눌러도 돼요.</p>
         <div class="sensor-line" id="sensor-line">흔들기 센서를 켜면 휘둘러서 던질 수 있어요</div>
         <button id="btn-motion">📳 흔들기 센서 켜기</button>
-        <button class="btn-alt" id="btn-throw">🎲 던지기 버튼으로 던지기</button>
+        <button class="btn-alt" id="btn-throw">🪵 윷 던지기 버튼으로 던지기</button>
       </div>
       <div class="role-card cheer" id="panel-cheer">
         <div class="rc-emoji">📣</div>
@@ -227,7 +227,7 @@ h1, h2, h3, p { margin: 0; }
         <button id="btn-cheer">📣 응원!<small id="cheer-n">내 응원 0회</small></button>
       </div>
       <div class="role-card wait" id="panel-wait">
-        <div class="rc-emoji" id="wait-emoji">🎲</div>
+        <div class="rc-emoji" id="wait-emoji">🪵</div>
         <h2 id="wait-title">차례를 기다리는 중…</h2>
         <p id="wait-msg">우리 조 차례가 오면 던지기·응원을 할 수 있어요!</p>
       </div>
@@ -238,7 +238,7 @@ h1, h2, h3, p { margin: 0; }
   <!-- 끝 -->
   <section id="v-done" class="view">
     <div class="done-card">
-      <div class="big" id="done-emoji">🎲</div>
+      <div class="big" id="done-emoji">🪵</div>
       <h2 id="done-title">폰 윷놀이 종료!</h2>
       <div class="score" id="done-score">—</div>
       <div class="quote" id="done-quote"></div>
@@ -323,13 +323,13 @@ h1, h2, h3, p { margin: 0; }
     if (!nm) { $("#join-err").textContent = "이름을 적어 주세요."; return; }
     $("#join-err").textContent = ""; $("#btn-join").disabled = true; $("#btn-join").textContent = "들어가는 중…";
     var meta = await loadMetaOnce();
-    if (!meta) { $("#join-err").textContent = "방을 찾지 못했어요. 방 코드를 확인하거나 진행자에게 물어봐 주세요."; $("#btn-join").disabled = false; $("#btn-join").textContent = "🎲 폰 윷놀이 참가하기"; return; }
+    if (!meta) { $("#join-err").textContent = "방을 찾지 못했어요. 방 코드를 확인하거나 진행자에게 물어봐 주세요."; $("#btn-join").disabled = false; $("#btn-join").textContent = "🪵 폰 윷놀이 참가하기"; return; }
     P.meta = meta; P.name = nm; SR.ls.set("yut.name", nm);
     P.pid = pidForRoom(P.room); P.joinedAt = Date.now();
     if (meta.mode === "team") P.team = clamp(num(P.team), 0, Math.max(0, num(meta.teamCount) - 1)); else P.team = 0;
     try { await SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), { name: P.name, team: P.team, joinedAt: P.joinedAt, seen: Date.now(), ready: true }); }
-    catch (e) { $("#join-err").textContent = SR.errorText(e); $("#btn-join").disabled = false; $("#btn-join").textContent = "🎲 폰 윷놀이 참가하기"; return; }
-    P.joined = true; $("#btn-join").disabled = false; $("#btn-join").textContent = "🎲 폰 윷놀이 참가하기";
+    catch (e) { $("#join-err").textContent = SR.errorText(e); $("#btn-join").disabled = false; $("#btn-join").textContent = "🪵 폰 윷놀이 참가하기"; return; }
+    P.joined = true; $("#btn-join").disabled = false; $("#btn-join").textContent = "🪵 폰 윷놀이 참가하기";
     await applyMeta(meta);
   }
 
@@ -395,7 +395,7 @@ h1, h2, h3, p { margin: 0; }
     if (t.state === "wait" || !t.result) {
       rz.classList.add("idle");
       $("#rz-unit").textContent = t.unitLabel ? (t.unitLabel + " · " + (t.throwerName || "")) : "윷가락";
-      if (rbig.textContent !== "🎲") rbig.textContent = "🎲";
+      if (rbig.textContent !== "🪵") rbig.textContent = "🪵";
       $("#rz-sub").textContent = myThrow ? "지금 내가 던질 차례! 폰을 위로 휘둘러요!" : (t.unitLabel ? (t.unitLabel + " 차례를 기다리는 중…") : "곧 시작합니다…");
     } else {
       rz.classList.remove("idle");
@@ -419,12 +419,12 @@ h1, h2, h3, p { margin: 0; }
       pThrow.classList.add("on");
       var already = P.thrownSeq === t.seq;
       $("#btn-throw").disabled = already;
-      $("#btn-throw").textContent = already ? "🎲 던지고 있어요…" : "🎲 던지기 버튼으로 던지기";
+      $("#btn-throw").textContent = already ? "🪵 던지고 있어요…" : "🪵 윷 던지기 버튼으로 던지기";
       $("#btn-motion").disabled = already;
       if (already) { $("#sensor-line").textContent = "던지는 중…"; $("#sensor-line").className = "sensor-line"; }
       else if (P.motionEnabled) { $("#sensor-line").textContent = "✅ 흔들기 센서 켜짐 — 폰을 위로 휘둘러 던지세요!"; $("#sensor-line").className = "sensor-line ok"; $("#btn-motion").classList.remove("pulse"); $("#btn-motion").textContent = "📳 센서 켜짐"; }
-      else if (P.motionPerm === "denied") { $("#sensor-line").textContent = "센서 권한이 꺼져 있어요 — 아래 🎲 던지기 버튼을 눌러요!"; $("#sensor-line").className = "sensor-line bad"; $("#btn-motion").classList.remove("pulse"); $("#btn-motion").textContent = "📳 흔들기 센서 다시 켜기"; }
-      else if (P.motionPerm === "unsupported") { $("#sensor-line").textContent = "이 폰은 흔들기 센서가 없어요 — 아래 🎲 던지기 버튼을 눌러요!"; $("#sensor-line").className = "sensor-line bad"; $("#btn-motion").classList.remove("pulse"); $("#btn-motion").textContent = "📳 센서 없음"; }
+      else if (P.motionPerm === "denied") { $("#sensor-line").textContent = "센서 권한이 꺼져 있어요 — 아래 🪵 윷 던지기 버튼을 눌러요!"; $("#sensor-line").className = "sensor-line bad"; $("#btn-motion").classList.remove("pulse"); $("#btn-motion").textContent = "📳 흔들기 센서 다시 켜기"; }
+      else if (P.motionPerm === "unsupported") { $("#sensor-line").textContent = "이 폰은 흔들기 센서가 없어요 — 아래 🪵 윷 던지기 버튼을 눌러요!"; $("#sensor-line").className = "sensor-line bad"; $("#btn-motion").classList.remove("pulse"); $("#btn-motion").textContent = "📳 센서 없음"; }
       else { $("#sensor-line").textContent = "흔들기 센서를 켜면 휘둘러서 던질 수 있어요"; $("#sensor-line").className = "sensor-line"; $("#btn-motion").classList.add("pulse"); $("#btn-motion").textContent = "📳 흔들기 센서 켜기"; }
     } else if (myTurn) {
       P.phaseRole = "cheer";
@@ -440,7 +440,7 @@ h1, h2, h3, p { margin: 0; }
       pWait.classList.add("on");
       $("#wait-title").textContent = t.unitLabel ? ((t.unitLabel + " 차례") + (t.throwerName ? " · " + t.throwerName : "")) : "차례를 기다리는 중…";
       $("#wait-msg").innerHTML = myTurn ? "" : ("우리 조(<b>" + esc(P.unitLabel || "") + "</b>) 차례가 오면 던지기·응원을 할 수 있어요!");
-      $("#wait-emoji").textContent = t.unitColor ? "🎲" : "🎲";
+      $("#wait-emoji").textContent = t.unitColor ? "🪵" : "🪵";
     }
   }
 
@@ -466,8 +466,8 @@ h1, h2, h3, p { margin: 0; }
       if (typeof DeviceMotionEvent.requestPermission === "function") {
         DeviceMotionEvent.requestPermission().then(function (res) {
           if (res === "granted") attach();
-          else { P.motionPerm = "denied"; paint(P.lastSt || {}); toast("센서 권한이 거절됐어요 — 🎲 던지기 버튼을 눌러 주세요!"); }
-        }).catch(function () { P.motionPerm = "denied"; paint(P.lastSt || {}); toast("센서 권한을 켤 수 없어요 — 🎲 던지기 버튼을 눌러 주세요!"); });
+          else { P.motionPerm = "denied"; paint(P.lastSt || {}); toast("센서 권한이 거절됐어요 — 🪵 윷 던지기 버튼을 눌러 주세요!"); }
+        }).catch(function () { P.motionPerm = "denied"; paint(P.lastSt || {}); toast("센서 권한을 켤 수 없어요 — 🪵 윷 던지기 버튼을 눌러 주세요!"); });
       } else attach();
     } catch (e) { P.motionPerm = "denied"; paint(P.lastSt || {}); }
   }
@@ -514,13 +514,13 @@ h1, h2, h3, p { margin: 0; }
     var won = final.winnerId === P.unitId;
     var cheerAward = final.cheerTop && mine && final.cheerTop.label === mine.label;
     var mvpMe = final.mvp && final.mvp.pid === P.pid;
-    em.textContent = won ? "🏆" : (cheerAward ? "📣" : "🎲");
+    em.textContent = won ? "🏆" : (cheerAward ? "📣" : "🪵");
     title.textContent = won ? "우리 조 우승! 🏆 말 완주!" : (final.mode === "team" ? ("우리 조는 " + rank + "위!") : ("개인 " + rank + "위!"));
     score.textContent = mine ? (mine.done + "/" + mine.total + " 완주 · 응원 " + mine.cheer + "회") : "";
     var bits = [];
     if (won) bits.push("🏆 우승!");
     if (cheerAward) bits.push("📣 응원상 1위!");
-    if (mvpMe) bits.push("🎲 오늘의 던지기 왕 (" + (final.mvp ? final.mvp.n : 0) + "회)!");
+    if (mvpMe) bits.push("🪵 오늘의 던지기 왕 (" + (final.mvp ? final.mvp.n : 0) + "회)!");
     sub.textContent = bits.length ? bits.join(" ") : "결과는 진행자 화면에서 발표됩니다.";
     chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span>' + '<span class="mini-chip">' + esc(P.name) + " · " + esc(P.unitLabel || teamTxt()) + '</span>' + '<span class="mini-chip">우승: ' + esc(final.winnerLabel || "-") + '</span>';
     Sound[won || cheerAward || mvpMe ? "win" : "tick"]();
