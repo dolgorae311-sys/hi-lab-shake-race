@@ -523,7 +523,7 @@ h1, h2, h3, p { margin: 0; }
     P.myTappedRound = ri; P.tappedAt = t;
     paint();
     try {
-      await SR.request("POST", SR.roomPath(P.room, "taps/" + ri + "/" + P.pid), { pid: P.pid, name: P.name, team: P.team, round: ri, t: { ".sv": "timestamp" } });
+      await SR.request("PUT", SR.roomPath(P.room, "taps/" + ri + "/" + P.pid), { pid: P.pid, name: P.name, team: P.team, round: ri, t: { ".sv": "timestamp" } });
     } catch (e) {
       P.myTappedRound = -1;
       toast("전송 실패 — 다시 탭해 주세요!");

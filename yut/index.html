@@ -942,7 +942,19 @@ body.theme-yearend .board-wrap { background: radial-gradient(circle at 50% 40%, 
   }
 
   /* ---------- 턴 진행 ---------- */
-  function startMatch() {
+  async function startMatch() {
+    if (S._starting) return; S._starting = true;
+    if (S.live) {
+      try {
+        var rawP = await SR.dbGet(SR.roomPath(S.room, "players"));
+        if (rawP) {
+          var list = Object.keys(rawP).map(function (pid) { return Object.assign({ pid: pid }, rawP[pid]); });
+          list.sort(function (a, b) { return num(a.joinedAt) - num(b.joinedAt); });
+          S.players = {}; list.forEach(function (p) { S.players[p.pid] = p; }); S.list = list;
+        }
+      } catch (e) {}
+    }
+    S._starting = false;
     if (!S.list.length) { toast("참가자를 기다려 주세요."); return; }
     hostWakeLock(); Sound.init();
     S.matchId++;

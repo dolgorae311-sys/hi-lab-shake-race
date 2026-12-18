@@ -480,7 +480,7 @@ h1, h2, h3, p { margin: 0; }
     if (via === "button") { var b = $("#btn-throw"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
     paint(P.lastSt || { horseCount: 1 });
     try {
-      await SR.request("POST", SR.roomPath(P.room, "throws/" + seq + "/" + P.pid), { pid: P.pid, name: P.name, unit: P.unitId, via: via || "button", t: { ".sv": "timestamp" } });
+      await SR.request("PUT", SR.roomPath(P.room, "throws/" + seq + "/" + P.pid), { pid: P.pid, name: P.name, unit: P.unitId, via: via || "button", t: { ".sv": "timestamp" } });
     } catch (e) {
       P.thrownSeq = -1;
       toast("던지기 전송 실패 — 다시 시도해 주세요!");

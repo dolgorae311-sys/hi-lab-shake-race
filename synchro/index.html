@@ -670,6 +670,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   function teamName(i) { return S.teamNames[i] || ((i + 1) + "조"); }
   function fmt2(n) { return (Math.round(num(n) * 100) / 100).toFixed(2); }
   function roundScore(diffSec, tapped, total) {
+    if (tapped <= 0) return 0;
     var diff = Math.max(0, num(diffSec));
     var base = Math.max(0, 100 - diff * SCORE_SLOPE);
     var untapped = Math.max(0, total - tapped);
@@ -1174,7 +1175,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     step(); S.cdTimer = setInterval(step, 90);
   }
 
-  function startMatch() {
+  async function startMatch() {
+    if (S._starting) return; S._starting = true;
+    if (S.live) {
+      try {
+        var rawP = await SR.dbGet(SR.roomPath(S.room, "players"));
+        if (rawP) {
+          var list = Object.keys(rawP).map(function (pid) { return Object.assign({ pid: pid }, rawP[pid]); });
+          list.sort(function (a, b) { return num(a.joinedAt) - num(b.joinedAt); });
+          S.players = {}; list.forEach(function (p) { S.players[p.pid] = p; }); S.list = list;
+        }
+      } catch (e) {}
+    }
+    S._starting = false;
     if (!S.list.length) { toast("참가자를 기다려 주세요."); return; }
     hostWakeLock(); Sound.init();
     S.matchId++;
