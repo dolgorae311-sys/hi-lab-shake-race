@@ -1071,7 +1071,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       if (S.phase !== "play" || S.roundPhase === "idle") return;
       var t = now();
       if (S.roundPhase === "countdown") {
-        if (t >= S.roundStartAt) { S.roundPhase = "open"; updateLiveHeader(); renderPlay(); checkAllTapped(); }
+        if (t >= S.roundStartAt) {
+          S.roundPhase = "open"; updateLiveHeader(); renderPlay(); checkAllTapped();
+          publishState(true);
+        }
         return;
       }
       if (S.roundPhase === "open") {
