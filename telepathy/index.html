@@ -202,7 +202,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .opt.majority { border-color: rgba(255,209,102,.65); box-shadow: 0 0 0 1px rgba(255,209,102,.28), 0 .8em 2.4em -1em rgba(255,209,102,.45); }
 .opt.majority::after { content: "👑 다수파"; position: absolute; right: .8em; top: .7em; font-size: .64rem; font-weight: 900;
   letter-spacing: .04em; padding: .26em .62em; border-radius: 99px; background: linear-gradient(180deg, #fff0bc, #ffc94d); color: #2a1a00; }
-.opt.tie::after { content: "🤝 동률"; background: linear-gradient(180deg, #e9e2ff, #b9a4ff); }
+.opt.tie::after { content: "🤝 동률"; position: absolute; right: .8em; top: .7em; font-size: .64rem; font-weight: 900;
+  letter-spacing: .04em; padding: .26em .62em; border-radius: 99px; color: #1c1230; background: linear-gradient(180deg, #e9e2ff, #b9a4ff); }
 .revealed .opt .opt-stats { opacity: 1; }
 .team-reveal { flex: 1; min-height: 0; overflow-y: auto; }
 .tr-empty { height: 100%; display: grid; place-items: center; color: var(--dim); font-size: .86rem; font-weight: 650; text-align: center; line-height: 1.7;
