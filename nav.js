@@ -1,15 +1,16 @@
 /* ============================================================================
-   HI lab 레크레이션 게임 17종 · 공용 게임 전환 바 (nav.js)
+   HI lab 레크레이션 게임 20종 · 공용 게임 전환 바 (nav.js)
    ----------------------------------------------------------------------------
    사용법
      <script src="nav.js"></script>                     → 아래쪽 작은 독(dock) 형태
-     <script src="../nav.js" data-style="bar"></script>  → 위쪽 가로 바 형태
+     <script src="../nav.js" data-style="bar"></script>  → 위쪽 2줄 컴팩트 바 형태
 
    진행자(노트북) 화면에만 넣습니다. 참가자 휴대폰 화면에는 넣지 않습니다.
-   · 17종이 1280px 폭에서도 잘림·가로 스크롤 없이 한 줄에 들어가도록 컴팩트 라벨을 씁니다.
+   · 20종이 1280×720 · 1366×768 에서 가로 스크롤·잘림 없이 모두 보이도록
+     위쪽 바는 '10칸 × 2줄' 컴팩트 배치를 씁니다. (세로 높이 약 40px)
      (마우스를 올리면 전체 이름이 title 로 보입니다)
-   · 화면이 더 좁으면 가로로 부드럽게 스크롤됩니다.
-   · 경기가 진행 중(body[data-phase="play"] 등)이면 자동으로 숨습니다.
+   · 화면이 더 좁으면 라벨을 숨기고 아이콘만 2줄로 보여 줍니다.
+   · 경기가 진행 중(body[data-phase="play"] 등)이면 자동으로 숩니다.
    ========================================================================== */
 (function () {
   "use strict";
@@ -21,7 +22,7 @@
     base = src.replace(/[^\/]*$/, "");           // nav.js 가 있는 폴더 = 사이트 루트
   } catch (e) {}
   if (!base) {
-    base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\/|\/dart\/|\/telepathy\/|\/minority\/|\/quiz\/|\/bomb\/|\/rocket-shout\/|\/candles\/|\/tray\/|\/mugunghwa\/|\/dalgona\/|\/nunchi\//.test(location.pathname) ? "../" : "";
+    base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\/|\/dart\/|\/telepathy\/|\/minority\/|\/quiz\/|\/bomb\/|\/rocket-shout\/|\/candles\/|\/tray\/|\/mugunghwa\/|\/dalgona\/|\/nunchi\/|\/synchro\/|\/quiz-derby\/|\/yut\//.test(location.pathname) ? "../" : "";
   }
 
   var style = (script && script.getAttribute("data-style")) || "dock";
@@ -44,7 +45,10 @@
     { key: "tray", ico: "🍽️", label: "쟁반배달", full: "쟁반 배달 레이스 (시즌2)", href: base + "tray/", match: /\/tray\/$/ },
     { key: "mugunghwa", ico: "🌺", label: "무궁화", full: "무궁화 꽃이 피었습니다 (시즌2)", href: base + "mugunghwa/", match: /\/mugunghwa\/$/ },
     { key: "dalgona", ico: "🍭", label: "달고나", full: "달고나 뽑기 (시즌2)", href: base + "dalgona/", match: /\/dalgona\/$/ },
-    { key: "nunchi", ico: "🫣", label: "눈치게임", full: "디지털 눈치게임 (시즌2)", href: base + "nunchi/", match: /\/nunchi\/$/ }
+    { key: "nunchi", ico: "🫣", label: "눈치게임", full: "디지털 눈치게임 (시즌2)", href: base + "nunchi/", match: /\/nunchi\/$/ },
+    { key: "synchro", ico: "⚡", label: "싱크로탭", full: "싱크로 탭 (시즌2)", href: base + "synchro/", match: /\/synchro\/$/ },
+    { key: "quiz-derby", ico: "🏇", label: "퀴즈경마", full: "퀴즈 경마 (시즌2)", href: base + "quiz-derby/", match: /\/quiz-derby\/$/ },
+    { key: "yut", ico: "🎲", label: "윷놀이", full: "폰 윷놀이 (시즌2)", href: base + "yut/", match: /\/yut\/$/ }
   ];
 
   var current = "race";
@@ -76,30 +80,39 @@
       "background:rgba(13,11,18,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);",
       "box-shadow:0 10px 32px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);",
       "font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,'Malgun Gothic','Noto Sans KR',sans-serif;",
-      "letter-spacing:-.02em;user-select:none;",
+      "letter-spacing:-.03em;user-select:none;",
       "max-width:calc(100vw - 10px);overflow-x:auto;overflow-y:hidden;",
       "scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;flex-wrap:nowrap}",
       ".sr-nav::-webkit-scrollbar{display:none}",
-      ".sr-nav-bar{top:7px;left:50%;transform:translateX(-50%)}",
+      /* 위쪽 바: 10칸 × 2줄 컴팩트 (높이 약 40px, 1280px 에서 잘림·스크롤 없음) */
+      ".sr-nav-bar{top:5px;left:50%;transform:translateX(-50%);display:grid;",
+      "grid-template-columns:repeat(10,minmax(0,1fr));gap:1px 2px;width:min(1264px,calc(100vw - 12px));",
+      "max-width:none;padding:2px 5px;border-radius:14px;overflow:hidden;flex-wrap:nowrap;align-items:stretch}",
+      ".sr-nav-bar .sr-nav-item{display:inline-flex;align-items:center;justify-content:center;gap:.2em;text-decoration:none;",
+      "min-width:0;padding:1px 2px;border-radius:999px;font-size:9.5px;font-weight:750;line-height:1.2;color:#b6aac4;",
+      "white-space:nowrap;overflow:hidden;transition:background .16s ease,color .16s ease}",
+      ".sr-nav-bar .sr-nav-item:hover{background:rgba(255,255,255,.09);color:#f4eee8}",
+      ".sr-nav-bar .sr-nav-item.on{background:linear-gradient(180deg,#ff8b45,#f0641c);color:#241005;",
+      "font-weight:850;box-shadow:0 3px 10px -4px rgba(255,122,48,.75),inset 0 1px 0 rgba(255,255,255,.42)}",
+      ".sr-nav-bar .sr-nav-ico{font-size:10.5px;line-height:1;flex:0 0 auto}",
+      ".sr-nav-bar .sr-nav-label{overflow:hidden;text-overflow:ellipsis;min-width:0}",
+      /* 아래쪽 독(dock): 아이콘만 한 줄, 마우스 올리면 라벨 */
       ".sr-nav-dock{top:9px;left:50%;transform:translateX(-50%);opacity:.55;transition:opacity .25s ease}",
       ".sr-nav-dock:hover,.sr-nav-dock:focus-within{opacity:1}",
-      ".sr-nav-item{display:inline-flex;align-items:center;gap:.22em;text-decoration:none;flex:0 0 auto;",
-      "padding:5px 6px;border-radius:999px;font-size:10.5px;font-weight:750;color:#b6aac4;",
-      "white-space:nowrap;transition:background .16s ease,color .16s ease}",
-      ".sr-nav-item:hover{background:rgba(255,255,255,.09);color:#f4eee8}",
-      ".sr-nav-item.on{background:linear-gradient(180deg,#ff8b45,#f0641c);color:#241005;",
-      "font-weight:850;box-shadow:0 4px 14px -4px rgba(255,122,48,.75),inset 0 1px 0 rgba(255,255,255,.42)}",
-      ".sr-nav-ico{font-size:12px;line-height:1}",
+      ".sr-nav-dock .sr-nav-item{display:inline-flex;align-items:center;gap:.22em;text-decoration:none;flex:0 0 auto;",
+      "padding:7px 8px;border-radius:999px;font-size:14px;font-weight:750;color:#b6aac4;white-space:nowrap;",
+      "transition:background .16s ease,color .16s ease}",
+      ".sr-nav-dock .sr-nav-item:hover{background:rgba(255,255,255,.09);color:#f4eee8}",
+      ".sr-nav-dock .sr-nav-item.on{background:linear-gradient(180deg,#ff8b45,#f0641c);color:#241005;font-weight:850;",
+      "box-shadow:0 4px 14px -4px rgba(255,122,48,.75),inset 0 1px 0 rgba(255,255,255,.42)}",
       ".sr-nav-dock .sr-nav-label{display:none}",
-      ".sr-nav-dock{padding:4px}.sr-nav-dock .sr-nav-item{padding:7px 9px;font-size:15px}",
-      ".sr-nav-dock:hover .sr-nav-label,.sr-nav-dock:focus-within .sr-nav-label{display:inline;font-size:12px}",
+      ".sr-nav-dock:hover .sr-nav-label,.sr-nav-dock:focus-within .sr-nav-label{display:inline;font-size:11.5px}",
       "body[data-phase=countdown] .sr-nav,body[data-phase=racing] .sr-nav,body[data-phase=finishing] .sr-nav,",
       "body[data-phase=match] .sr-nav,body[data-phase=play] .sr-nav,body[data-phase=run] .sr-nav{opacity:0;pointer-events:none}",
-      "@media (max-width:1320px){.sr-nav-bar .sr-nav-item{font-size:10px;padding:4px 5px;gap:.18em}",
-      ".sr-nav-bar .sr-nav-ico{font-size:11px}}",
-      "@media (max-width:1180px){.sr-nav-bar .sr-nav-ico{display:none}.sr-nav-bar .sr-nav-item{padding:5px 7px}}",
-      "@media (max-width:1080px){.sr-nav-bar .sr-nav-label{display:none}.sr-nav-bar .sr-nav-item{padding:6px 8px}",
-      ".sr-nav-bar .sr-nav-ico{display:inline;font-size:14px}}"
+      "@media (max-width:1180px){.sr-nav-bar .sr-nav-item{font-size:9px;gap:.12em}",
+      ".sr-nav-bar .sr-nav-ico{font-size:10px}}",
+      "@media (max-width:1080px){.sr-nav-bar .sr-nav-label{display:none}",
+      ".sr-nav-bar .sr-nav-item{padding:2px 1px}.sr-nav-bar .sr-nav-ico{font-size:12px}}"
     ].join("");
     document.head.appendChild(css);
     document.body.appendChild(wrap);

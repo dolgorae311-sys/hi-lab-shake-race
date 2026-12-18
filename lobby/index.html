@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0a1a">
+<title>HI lab 레크레이션 게임 20종 · 로비</title>
+<style>
+/* ==========================================================================
+   HI lab 레크레이션 게임 20종 — 로비 (lobby/index.html)
+   전체 · 폰 센서 · 생존형 · 팀빌딩 · 시즌2 카테고리 탭으로 골라 보는 카드 목록
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: #f6f3fb; letter-spacing: -.015em;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  background:
+    radial-gradient(110% 80% at 8% -14%, rgba(255,122,48,.2), transparent 56%),
+    radial-gradient(90% 70% at 104% 108%, rgba(167,139,250,.18), transparent 62%),
+    linear-gradient(158deg, #1b1436 0%, #0c0a18 60%, #06050d 100%);
+  background-attachment: fixed; -webkit-font-smoothing: antialiased;
+}
+button, a { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.wrap { width: min(1280px, 100%); margin: 0 auto; padding: 14px clamp(14px, 1.9vw, 24px) 12px; min-height: 100vh; display: flex; flex-direction: column; gap: 8px; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.brandmark { font-size: .68rem; font-weight: 850; letter-spacing: .16em; color: #ff8b45; text-transform: uppercase; }
+.brandmark span { color: #8f819c; letter-spacing: .2em; }
+h1.title { font-size: clamp(1.45rem, 2.6vw, 2rem); font-weight: 950; letter-spacing: -.05em; line-height: 1.1; margin-top: 2px; }
+h1.title b { color: #ffb020; }
+.sub { font-size: .8rem; font-weight: 700; color: #b6aec9; margin-top: 3px; line-height: 1.45; }
+.sub b { color: #ffd166; }
+.top-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mini-link { display: inline-flex; align-items: center; gap: .3em; padding: .42em .8em; border-radius: 99px; border: 1px solid rgba(255,255,255,.13);
+  background: rgba(255,255,255,.05); font-size: .74rem; font-weight: 800; color: #d9d0e6; text-decoration: none; }
+.mini-link:hover { background: rgba(255,255,255,.11); }
+.mini-link.primary { background: linear-gradient(180deg, #ff8b45, #ef6a1d); color: #2a1000; border-color: transparent; font-weight: 900; }
+
+.tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tab { -webkit-appearance: none; appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: .35em; padding: .48em .9em; border-radius: 99px;
+  border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.04); font-size: .8rem; font-weight: 800; color: #b6aec9;
+  transition: all .15s ease; white-space: nowrap; }
+.tab:hover { background: rgba(255,255,255,.1); color: #f4eee8; }
+.tab i { font-style: normal; font-size: .7em; font-weight: 850; opacity: .7; font-variant-numeric: tabular-nums; }
+.tab.on { background: linear-gradient(180deg, #ff9a58, #ef6a1d); color: #2a1000; border-color: transparent; font-weight: 900;
+  box-shadow: 0 6px 18px -8px rgba(255,122,48,.85), inset 0 1px 0 rgba(255,255,255,.4); }
+.tab.on i { opacity: .62; }
+.tab-count { margin-left: auto; font-size: .72rem; font-weight: 800; color: #81799a; }
+
+.grid { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; align-content: start; }
+.card { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 9px; border-radius: 14px; min-height: 116px;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.022)); border: 1px solid rgba(255,255,255,.1);
+  text-decoration: none; overflow: hidden; transition: transform .14s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease; --tc: #ffb020; }
+.card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tc); opacity: .75; }
+.card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tc) 65%, transparent);
+  box-shadow: 0 14px 34px -16px rgba(0,0,0,.85), 0 0 0 1px color-mix(in srgb, var(--tc) 30%, transparent), 0 0 26px -12px var(--tc); background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03)); }
+.card.hide { display: none; }
+.card-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.card-ico { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; flex: 0 0 auto;
+  background: color-mix(in srgb, var(--tc) 20%, rgba(0,0,0,.3)); border: 1px solid color-mix(in srgb, var(--tc) 60%, transparent); }
+.card-ttl { font-size: .9rem; font-weight: 950; letter-spacing: -.03em; line-height: 1.2; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-badge { margin-left: auto; flex: 0 0 auto; padding: .14em .5em; border-radius: 99px; font-size: .58rem; font-weight: 900; letter-spacing: .04em;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: #b6aec9; }
+.card-badge.s2 { background: color-mix(in srgb, var(--tc) 22%, transparent); border-color: color-mix(in srgb, var(--tc) 55%, transparent); color: #fff; }
+.card-hook { font-size: .7rem; font-weight: 700; line-height: 1.38; color: #cfc6dd; word-break: keep-all;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.card-cats { display: flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+.cat-tag { font-size: .56rem; font-weight: 850; padding: .14em .42em; border-radius: 99px; background: rgba(255,255,255,.06); color: #9a8fab; white-space: nowrap; }
+.card-start { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .25em; padding: .3em .62em; border-radius: 99px; background: var(--tc); color: #1c0f00;
+  font-size: .64rem; font-weight: 950; letter-spacing: .02em; box-shadow: 0 4px 12px -5px var(--tc); }
+.card:hover .card-start { filter: brightness(1.08); }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .68rem; font-weight: 750; color: #81799a; padding-top: 2px; }
+.foot b { color: #b6aec9; }
+.empty { display: none; text-align: center; padding: 3rem 1rem; color: #81799a; font-weight: 750; grid-column: 1 / -1; }
+.empty.on { display: block; }
+#print-hint { display: none; }
+
+@media (max-width: 1180px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1.title { font-size: 1.5rem; } }
+@media (max-width: 460px) { .grid { grid-template-columns: 1fr; } }
+/* 1280×720 — 한 화면에 20종이 모두 보이도록 */
+@media (min-width: 1000px) and (max-height: 760px) {
+  .wrap { padding-top: 10px; padding-bottom: 8px; gap: 6px; }
+  h1.title { font-size: 1.55rem; }
+  .sub { font-size: .74rem; margin-top: 1px; }
+  .tab { padding: .38em .78em; font-size: .76rem; }
+  .card { min-height: 108px; padding: 8px 10px 8px; gap: 2px; }
+  .card-ico { width: 28px; height: 28px; font-size: 15px; }
+  .card-ttl { font-size: .84rem; }
+  .card-hook { font-size: .66rem; }
+  .grid { gap: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brandmark">HI lab <span>· RECREATION GAMES LOBBY</span></div>
+      <h1 class="title">미니게임 <b>20종</b> 로비 🎪</h1>
+      <p class="sub">QR 하나로 <b>20종을 이어서</b> — 카드를 누르면 진행 화면이 열려요. <b>🔒 진행 화면은 강사 비밀번호</b>로 잠겨 있고, 참가자는 QR로 바로 입장!</p>
+    </div>
+    <div class="top-links">
+      <a class="mini-link primary" href="../">🏁 흔들흔들 레이스 바로 열기</a>
+      <a class="mini-link" href="../README.md" target="_blank" rel="noopener">📖 사용 가이드</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="게임 카테고리">
+    <button type="button" class="tab on" data-cat="all">🎪 전체 <i>20</i></button>
+    <button type="button" class="tab" data-cat="sensor">📳 폰 센서 <i>6</i></button>
+    <button type="button" class="tab" data-cat="survival">💀 생존형 <i>5</i></button>
+    <button type="button" class="tab" data-cat="team">🤝 팀빌딩 <i>14</i></button>
+    <button type="button" class="tab" data-cat="season2">✨ 시즌2 <i>13</i></button>
+    <span class="tab-count" id="tab-count">20종 표시 중</span>
+  </nav>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <footer class="foot">
+    <span><b>HI lab</b> 레크레이션 웹 게임 · 설치·회원가입 없이 QR만 찍으면 참여 · 휴대폰 화면 가득한 레크레이션</span>
+    <span>세션: 게임을 바꿔도 <b>같은 방 코드</b>로 참가자 폰이 자동 이동 · 1인 체험 <b>?try=1</b> · 데모 <b>🧪</b></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CAT_NAME = { sensor: "폰 센서", survival: "생존형", team: "팀빌딩" };
+  var GAMES = [
+    { key: "race", emoji: "🏁", title: "흔들흔들 레이스", hook: "휴대폰을 흔들어 달리는 레이스!", href: "../", color: "#ff7a1a", cats: ["sensor"], s2: false },
+    { key: "stopwatch", emoji: "⏱️", title: "눈감고 10초", hook: "시계 없이 딱 10초 승부!", href: "../stopwatch/", color: "#ffd23f", cats: ["team"], s2: false },
+    { key: "tug-of-war", emoji: "🪢", title: "조별 줄다리기", hook: "우리 조 손가락 총출동!", href: "../tug-of-war/", color: "#2de08c", cats: ["team"], s2: false },
+    { key: "balloon", emoji: "🎈", title: "조별 풍선 팡팡", hook: "터지기 직전까지 바람 넣기!", href: "../balloon/", color: "#ff4d9d", cats: ["team"], s2: false },
+    { key: "territory", emoji: "🎨", title: "조별 땅따먹기", hook: "64칸을 내 색으로 채워라!", href: "../territory/", color: "#4b9bff", cats: ["team"], s2: false },
+    { key: "pinata", emoji: "🎊", title: "추억의 박 터뜨리기", hook: "오재미 던져 박을 갈라라!", href: "../pinata/", color: "#b06bff", cats: ["team"], s2: false },
+    { key: "dart", emoji: "🎯", title: "유원지 풍선 다트", hook: "한 발에 역전! 럭키금고 다트", href: "../dart/", color: "#ff3d5a", cats: ["team"], s2: false },
+    { key: "telepathy", emoji: "🧠", title: "이심전심 텔레파시", hook: "말 없이 통하는 사이? 일치율 대결!", href: "../telepathy/", color: "#22d3c5", cats: ["team"], s2: true },
+    { key: "minority", emoji: "🤫", title: "마이너리티 눈치 게임", hook: "남들과 다르게, 그러나 살아남기!", href: "../minority/", color: "#b4e61f", cats: ["survival"], s2: true },
+    { key: "quiz", emoji: "⚡", title: "초성·상식 스피드 퀴즈", hook: "정답은 기본, 속도가 승부!", href: "../quiz/", color: "#2fb8ff", cats: ["team"], s2: true },
+    { key: "bomb", emoji: "💣", title: "시한폭탄 릴레이", hook: "터지기 전에 넘겨라!", href: "../bomb/", color: "#ff4b3e", cats: ["survival"], s2: true },
+    { key: "rocket-shout", emoji: "🚀", title: "함성 로켓 발사", hook: "함성 크기만큼 우리 조 로켓을 하늘로!", href: "../rocket-shout/", color: "#ff8a3d", cats: ["sensor", "team"], s2: true },
+    { key: "candles", emoji: "🕯️", title: "후~ 촛불 끄기", hook: "바람을 불어 촛불을 가장 먼저 모두 끄기!", href: "../candles/", color: "#ffb703", cats: ["sensor", "team"], s2: true },
+    { key: "tray", emoji: "🍽️", title: "쟁반 배달 레이스", hook: "폰을 기울여 물컵을 쏟지 않고 배달!", href: "../tray/", color: "#7fd6ff", cats: ["sensor", "team"], s2: true },
+    { key: "mugunghwa", emoji: "🌺", title: "무궁화 꽃이 피었습니다", hook: "초록일 때만 흔들어 전진, 빨강이면 멈춰!", href: "../mugunghwa/", color: "#ff5f8f", cats: ["sensor", "survival"], s2: true },
+    { key: "dalgona", emoji: "🍭", title: "달고나 뽑기", hook: "손가락으로 긁어 깨뜨리지 않고 모양 뽑기!", href: "../dalgona/", color: "#e8a33d", cats: ["survival"], s2: true },
+    { key: "nunchi", emoji: "🫣", title: "디지털 눈치게임", hook: "1부터 순서대로 — 동시에 누르면 함께 탈락!", href: "../nunchi/", color: "#9b8cff", cats: ["survival"], s2: true },
+    { key: "synchro", emoji: "⚡", title: "싱크로 탭", hook: "말 없이 같은 순간에 탭! 0.1초면 PERFECT SYNC!", href: "../synchro/", color: "#a78bfa", cats: ["team"], s2: true },
+    { key: "quiz-derby", emoji: "🏇", title: "퀴즈 경마", hook: "정답률 + 속도 보너스만큼 말이 달린다!", href: "../quiz-derby/", color: "#ffb020", cats: ["team"], s2: true },
+    { key: "yut", emoji: "🎲", title: "폰 윷놀이", hook: "폰을 휘둘러 윷을 던지고, 먼저 다 들여보내면 우승!", href: "../yut/", color: "#ff5e5b", cats: ["sensor", "team"], s2: true }
+  ];
+
+  var grid = document.getElementById("grid");
+  var html = "";
+  GAMES.forEach(function (g, i) {
+    var cats = g.cats.slice();
+    var catTags = cats.map(function (c) { return '<span class="cat-tag">' + CAT_NAME[c] + "</span>"; }).join("");
+    html += '<a class="card" href="' + g.href + '" data-cats="' + cats.join(" ") + (g.s2 ? " season2" : "") + '" style="--tc:' + g.color + '" title="' + g.title + ' — 시작하기">' +
+      '<div class="card-top"><span class="card-ico">' + g.emoji + '</span><span class="card-ttl">' + g.title + '</span>' +
+      (g.s2 ? '<span class="card-badge s2">시즌2</span>' : '<span class="card-badge">CLASSIC</span>') + '</div>' +
+      '<div class="card-hook">' + g.hook + '</div>' +
+      '<div class="card-foot"><span class="card-cats">' + catTags + '</span><span class="card-start">▶ START</span></div>' +
+      '</a>';
+  });
+  html += '<div class="empty" id="empty">이 카테고리에는 아직 게임이 없어요.</div>';
+  grid.innerHTML = html;
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("#tabs .tab"));
+  var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
+  var countEl = document.getElementById("tab-count");
+
+  function applyTab(cat) {
+    tabs.forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-cat") === cat); });
+    var shown = 0;
+    cards.forEach(function (c) {
+      var cats = (c.getAttribute("data-cats") || "").split(" ");
+      var show = (cat === "all") || cats.indexOf(cat) >= 0;
+      c.classList.toggle("hide", !show);
+      if (show) shown++;
+    });
+    countEl.textContent = shown + "종 표시 중";
+    document.getElementById("empty").classList.toggle("on", shown === 0);
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { applyTab(t.getAttribute("data-cat")); }); });
+  /* 주소 해시(#season2 등)로 바로 골라 볼 수 있게 */
+  var hash = (location.hash || "").replace("#", "");
+  if (hash && tabs.some(function (t) { return t.getAttribute("data-cat") === hash; })) applyTab(hash);
+
+  /* 상단 탭 숫자 자동 계산 */
+  tabs.forEach(function (t) {
+    var cat = t.getAttribute("data-cat");
+    var n = cat === "all" ? GAMES.length : GAMES.filter(function (g) { return g.cats.indexOf(cat) >= 0 || (cat === "season2" && g.s2); }).length;
+    var i = t.querySelector("i"); if (i) i.textContent = String(n);
+  });
+})();
+</script>
+</body>
+</html>
