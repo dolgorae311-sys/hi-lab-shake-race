@@ -299,7 +299,7 @@ h1, h2, h3, p { margin: 0; }
     boardId: "all", round: 1, next: 1, aliveCount: 0, alive: true, out: "", roundNums: {},
     pressedThisRound: false, myNumThisRound: null, pending: false, pendingAt: 0, pendingRound: -1,
     ended: false, endReason: "", finalNum: 0, survivor: null, outShown: false, winShown: false, teamShown: false,
-    wakeLock: null, lastPressAt: 0
+    wakeLock: null, lastPressAt: 0, lastSeenPrevRound: 0, claimSeenRound: 0
   };
   window.NUNCHI_PLAY = { state: P };
 
@@ -492,6 +492,7 @@ h1, h2, h3, p { margin: 0; }
     P.pressedThisRound = false; P.myNumThisRound = null; P.pending = false; P.pendingRound = -1;
     P.ended = false; P.endReason = ""; P.finalNum = 0; P.survivor = null;
     P.out = ""; P.outShown = false; P.winShown = false; P.teamShown = false;
+    P.lastSeenPrevRound = 0; P.claimSeenRound = 0; P._shownNum = null; P._shownRound = null;
     hideOverlays();
   }
 
@@ -540,6 +541,19 @@ h1, h2, h3, p { margin: 0; }
     P.out = (b.out && b.out[P.pid]) || "";
     P.ended = !!b.ended; P.endReason = b.endReason || ""; P.finalNum = num(b.finalNum); P.survivor = b.survivor || null;
 
+    /* 방금 끝난 라운드에서 내가 외친 숫자 알림 (라운드가 즉시 넘어가도 내 숫자를 보여 줌) */
+    var prevRound = num(b.prevRound);
+    var prevNums = b.prevRoundNums || {};
+    if (prevRound > P.lastSeenPrevRound) {
+      P.lastSeenPrevRound = prevRound;
+      var pnum = prevNums[P.pid];
+      if (pnum != null && P.claimSeenRound !== prevRound) {
+        P.claimSeenRound = prevRound;
+        toast("내 숫자 " + num(pnum) + "!", 2400);
+        Sound.claim(num(pnum)); vibrate([40]);
+      }
+    }
+
     $("#p-round").textContent = String(P.round);
     $("#p-next").textContent = String(P.next);
     $("#p-alive").textContent = String(P.aliveCount);
@@ -581,6 +595,7 @@ h1, h2, h3, p { margin: 0; }
 
     var hasNum = P.myNumThisRound != null;
     if (hasNum) {
+      P.claimSeenRound = P.round;
       $("#panel-btn").style.display = "none";
       $("#panel-num").classList.add("on");
       $("#pn-num").textContent = String(P.myNumThisRound);

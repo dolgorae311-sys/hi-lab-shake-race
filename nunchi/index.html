@@ -932,9 +932,14 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var b = { id: id, label: label, color: color, members: members.slice(), bmode: bmode,
       alive: {}, out: {}, pressed: {}, claimed: {}, next: 1, round: 1, lastT: null, cluster: [],
       log: [], ended: false, endReason: "", finalNum: 0, survivor: null, grace: null, lastEvent: null,
-      endedAt: 0, eventAt: {}, roundNums: {} };
+      endedAt: 0, eventAt: {}, roundNums: {}, prevRound: 0, prevRoundNums: {} };
     members.forEach(function (pid) { b.alive[pid] = 1; b.claimed[pid] = 0; });
     return b;
+  }
+  function advanceRound(b) {
+    /* 방금 끝난 라운드의 숫자를 보관(참가자 폰에 '내 숫자'를 보여 주기 위해) */
+    b.prevRound = b.round; b.prevRoundNums = b.roundNums || {};
+    b.round++; b.pressed = {}; b.lastT = null; b.cluster = []; b.grace = null; b.roundNums = {};
   }
   function pushLog(b, entry) {
     b.log.push(entry);
@@ -995,7 +1000,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (alive.length <= 1) { endBoard(b, alive.length === 1 ? "win" : "empty"); return; }
     var unp = alive.filter(function (p) { return !b.pressed[p]; });
     if (b.bmode === "team") {
-      if (unp.length === 0) { b.round++; b.pressed = {}; b.lastT = null; b.cluster = []; b.grace = null; b.roundNums = {}; }
+      if (unp.length === 0) { advanceRound(b); }
       else if (unp.length === 1) {
         if (!b.grace || b.grace.pid !== unp[0]) b.grace = { pid: unp[0], name: playerName(unp[0]), until: Math.round(now()) + GRACE_TEAM };
       } else b.grace = null;
@@ -1009,10 +1014,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       recordEvent(b, { type: "last", pid: lp, name: playerName(lp) });
       alive = Object.keys(b.alive);
       if (alive.length <= 1) { endBoard(b, alive.length === 1 ? "win" : "empty"); return; }
-      b.round++; b.pressed = {}; b.lastT = null; b.cluster = []; b.roundNums = {};
+      advanceRound(b);
       return;
     }
-    if (unp.length === 0) { b.round++; b.pressed = {}; b.lastT = null; b.cluster = []; b.roundNums = {}; }
+    if (unp.length === 0) { advanceRound(b); }
   }
 
   function endBoard(b, reason) {
@@ -1046,6 +1051,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         out: b.out, claimed: b.claimed, ended: b.ended, endReason: b.endReason, finalNum: b.finalNum,
         survivor: b.survivor, grace: b.grace ? { pid: b.grace.pid, name: b.grace.name, until: b.grace.until } : null,
         bumpNames: b.bumpNames || null, bumpNum: b.bumpNum || 0, roundNums: b.roundNums,
+        prevRound: b.prevRound, prevRoundNums: b.prevRoundNums,
         log: b.log.slice(-30)
       };
     });
@@ -1280,7 +1286,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       if (b.ended) break;
       if (b.round === roundNow) {
         var unp = Object.keys(b.alive).filter(function (p) { return !b.pressed[p]; });
-        if (!unp.length) { b.round++; b.pressed = {}; b.lastT = null; b.cluster = []; b.grace = null; b.roundNums = {}; }
+        if (!unp.length) { advanceRound(b); }
         else {
           for (var k = 0; k < unp.length; k++) {
             t += S.gapMs + 220;
