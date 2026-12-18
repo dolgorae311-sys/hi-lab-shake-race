@@ -372,7 +372,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div>
         <div class="brandmark">HI lab <span>· ROUND 08 · ROCKET SHOUT</span></div>
         <h1>함성 <b>로켓 발사</b></h1>
-        <p class="sub">폰에 대고 <b>함성을 질러</b> 우리 조 로켓을 하늘 높이 쏘아 올려요 🚀 소리 크기만큼 고도가 올라가고, 잡음은 무시! <b style="color:var(--hot)">구름 → 대기권 → 우주 → 달</b>을 지날 때마다 연출이 터집니다. 마이크를 못 쓰는 참가자는 화면 연타로 연료를 채워요!</p>
+        <p class="sub">폰에 대고 <b>함성을 질러</b> 우리 조 로켓을 하늘 높이 쏘아 올려요 🚀 소리 크기만큼 고도가 올라가고, 잡음은 무시! <b style="color:var(--hot)">구름 → 대기권 → 우주 → 달</b>을 지날 때마다 연출이 터집니다. <b>이 게임은 마이크 전용</b> — 참가자는 모두 마이크를 켜고 소리를 질러야 합니다!</p>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
         <span class="conn-chip" id="conn-chip"><i></i><span id="conn-txt">Firebase 확인 중…</span></span>
@@ -420,7 +420,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div class="card">
         <h2><b>3</b> 규칙 · 점수</h2>
         <div class="rules">
-          <div><i>①</i><span>참가자는 QR로 접속해 이름·조를 고르고 <b>마이크 허용</b>(또는 화면 연타)으로 준비!</span></div>
+          <div><i>①</i><span>참가자는 QR로 접속해 이름·조를 고르고 <b>마이크 허용</b>으로 준비! (마이크가 없거나 거부하면 참여할 수 없어요)</span></div>
           <div><i>②</i><span>시작하면 폰에 대고 <b>함성</b>을 질러요. 일정 크기 이하 잡음은 무시!</span></div>
           <div><i>③</i><span>한 사람이 <b>1초에 올릴 수 있는 양</b>은 정해져 있어 혼자 독점할 수 없어요.</span></div>
           <div><i>④</i><span>진행 화면 효과음은 진행 중 <b>자동으로 줄여</b> 스피커 소리가 점수에 섞이지 않게 해요.</span></div>
@@ -528,7 +528,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           <div class="solo-lanes" id="solo-lanes"></div>
         </div>
         <div class="solo-ctrl">
-          <button class="solo-shout" id="solo-shout">🎤 함성 지르기! (누르고 있기 / Space)</button>
+          <div class="solo-shout" id="solo-shout">🎤 마이크에 대고 함성을 질러 보세요!</div>
           <div class="solo-meter">
             <div class="bar"><i id="solo-bar"></i></div>
             <span><span>내 음량</span><b id="solo-vol">0%</b></span>
@@ -554,7 +554,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         </div>
         <div class="side-card">
           <h4>이렇게 해요</h4>
-          <div class="round-note">큰 버튼을 <b>꾹 누르고 있으면</b> 함성 게이지가 차오르며 로켓이 올라가요.<br>실제 수업에서는 참가자 폰 마이크로 점수를 잽니다.</div>
+          <div class="round-note">이 컴퓨터(노트북)의 <b>마이크</b>에 대고 소리를 질러 보세요. 실제 폰 참가자와 똑같이 음량으로 점수를 냅니다.<br>마이크 권한을 허용해야 시작할 수 있어요.</div>
         </div>
       </div>
     </div>
@@ -931,7 +931,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         $("#btn-start").textContent = list.length ? "🚀 함성 로켓 발사 시작 (" + list.length + "명)" : "🚀 함성 로켓 발사 시작";
         $("#btn-start").disabled = list.length === 0;
         $("#lobby-hint").textContent = list.length
-          ? ("참가자 " + list.length + "명 · 마이크 준비 " + ready + "명 · 화면 연타 " + list.filter(function (p) { return p.input === "tap"; }).length + "명")
+          ? ("참가자 " + list.length + "명 · 마이크 준비 " + ready + "명" + (ready < list.length ? (" · 아직 마이크를 안 켠 사람 " + (list.length - ready) + "명") : ""))
           : "참가자가 조를 고르면 조별로 모아 보여 드려요.";
       } catch (e) {}
       lobbyTimer = setTimeout(loop, 800);
@@ -1356,15 +1356,47 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   /* ---------- 1인 체험 ---------- */
   var SOLO = {
     active: false, phase: "idle", startAt: 0, endAt: 0, duration: 12,
-    lanes: [], power: {}, peak: {}, vol: 0, held: false, raf: 0, lastF: 0, log: {}
+    lanes: [], power: {}, peak: {}, vol: 0, raf: 0, lastF: 0, log: {},
+    micStream: null, micCtx: null, micAnalyser: null, micBuf: null, micStarting: false, micError: ""
   };
   window.ROCKET_HOST.solo = SOLO;
+  function soloGetMic() {
+    return new Promise(function (resolve, reject) {
+      if (SOLO.micAnalyser && SOLO.micStream) { resolve(true); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { reject(new Error("no media")); return; }
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+        .then(function (stream) {
+          SOLO.micStream = stream;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          SOLO.micCtx = new AC();
+          if (SOLO.micCtx.state === "suspended") { try { SOLO.micCtx.resume(); } catch (e) {} }
+          var src = SOLO.micCtx.createMediaStreamSource(stream);
+          SOLO.micAnalyser = SOLO.micCtx.createAnalyser();
+          SOLO.micAnalyser.fftSize = 1024; SOLO.micAnalyser.smoothingTimeConstant = 0.35;
+          src.connect(SOLO.micAnalyser);
+          SOLO.micBuf = new Uint8Array(SOLO.micAnalyser.fftSize);
+          resolve(true);
+        }).catch(reject);
+    });
+  }
+  function soloStopMic() {
+    try { if (SOLO.micStream) SOLO.micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    SOLO.micStream = null; SOLO.micAnalyser = null; SOLO.micBuf = null; SOLO.micCtx = null;
+  }
+  function soloReadVol() {
+    if (!SOLO.micAnalyser || !SOLO.micBuf) return 0;
+    SOLO.micAnalyser.getByteTimeDomainData(SOLO.micBuf);
+    var sum = 0;
+    for (var i = 0; i < SOLO.micBuf.length; i++) { var x = (SOLO.micBuf[i] - 128) / 128; sum += x * x; }
+    var rms = Math.sqrt(sum / SOLO.micBuf.length);
+    return clamp((rms - 0.035) / 0.28, 0, 1);
+  }
   function soloBuild() {
     SOLO.duration = 12;
     SOLO.startAt = Date.now() + 3400;
     SOLO.endAt = SOLO.startAt + SOLO.duration * 1000;
     SOLO.power = { me: 0, b1: 0, b2: 0 }; SOLO.peak = { me: 0, b1: 0, b2: 0 };
-    SOLO.vol = 0; SOLO.held = false;
+    SOLO.vol = 0;
     var names = BOT_NAMES.slice().sort(function () { return Math.random() - .5; });
     SOLO.lanes = [
       { id: "me", name: "나", color: "#ff7a30", me: true },
@@ -1381,53 +1413,65 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function soloStart() {
     Sound.init(); Sound.click();
-    SOLO.active = true; SOLO.phase = "play";
-    $("#solo-result").classList.remove("on");
+    if (SOLO.micStarting) return;
+    SOLO.micStarting = true;
     document.body.setAttribute("data-phase", "solo");
     go("solo");
-    soloBuild();
-    SOLO.lastF = Date.now();
-    cancelAnimationFrame(SOLO.raf);
-    (function loop() {
-      if (!SOLO.active) return;
-      SOLO.raf = requestAnimationFrame(loop);
-      var t = Date.now();
-      var dt = clamp((t - SOLO.lastF) / 1000, 0.001, 0.15);
-      SOLO.lastF = t;
-      if (SOLO.phase !== "play") return;
-      var elapsed = clamp((t - SOLO.startAt) / 1000, 0, SOLO.duration);
-      if (t >= SOLO.endAt) { soloFinish(); return; }
-      if (t >= SOLO.startAt) {
-        /* 내 음량: 버튼을 누르고 있으면 차오름 */
-        var target = SOLO.held ? 1 : 0;
-        SOLO.vol += (target - SOLO.vol) * Math.min(1, dt * (SOLO.held ? 9 : 12));
-        SOLO.power.me = Math.min(num(SOLO.power.me) + SOLO.vol * dt, elapsed);
-        SOLO.peak.me = Math.max(num(SOLO.peak.me), SOLO.vol);
+    $("#solo-stats").innerHTML = "🎤 마이크를 켜는 중…";
+    SOLO.power = { me: 0, b1: 0, b2: 0 }; SOLO.peak = { me: 0, b1: 0, b2: 0 };
+    $("#solo-bar").style.width = "0%"; $("#solo-vol").textContent = "0%";
+    soloGetMic().then(function () {
+      SOLO.micStarting = false; SOLO.micError = "";
+      SOLO.active = true; SOLO.phase = "play";
+      $("#solo-result").classList.remove("on");
+      go("solo");
+      soloBuild();
+      SOLO.lastF = Date.now();
+      cancelAnimationFrame(SOLO.raf);
+      (function loop() {
+        if (!SOLO.active) return;
+        SOLO.raf = requestAnimationFrame(loop);
+        var t = Date.now();
+        var dt = clamp((t - SOLO.lastF) / 1000, 0.001, 0.15);
+        SOLO.lastF = t;
+        if (SOLO.phase !== "play") return;
+        var elapsed = clamp((t - SOLO.startAt) / 1000, 0, SOLO.duration);
+        if (t >= SOLO.endAt) { soloFinish(); return; }
+        if (t >= SOLO.startAt) {
+          /* 내 음량: 이 컴퓨터의 마이크로 실제 함성 크기를 잰다 (대체 조작 없음) */
+          var target = soloReadVol();
+          SOLO.vol += (target - SOLO.vol) * Math.min(1, dt * 16);
+          SOLO.power.me = Math.min(num(SOLO.power.me) + SOLO.vol * dt, elapsed);
+          SOLO.peak.me = Math.max(num(SOLO.peak.me), SOLO.vol);
+          SOLO.lanes.forEach(function (l) {
+            if (l.me) return;
+            var v = clamp(l.skill * (0.78 + 0.28 * Math.sin(elapsed * 1.9 + l.ph)), 0, 1);
+            SOLO.power[l.id] = Math.min(num(SOLO.power[l.id]) + v * dt, elapsed);
+            SOLO.peak[l.id] = Math.max(num(SOLO.peak[l.id]), v);
+          });
+        }
         SOLO.lanes.forEach(function (l) {
-          if (l.me) return;
-          var v = clamp(l.skill * (0.78 + 0.28 * Math.sin(elapsed * 1.9 + l.ph)), 0, 1);
-          SOLO.power[l.id] = Math.min(num(SOLO.power[l.id]) + v * dt, elapsed);
-          SOLO.peak[l.id] = Math.max(num(SOLO.peak[l.id]), v);
+          var p = clamp(num(SOLO.power[l.id]) / SOLO.duration, 0, 1);
+          var el = $('.solo-lane[data-sl="' + l.id + '"]');
+          if (!el) return;
+          el.style.setProperty("--p", String(p));
+          var a = el.querySelector("[data-sl-alt]");
+          if (a) a.textContent = fmtM(p * MAX_M);
         });
-      }
-      SOLO.lanes.forEach(function (l) {
-        var p = clamp(num(SOLO.power[l.id]) / SOLO.duration, 0, 1);
-        var el = $('.solo-lane[data-sl="' + l.id + '"]');
-        if (!el) return;
-        el.style.setProperty("--p", String(p));
-        var a = el.querySelector("[data-sl-alt]");
-        if (a) a.textContent = fmtM(p * MAX_M);
-      });
-      var vp = Math.round(clamp(SOLO.vol, 0, 1) * 100);
-      $("#solo-bar").style.width = vp + "%";
-      $("#solo-vol").textContent = vp + "%";
-      var left = Math.max(0, Math.ceil((SOLO.endAt - t) / 1000));
-      $("#solo-stats").innerHTML = "남은 시간 <b>" + (t < SOLO.startAt ? "준비…" : left + "초") + "</b> · 내 고도 <b>" + fmtM(clamp(num(SOLO.power.me) / SOLO.duration, 0, 1) * MAX_M) + "</b> · 최고 음량 <b>" + Math.round(num(SOLO.peak.me) * 100) + "%</b>";
-    })();
+        var vp = Math.round(clamp(SOLO.vol, 0, 1) * 100);
+        $("#solo-bar").style.width = vp + "%";
+        $("#solo-vol").textContent = vp + "%";
+        var left = Math.max(0, Math.ceil((SOLO.endAt - t) / 1000));
+        $("#solo-stats").innerHTML = "남은 시간 <b>" + (t < SOLO.startAt ? "준비…" : left + "초") + "</b> · 내 고도 <b>" + fmtM(clamp(num(SOLO.power.me) / SOLO.duration, 0, 1) * MAX_M) + "</b> · 최고 음량 <b>" + Math.round(num(SOLO.peak.me) * 100) + "%</b>";
+      })();
+    }).catch(function () {
+      SOLO.micStarting = false; SOLO.micError = "denied"; SOLO.active = false; SOLO.phase = "idle";
+      $("#solo-stats").innerHTML = "🎤 <b>마이크를 켜야 1인 체험을 할 수 있어요!</b><br>주소창의 마이크 아이콘을 '허용'으로 바꾸고 [📱 1인 체험 해보기]를 다시 눌러 주세요.";
+      toast("마이크 권한이 필요해요! 브라우저 주소창의 마이크를 '허용'으로 바꾸고 다시 눌러 주세요.", 4600);
+    });
   }
   function soloFinish() {
     SOLO.phase = "done";
-    SOLO.held = false;
     Sound.setDuck(false);
     var rows = SOLO.lanes.map(function (l) {
       return { id: l.id, name: l.me ? "나" : l.name, alt: clamp(num(SOLO.power[l.id]) / SOLO.duration, 0, 1) * MAX_M, peak: num(SOLO.peak[l.id]) };
@@ -1436,7 +1480,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var myAlt = rows[myRank - 1].alt, myPeak = rows[myRank - 1].peak;
     $("#solo-res-trophy").textContent = myRank === 1 ? "🏆" : "🚀";
     $("#solo-res-title").textContent = myRank === 1 ? "1위! 달까지 닿았어요!" : myRank + "위 · 고도 " + fmtM(myAlt);
-    $("#solo-res-sub").textContent = "12초 동안 버튼을 누르고 있어 함성을 질렀어요. 내 최고 음량 " + Math.round(myPeak * 100) + "%";
+    $("#solo-res-sub").textContent = "12초 동안 마이크에 대고 함성을 질렀어요. 내 최고 음량 " + Math.round(myPeak * 100) + "%";
     $("#solo-res-stats").innerHTML = rows.map(function (r) {
       return '<div class="stat"><b>' + fmtM(r.alt) + '</b><span>' + SR.esc(r.name) + ' · ' + Math.round(r.peak * 100) + '%</span></div>';
     }).join("");
@@ -1445,8 +1489,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     confetti(window.innerWidth / 2, window.innerHeight * .34, 110);
   }
   function soloExit() {
-    SOLO.active = false; SOLO.phase = "idle"; SOLO.held = false;
+    SOLO.active = false; SOLO.phase = "idle";
     cancelAnimationFrame(SOLO.raf);
+    soloStopMic();
     $("#solo-result").classList.remove("on");
     Sound.setDuck(false);
     document.body.setAttribute("data-phase", "setup");
@@ -1537,17 +1582,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
 
     /* 1인 체험: 함성 버튼 (누르고 있기) */
+    /* 1인 체험: 마이크 전용 (화면 버튼/키보드 대체 조작 없음) */
     var shout = $("#solo-shout");
-    function down(e) { if (e) e.preventDefault(); if (!SOLO.active || SOLO.phase !== "play") return; SOLO.held = true; shout.classList.add("on"); Sound.init(); }
-    function up() { SOLO.held = false; shout.classList.remove("on"); }
-    shout.addEventListener("pointerdown", down);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    shout.addEventListener("click", function () { if (SOLO.active === false && SOLO.micError === "denied") soloStart(); });
 
     document.addEventListener("keydown", function (e) {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
       if (SOLO.active) {
-        if (e.code === "Space" || e.key === " ") { e.preventDefault(); if (!e.repeat) down(); }
         if (e.key === "Escape") soloExit();
         return;
       }
@@ -1564,9 +1605,6 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         else document.exitFullscreen && document.exitFullscreen();
       } else if (e.key === "Escape") hideErr();
     });
-    document.addEventListener("keyup", function (e) {
-      if (SOLO.active && (e.code === "Space" || e.key === " ")) { e.preventDefault(); up(); }
-    });
   }
 
   bind();
@@ -1582,7 +1620,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   renderSetup();
   setConn(!!SR.getDbUrl());
   if (SR.getDbUrl()) probeOnce().then(function (r) { S.offset = r.offset; setConn(true); }).catch(function () { setConn(false); });
-  if (new URLSearchParams(location.search).get("try") === "1") setTimeout(soloStart, 80);
+  if (new URLSearchParams(location.search).get("try") === "1") setTimeout(function () { soloStart(); }, 80);
 })();
 </script>
 </body>

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#08120c">
+<title>무궁화 꽃이 피었습니다 · 참가자</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+               "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  color: var(--ink); background: var(--bg); letter-spacing: -.015em;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+:root {
+  --ink: #f8f5ef; --muted: #b7bdb2; --dim: #838b7f;
+  --line: rgba(255,255,255,.13); --card: rgba(255,255,255,.06); --card2: rgba(255,255,255,.1);
+  --accent: #ff7a30; --accent-2: #ffb057; --accent-ink: #2a1000;
+  --hot: #55e39a; --green: #55e39a; --red: #ff5d73; --gold: #ffd166; --sky: #7fd6ff; --violet: #b58cff;
+  --bg: #08120c; --bg2: #12241a; --glow: rgba(85,227,154,.24);
+  --tc: #55e39a;
+}
+#app { position: fixed; inset: 0; display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 70% at 50% -10%, var(--glow), transparent 58%),
+    radial-gradient(80% 60% at 50% 112%, rgba(255,122,48,.1), transparent 60%),
+    linear-gradient(180deg, var(--bg2) 0%, var(--bg) 62%, #030806 100%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: manipulation; }
+.view { position: absolute; inset: 0; display: none; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px); }
+.view.on { display: flex; animation: fade .28s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(10px); } to { transform: none; opacity: 1; } }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+input { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.brand { display: flex; align-items: center; gap: .45rem; font-size: .68rem; font-weight: 850;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--hot); }
+.brand span { color: var(--dim); letter-spacing: .18em; }
+.room-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border-radius: 99px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line); font-size: .72rem; color: var(--muted); font-weight: 700; }
+.room-chip b { color: var(--ink); letter-spacing: .12em; font-weight: 900; }
+
+/* 입장 */
+#v-join { justify-content: center; gap: .9rem; overflow-y: auto; }
+.join-head { display: flex; flex-direction: column; gap: .55rem; }
+.join-head h1 { font-size: 1.95rem; font-weight: 900; letter-spacing: -.05em; line-height: 1.08; }
+.join-head h1 b { color: var(--hot); }
+.join-head p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.emoji-row { display: flex; justify-content: center; gap: .5rem; font-size: 1.5rem; padding: .2rem 0; }
+.emoji-row span { animation: bob 1.6s ease-in-out infinite; }
+.emoji-row span:nth-child(2) { animation-delay: .2s; } .emoji-row span:nth-child(3) { animation-delay: .4s; }
+@keyframes bob { 50% { transform: translateY(-5px) rotate(6deg); } }
+.field { display: flex; flex-direction: column; gap: .45rem; }
+.field > label { font-size: .74rem; font-weight: 850; color: var(--muted); letter-spacing: .05em; }
+.inp { width: 100%; padding: .95rem 1rem; border-radius: .9rem; background: rgba(0,0,0,.32);
+  border: 1px solid var(--line); font-size: 1.05rem; font-weight: 750; }
+.inp:focus { outline: none; border-color: rgba(85,227,154,.7); box-shadow: 0 0 0 3px rgba(85,227,154,.15); }
+.inp.code { text-align: center; letter-spacing: .4em; font-size: 1.5rem; font-weight: 900; text-transform: uppercase; }
+.teams { display: flex; flex-wrap: wrap; gap: .45rem; }
+.team-btn { padding: .62rem .9rem; border-radius: .8rem; border: 1.5px solid var(--line);
+  background: rgba(255,255,255,.05); font-size: .86rem; font-weight: 800; color: var(--muted);
+  transition: all .15s ease; }
+.team-btn.on { color: #100b06; border-color: transparent; font-weight: 900; }
+.btn-big { width: 100%; padding: 1.05rem; border-radius: 1rem; font-size: 1.05rem; font-weight: 900;
+  background: linear-gradient(180deg, var(--accent), #e85c14); color: var(--accent-ink);
+  box-shadow: 0 .7rem 2rem -.7rem rgba(255,122,48,.9), inset 0 1px 0 rgba(255,255,255,.4); }
+.btn-big:active { transform: scale(.98); }
+.btn-big.ghost { background: rgba(255,255,255,.08); color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
+.btn-big[disabled] { opacity: .5; pointer-events: none; }
+.tiny { font-size: .74rem; color: var(--dim); line-height: 1.55; text-align: center; font-weight: 650; }
+#join-err { color: #ff8098; font-size: .8rem; font-weight: 800; min-height: 1.2em; text-align: center; }
+
+/* 대기 · 권한 */
+#v-wait { justify-content: center; align-items: center; gap: 1rem; text-align: center; overflow-y: auto; }
+.wait-ring { width: 5.4rem; height: 5.4rem; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  border: 1px solid var(--line); animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(85,227,154,.32); } 50% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(85,227,154,0); } }
+#v-wait h2 { font-size: 1.3rem; font-weight: 900; letter-spacing: -.03em; }
+#v-wait p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.who { display: flex; align-items: center; gap: .5rem; padding: .55rem .9rem; border-radius: 99px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line); font-size: .84rem; font-weight: 800; }
+.who i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--tc); box-shadow: 0 0 10px var(--tc); }
+.chip-line { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+.mini-chip { padding: .32rem .65rem; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid var(--line);
+  font-size: .72rem; font-weight: 800; color: var(--muted); }
+.perm-box { width: 100%; max-width: 24rem; display: flex; flex-direction: column; gap: .55rem; }
+.perm-box .btn-big { padding: 1.15rem 1rem; font-size: 1.12rem; }
+.perm-box .btn-fallback { padding: .85rem .9rem; border-radius: .95rem; font-weight: 850; font-size: .9rem;
+  background: rgba(255,255,255,.07); border: 1px solid var(--line); color: var(--muted); }
+.perm-status { font-size: .8rem; font-weight: 800; color: var(--green); min-height: 1.2em; }
+.perm-status.warn { color: var(--gold); }
+
+/* 진행 */
+#v-play { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); gap: .5rem; touch-action: manipulation; }
+#v-play.green { background: radial-gradient(120% 70% at 50% 0%, rgba(85,227,154,.36), transparent 62%); }
+#v-play.red { background: radial-gradient(120% 70% at 50% 0%, rgba(255,93,115,.5), transparent 66%); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; z-index: 3; }
+.who-mini { display: flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 800; color: var(--muted); min-width: 0; }
+.who-mini b { color: var(--ink); }
+.who-mini i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--tc); box-shadow: 0 0 8px var(--tc); flex: 0 0 auto; }
+.icon-btn { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: .6rem;
+  background: var(--card); border: 1px solid var(--line); font-size: .86rem; flex: 0 0 auto; }
+.dist-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .62rem; border-radius: 99px;
+  background: rgba(0,0,0,.3); border: 1px solid var(--line); font-size: .72rem; font-weight: 850; color: var(--muted); white-space: nowrap; }
+.dist-chip b { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 1.08em; }
+
+.state-face { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .5rem; }
+.state-emoji { font-size: 4.4rem; line-height: 1; filter: drop-shadow(0 0 24px rgba(255,255,255,.3)); }
+.state-big { font-size: 3.4rem; font-weight: 900; letter-spacing: -.05em; line-height: 1.05; }
+#v-play.green .state-big { color: #b9ffd7; text-shadow: 0 0 34px rgba(85,227,154,.8); }
+#v-play.red .state-big { color: #ffd0d8; text-shadow: 0 0 34px rgba(255,93,115,.9); }
+.state-sub { font-size: .95rem; font-weight: 800; color: var(--muted); line-height: 1.5; }
+#v-play.red .state-sub { color: #ffb3c0; }
+.grace-bar { width: 72%; max-width: 18rem; height: .42rem; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; }
+.grace-bar i { display: block; height: 100%; width: 100%; background: #ffd166; transform-origin: left center; }
+.grace-bar.on i { animation: graceRun .3s linear both; }
+@keyframes graceRun { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.my-progress { display: flex; flex-direction: column; gap: .35rem; }
+.pbar { height: .7rem; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #ffb057, #55e39a); transition: width .18s linear; }
+.pbar-txt { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 850; color: var(--muted); }
+.pbar-txt b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tap-hint { text-align: center; font-size: .78rem; font-weight: 800; color: var(--muted); min-height: 1.2em; }
+.vibrate-flash { position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: 0; background: rgba(255,93,115,.35); }
+.vibrate-flash.on { animation: vflash .45s ease both; }
+@keyframes vflash { 0% { opacity: 1; } 40% { opacity: .35; } 70% { opacity: .8; } 100% { opacity: 0; } }
+.countdown-big { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: rgba(4,10,7,.62);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); pointer-events: none; }
+.countdown-big.on { display: grid; }
+.countdown-big .num { font-size: 8rem; font-weight: 900; color: #fff; text-shadow: 0 0 60px rgba(85,227,154,.9); }
+.countdown-big .num.go { color: var(--hot); font-size: 5.5rem; }
+
+/* 탈락(관전) */
+#v-spec { background: linear-gradient(180deg, #1b1d1c, #0b0c0c); justify-content: center; align-items: center; gap: .9rem; text-align: center; }
+#v-spec .s-emoji { font-size: 4.4rem; filter: grayscale(1); }
+#v-spec h2 { font-size: 2rem; font-weight: 900; color: #c9cdc9; letter-spacing: -.04em; }
+#v-spec p { color: #8e948f; font-size: .9rem; line-height: 1.6; font-weight: 700; }
+.cheer-btn { margin-top: .4rem; padding: .95rem 1.5rem; border-radius: 99px; font-size: 1rem; font-weight: 900;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #d8dcd8; }
+.cheer-btn:active { transform: scale(.96); }
+.cheer-btn.on { animation: cheerPop .3s ease; }
+@keyframes cheerPop { 40% { transform: scale(1.12); } }
+
+/* 도착 */
+#v-arr { justify-content: center; align-items: center; gap: .9rem; text-align: center; }
+#v-arr .a-emoji { font-size: 4.6rem; }
+#v-arr h2 { font-size: 2rem; font-weight: 900; color: var(--gold); letter-spacing: -.04em; }
+#v-arr p { color: var(--muted); font-size: .9rem; line-height: 1.6; font-weight: 700; }
+
+/* 끝 */
+#v-done { justify-content: center; align-items: center; gap: 1rem; text-align: center; overflow-y: auto; }
+.done-card { width: 100%; max-width: 22rem; padding: 1.5rem 1.15rem; border-radius: 1.2rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.done-card .big { font-size: 2.6rem; }
+.done-card h2 { font-size: 1.15rem; font-weight: 900; }
+.done-card .score { font-size: 2.1rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+.done-card p { font-size: .84rem; color: var(--muted); line-height: 1.6; }
+#toast { position: fixed; left: 50%; bottom: 6.2rem; transform: translate(-50%, 1rem); z-index: 50;
+  background: rgba(20,26,22,.96); border: 1px solid var(--line); border-radius: .7rem; padding: .55rem .9rem;
+  font-size: .82rem; font-weight: 750; opacity: 0; pointer-events: none; transition: all .22s ease; max-width: 88vw; text-align: center; }
+#toast.on { opacity: 1; transform: translate(-50%,0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 입장 -->
+  <section id="v-join" class="view on">
+    <div class="join-head">
+      <div class="brand">HI lab <span>· MU GUNG HWA</span></div>
+      <h1>무궁화 <b>꽃이 피었습니다</b></h1>
+      <p>술래가 <b style="color:var(--green)">뒤돌아 있을 때만</b> 폰을 흔들어 전진! 술래가 <b style="color:#ff8499">돌아보면</b> 0.3초 안에 멈춰야 해요 🌺</p>
+      <div class="emoji-row"><span>🌺</span><span>🏃</span><span>🧍</span></div>
+    </div>
+    <div class="field" id="room-field" style="display:none">
+      <label>방 코드</label>
+      <input class="inp code" id="inp-room" inputmode="text" maxlength="4" placeholder="ABCD" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>내 이름</label>
+      <input class="inp" id="inp-name" maxlength="8" placeholder="이름을 적어 주세요" autocomplete="off">
+    </div>
+    <div class="field" id="team-field">
+      <label>우리 조</label>
+      <div class="teams" id="team-picks"></div>
+    </div>
+    <div id="join-err"></div>
+    <button class="btn-big" id="btn-join">🌺 무궁화 참가하기</button>
+    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>흔들기 센서가 없거나 거부해도 화면 연타로 참여할 수 있어요!</p>
+  </section>
+
+  <!-- 대기 · 센서 권한 -->
+  <section id="v-wait" class="view">
+    <div class="wait-ring">🌺</div>
+    <div class="brand">HI lab <span>· READY</span></div>
+    <h2 id="wait-title">흔들기 센서를 켜고 준비하세요</h2>
+    <p id="wait-msg">아래 버튼을 눌러 흔들기 센서 사용을 허용해 주세요.<br>술래가 뒤돌면 폰을 흔들어 전진! 돌아보면 멈춰!</p>
+    <div class="who" id="wait-who"><i></i><span>나</span></div>
+    <div class="perm-box" id="perm-box">
+      <button class="btn-big" id="btn-shake">📳 흔들기 센서 켜고 참여 시작</button>
+      <button class="btn-fallback" id="btn-tap">👆 화면 연타로 참여</button>
+      <div class="perm-status" id="perm-status"></div>
+    </div>
+    <div class="chip-line" id="wait-chips"></div>
+  </section>
+
+  <!-- 진행 -->
+  <section id="v-play" class="view green">
+    <div class="topbar">
+      <div class="who-mini" id="play-who"><i></i><b id="play-name">나</b><span style="color:var(--dim)">·</span><span id="play-team">개인</span></div>
+      <div style="display:flex;gap:.35rem;align-items:center">
+        <span class="dist-chip">🏃 <b id="p-dist">0</b> / <span id="p-goal">35</span>m</span>
+        <span class="room-chip">방 <b id="room-code2">----</b></span>
+        <button class="icon-btn" id="btn-sound">🔊</button>
+      </div>
+    </div>
+
+    <div class="state-face">
+      <div class="state-emoji" id="state-emoji">🌺</div>
+      <div class="state-big" id="state-big">흔들어!</div>
+      <div class="state-sub" id="state-sub">폰을 흔들어 전진!</div>
+      <div class="grace-bar" id="grace-bar"><i></i></div>
+    </div>
+
+    <div class="my-progress">
+      <div class="pbar"><i id="pbar"></i></div>
+      <div class="pbar-txt"><span id="pbar-l">출발선</span><span><b id="pbar-txt">0%</b> · <span id="pbar-right">결승선까지 <b id="p-remain">35</b>m</span></span></div>
+    </div>
+    <div class="tap-hint" id="tap-hint">초록일 때 폰을 흔들면 한 칸씩 전진!</div>
+  </section>
+
+  <!-- 탈락(관전) -->
+  <section id="v-spec" class="view">
+    <div class="s-emoji">😵</div>
+    <h2>탈락!</h2>
+    <p id="spec-msg">술래가 돌아본 뒤에도 움직였어요.<br>회색 관전 화면에서 우리 조를 응원해요 📣</p>
+    <div class="chip-line" id="spec-chips"></div>
+    <button class="cheer-btn" id="btn-cheer">📣 응원 보내기!</button>
+  </section>
+
+  <!-- 도착 -->
+  <section id="v-arr" class="view">
+    <div class="a-emoji">🎉</div>
+    <h2>결승선 통과!</h2>
+    <p id="arr-msg">결승선을 통과했어요!<br>결과는 진행자 화면에서 발표됩니다.</p>
+    <div class="chip-line" id="arr-chips"></div>
+  </section>
+
+  <!-- 끝 -->
+  <section id="v-done" class="view">
+    <div class="done-card">
+      <div class="big" id="done-emoji">🌺</div>
+      <h2 id="done-title">경기 종료!</h2>
+      <div class="score" id="done-score">—</div>
+      <p id="done-sub">결과는 진행자 화면에서 발표됩니다.</p>
+      <div class="chip-line" id="done-chips"></div>
+    </div>
+  </section>
+</div>
+
+<div class="vibrate-flash" id="vflash"></div>
+<div class="countdown-big" id="countdown"><div class="num" id="cd-num">3</div></div>
+<div id="toast"></div>
+
+<script src="../config.js"></script>
+<script src="../session.js" data-game="mugunghwa"></script>
+<script>
+(function () {
+  "use strict";
+  var SR = window.SR;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var Q = new URLSearchParams(location.search);
+
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
+  var STEP_CD = 400;       /* 전진 1칸 쿨다운(ms) */
+  var GRACE = 300;         /* 빨강 전환 후 유예(ms) */
+
+  var P = {
+    room: (Q.get("room") || "").trim().toUpperCase(),
+    pid: "", name: "", team: 0, joinedAt: 0,
+    meta: null, phase: "join", joined: false,
+    sound: true, offset: 0, doneShown: false,
+    input: "", shakeSeen: false, lastShake: 0, lastAxis: { x: 0, y: 0, z: 0 }, hasAxis: false,
+    dist: 0, goal: 35, out: false, arrived: false, arrAt: 0,
+    matchId: -1, catchMode: "out", timing: "auto", startAt: 0,
+    shState: "green", shSeq: -1, redSeenAt: 0, lastStep: 0, cdLast: "",
+    wakeLock: null, dirty: false, lastSent: 0, sending: false
+  };
+  window.MUGUNGHWA_PLAY = { state: P };
+
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function now() { return Date.now() + P.offset; }
+  function colorOf(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
+  function esc(s) { return SR.esc(s); }
+  function toast(msg, ms) {
+    var el = $("#toast"); el.textContent = msg; el.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2200);
+  }
+  function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+
+  var Sound = {
+    ctx: null, master: null,
+    init: function () {
+      try {
+        if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC(); this.master = this.ctx.createGain();
+        this.master.gain.value = P.sound ? .8 : .0001; this.master.connect(this.ctx.destination);
+      } catch (e) { this.ctx = null; }
+    },
+    setOn: function (on) {
+      P.sound = !!on; SR.ls.set("mugunghwa.sound", P.sound ? "1" : "0");
+      if (this.master) this.master.gain.value = P.sound ? .8 : .0001;
+      var b = $("#btn-sound"); if (b) b.textContent = P.sound ? "🔊" : "🔇";
+    },
+    tone: function (freq, dur, opt) {
+      if (!this.ctx || !this.master) return;
+      opt = opt || {};
+      var t = this.ctx.currentTime + (opt.delay || 0);
+      var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = opt.type || "sine"; o.frequency.setValueAtTime(freq, t);
+      if (opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t + dur);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(opt.gain == null ? .12 : opt.gain, t + .012);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + .03);
+    },
+    click: function () { this.tone(540, .06, { gain: .08 }); },
+    tick: function () { this.tone(660, .07, { type: "square", gain: .05 }); },
+    go: function () { this.tone(520, .18, { type: "triangle", gain: .14, to: 1040 }); },
+    green: function () { this.tone(523, .13, { type: "triangle", gain: .1 }); this.tone(784, .16, { type: "triangle", gain: .1, delay: .1 }); },
+    red: function () { this.tone(420, .14, { type: "square", gain: .13 }); this.tone(310, .24, { type: "square", gain: .14, delay: .12 }); },
+    caught: function () { this.tone(260, .3, { type: "sawtooth", gain: .12, to: 90 }); },
+    arrive: function () { this.tone(784, .16, { type: "triangle", gain: .13 }); this.tone(1174, .24, { type: "triangle", gain: .1, delay: .08 }); },
+    win: function () { this.tone(784, .25, { type: "triangle", gain: .13 }); this.tone(1174, .3, { type: "triangle", gain: .1, delay: .1 }); }
+  };
+
+  function view(name) {
+    ["join", "wait", "play", "spec", "arr", "done"].forEach(function (k) {
+      var el = $("#v-" + k); if (el) el.classList.toggle("on", k === name);
+    });
+    var ae = document.activeElement;
+    if (ae && /INPUT|TEXTAREA/.test(ae.tagName) && ae.blur) ae.blur();
+  }
+  function inGameView() { return !!document.querySelector("#v-play.on, #v-spec.on, #v-arr.on"); }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator && !P.wakeLock) {
+        P.wakeLock = await navigator.wakeLock.request("screen");
+        P.wakeLock.addEventListener("release", function () { P.wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  function releaseWakeLock() {
+    try { if (P.wakeLock) { P.wakeLock.release(); P.wakeLock = null; } } catch (e) {}
+  }
+
+  function pidForRoom(room) {
+    var k = SR.LS.pid + room;
+    var v = SR.ls.get(k, "");
+    if (!v) { v = SR.uid(8); SR.ls.set(k, v); }
+    return v;
+  }
+  async function loadMetaOnce() {
+    try { return await SR.dbGet(SR.roomPath(P.room, "meta")); } catch (e) { return null; }
+  }
+
+  function buildTeams(m) {
+    var box = $("#team-picks");
+    if (!box) return;
+    if (!m || m.mode !== "team") { $("#team-field").style.display = "none"; box.innerHTML = ""; return; }
+    $("#team-field").style.display = "";
+    var teams = m.teams || [];
+    var html = "";
+    for (var i = 0; i < num(m.teamCount || teams.length); i++) {
+      html += '<button class="team-btn" data-team="' + i + '" style="border-color:' + colorOf(i) + '66">' + esc(teams[i] || ((i + 1) + "조")) + '</button>';
+    }
+    box.innerHTML = html;
+    $$("#team-picks .team-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        P.team = num(b.getAttribute("data-team"));
+        $$("#team-picks .team-btn").forEach(function (x) {
+          var on = num(x.getAttribute("data-team")) === P.team;
+          x.classList.toggle("on", on);
+          x.style.background = on ? colorOf(P.team) : "rgba(255,255,255,.05)";
+        });
+      });
+    });
+  }
+
+  async function beginJoin() {
+    Sound.init();
+    var room = P.room;
+    if (!room) {
+      room = ($("#inp-room").value || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{4}$/.test(room)) { $("#join-err").textContent = "방 코드 4자리를 확인해 주세요."; return; }
+      P.room = room;
+    }
+    var nm = ($("#inp-name").value || "").trim().slice(0, 8);
+    if (!nm) { $("#join-err").textContent = "이름을 적어 주세요."; return; }
+    $("#join-err").textContent = "";
+    $("#btn-join").disabled = true;
+    $("#btn-join").textContent = "들어가는 중…";
+    var meta = await loadMetaOnce();
+    if (!meta) {
+      $("#join-err").textContent = "방을 찾지 못했어요. 방 코드를 확인하거나 진행자에게 물어봐 주세요.";
+      $("#btn-join").disabled = false; $("#btn-join").textContent = "🌺 무궁화 참가하기";
+      return;
+    }
+    P.meta = meta;
+    P.name = nm; SR.ls.set("mugunghwa.name", nm);
+    P.pid = pidForRoom(P.room);
+    P.joinedAt = Date.now();
+    if (meta.mode === "team") P.team = clamp(num(P.team), 0, Math.max(0, num(meta.teamCount) - 1));
+    else P.team = 0;
+    try {
+      await SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), {
+        name: P.name, team: P.team, joinedAt: P.joinedAt, seen: Date.now(), input: ""
+      });
+    } catch (e) {
+      $("#join-err").textContent = SR.errorText(e);
+      $("#btn-join").disabled = false; $("#btn-join").textContent = "🌺 무궁화 참가하기";
+      return;
+    }
+    P.joined = true;
+    $(".btn-big#btn-join").disabled = false; $("#btn-join").textContent = "🌺 무궁화 참가하기";
+    await applyMeta(meta);
+  }
+
+  function paintWho() {
+    var who = $("#play-who"), nm = $("#play-name"), tm = $("#play-team");
+    if (nm) nm.textContent = P.name || "나";
+    if (tm) tm.textContent = (P.meta && P.meta.mode === "team")
+      ? ((P.meta.teams && P.meta.teams[P.team]) || ((P.team + 1) + "조")) : "개인전";
+    if (who) who.style.setProperty("--tc", colorOf(P.team));
+  }
+
+  function teamTxt() {
+    return (P.meta && P.meta.mode === "team")
+      ? ((P.meta.teams && P.meta.teams[P.team]) || ((P.team + 1) + "조")) : "개인전";
+  }
+
+  function showWait(msg) {
+    paintWho();
+    P.phase = "wait";
+    view("wait");
+    $("#wait-who").style.setProperty("--tc", colorOf(P.team));
+    $("#wait-who").innerHTML = '<i></i><span>' + esc(P.name) + " · " + esc(teamTxt()) + '</span>';
+    $("#wait-chips").innerHTML =
+      '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
+      '<span class="mini-chip">결승선 ' + (num(P.meta && P.meta.distance) || 35) + 'm</span>' +
+      '<span class="mini-chip">' + ((P.meta && P.meta.timing === "manual") ? "수동 진행" : "자동 진행") + '</span>' +
+      '<span class="mini-chip">' + ((P.meta && P.meta.catchMode === "restart") ? "걸리면 출발선으로" : "걸리면 탈락") + '</span>';
+    if (msg) $("#wait-msg").innerHTML = msg;
+    refreshPermUI();
+  }
+
+  function refreshPermUI() {
+    var st = $("#perm-status");
+    if (!st) return;
+    if (P.input === "shake") {
+      $("#btn-shake").textContent = "✅ 흔들기 센서 준비 완료!";
+      $("#btn-shake").disabled = true;
+      $("#btn-tap").style.display = "none";
+      st.className = "perm-status";
+      st.textContent = "흔들기 센서로 참여합니다. 술래가 뒤돌면 폰을 흔들어요!";
+      $("#wait-title").textContent = "준비 완료! 📳";
+      $("#wait-msg").innerHTML = "진행자가 시작하면 <b>초록 '흔들어!'</b>일 때 폰을 흔들어 전진하고, <b>빨강 '멈춰!'</b>에서는 멈춰요!";
+    } else if (P.input === "tap") {
+      $("#btn-shake").style.display = "none";
+      $("#btn-tap").textContent = "✅ 화면 연타로 참여 준비 완료!";
+      $("#btn-tap").disabled = true;
+      st.className = "perm-status";
+      st.textContent = "화면 연타 모드로 참여합니다. 초록일 때 화면을 계속 눌러 전진하세요!";
+      $("#wait-title").textContent = "준비 완료! 👆";
+      $("#wait-msg").innerHTML = "진행자가 시작하면 <b>초록 '흔들어!'</b>일 때 화면을 눌러 전진하고, <b>빨강 '멈춰!'</b>에서는 멈춰요!";
+    } else {
+      $("#btn-shake").style.display = "";
+      $("#btn-shake").disabled = false;
+      $("#btn-shake").textContent = "📳 흔들기 센서 켜고 참여 시작";
+      $("#btn-tap").style.display = "";
+      $("#btn-tap").disabled = false;
+      $("#btn-tap").textContent = "👆 화면 연타로 참여";
+      st.textContent = "";
+      $("#wait-title").textContent = "흔들기 센서를 켜고 준비하세요";
+    }
+  }
+
+  async function pushReady() {
+    try {
+      await SR.dbPatch(SR.roomPath(P.room, "players/" + P.pid), {
+        name: P.name, team: P.team, input: P.input, ready: true, seen: Date.now()
+      });
+    } catch (e) {}
+  }
+  function setInput(mode) {
+    P.input = mode;
+    SR.ls.set("mugunghwa.input", mode);
+    pushReady();
+    refreshPermUI();
+  }
+
+  function onMotion(e) {
+    var acc = e.accelerationIncludingGravity || e.acceleration;
+    if (!acc) return;
+    var x = num(acc.x), y = num(acc.y), z = num(acc.z);
+    if (x === 0 && y === 0 && z === 0) return;
+    P.shakeSeen = true;
+    if (!P.hasAxis) { P.lastAxis = { x: x, y: y, z: z }; P.hasAxis = true; return; }
+    var d = Math.abs(x - P.lastAxis.x) + Math.abs(y - P.lastAxis.y) + Math.abs(z - P.lastAxis.z);
+    P.lastAxis = { x: x, y: y, z: z };
+    if (d > 14) {
+      var t = Date.now();
+      if (t - P.lastShake < 110) return;
+      P.lastShake = t;
+      step();
+    }
+  }
+
+  async function enableShake() {
+    Sound.init();
+    var st = $("#perm-status");
+    st.className = "perm-status warn"; st.textContent = "흔들기 센서 권한을 확인하는 중…";
+    try {
+      var DME = window.DeviceMotionEvent;
+      if (!DME) throw new Error("unsupported");
+      if (typeof DME.requestPermission === "function") {
+        var res = await DME.requestPermission();
+        if (res !== "granted") throw new Error("denied");
+      }
+      P.shakeSeen = false; P.hasAxis = false;
+      window.addEventListener("devicemotion", onMotion, true);
+      setInput("shake");
+      /* 센서 이벤트가 오지 않으면(PC·미지원) 자동으로 화면 연타로 전환 */
+      setTimeout(function () {
+        if (P.input === "shake" && !P.shakeSeen) {
+          window.removeEventListener("devicemotion", onMotion, true);
+          toast("흔들기 센서를 쓸 수 없어 화면 연타로 전환했어요!");
+          setInput("tap");
+        }
+      }, 1600);
+    } catch (e) {
+      toast("흔들기 센서를 쓸 수 없어요. 화면 연타로 참여할게요!");
+      setInput("tap");
+    }
+  }
+  function enableTap() { Sound.init(); window.removeEventListener("devicemotion", onMotion, true); setInput("tap"); }
+
+  /* ---------------- 게임 로직 ---------------- */
+  function paintPlay() {
+    var v = $("#v-play");
+    var red = P.shState === "red";
+    v.classList.toggle("red", red); v.classList.toggle("green", !red);
+    var preStart = now() < P.startAt;
+    $("#state-emoji").textContent = preStart ? "⏳" : (red ? "✋" : "🌺");
+    $("#state-big").textContent = preStart ? "준비…" : (red ? "멈춰!" : "흔들어!");
+    $("#state-sub").textContent = preStart ? "곧 시작합니다!" : (red ? "움직이지 마세요! (0.3초 유예)" : "폰을 흔들어 전진! (또는 화면 연타)");
+    $("#p-dist").textContent = String(P.dist);
+    $("#p-goal").textContent = String(P.goal);
+    var pct = Math.round(clamp(P.dist / P.goal, 0, 1) * 100);
+    $("#pbar").style.width = pct + "%";
+    $("#pbar-txt").textContent = pct + "%";
+    $("#p-remain").textContent = String(Math.max(0, P.goal - P.dist));
+    $("#pbar-l").textContent = P.dist >= P.goal ? "🎉 결승선!" : "출발선";
+    $("#tap-hint").textContent = P.input === "tap"
+      ? "초록 '흔들어!'일 때 화면을 계속 누르면 전진! 빨강에서는 누르지 마세요!"
+      : "초록 '흔들어!'일 때 폰을 흔들면 한 칸씩 전진!";
+    var gb = $("#grace-bar");
+    if (red && !preStart) { gb.classList.add("on"); } else gb.classList.remove("on");
+  }
+  function flashVibrate() {
+    var el = $("#vflash"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  }
+  function setShout(state) {
+    if (state === P.shState) return;
+    P.shState = state;
+    if (state === "red") {
+      P.redSeenAt = Date.now();
+      Sound.red(); vibrate([220, 80, 220]); flashVibrate();
+    } else {
+      Sound.green(); vibrate([60]);
+    }
+    paintPlay();
+  }
+
+  function step() {
+    if (P.phase !== "play" || !P.joined) return;
+    if (P.out || P.arrived) return;
+    if (now() < P.startAt) return;
+    var t = Date.now();
+    if (P.shState === "green") {
+      if (t - P.lastStep < STEP_CD) return;
+      P.lastStep = t;
+      P.dist = Math.min(P.goal, P.dist + 1);
+      Sound.tick(); vibrate([25]);
+      if (P.dist >= P.goal) {
+        P.arrived = true; P.arrAt = Math.round(now());
+        Sound.arrive(); vibrate([80, 50, 80]);
+        pushLive(true);
+        showArrive();
+        return;
+      }
+      paintPlay(); pushLive(false);
+    } else {
+      var since = Date.now() - P.redSeenAt;
+      if (since < GRACE) return;      /* 0.3초 유예 */
+      if (t - P.lastStep < STEP_CD) return;
+      P.lastStep = t;
+      Sound.caught(); vibrate([320]);
+      flashVibrate();
+      if (P.catchMode === "restart") {
+        P.dist = 0;
+        toast("💥 걸렸다! 출발선으로 돌아갔어요!", 2400);
+        paintPlay(); pushLive(true);
+      } else {
+        P.out = true;
+        pushLive(true);
+        showSpec();
+      }
+    }
+  }
+
+  function showSpec() {
+    P.phase = "spec";
+    view("spec");
+    $("#spec-chips").innerHTML =
+      '<span class="mini-chip">' + esc(P.name) + " · " + esc(teamTxt()) + '</span>' +
+      '<span class="mini-chip">' + P.dist + "m 지점에서 탈락</span>";
+    $("#spec-msg").innerHTML = "술래가 돌아본 뒤에도 움직였어요.<br>회색 관전 화면에서 <b>" + esc(teamTxt()) + "</b>를 응원해요 📣";
+  }
+  function showArrive() {
+    P.phase = "arr";
+    view("arr");
+    var elapsed = P.startAt ? Math.max(0, (now() - P.startAt) / 1000) : 0;
+    $("#arr-msg").innerHTML = "결승선을 통과했어요! 🎉<br>도착 시간 <b style='color:var(--gold)'>" + elapsed.toFixed(1) + "초</b> · 결과는 진행자 화면에서 발표됩니다.";
+    $("#arr-chips").innerHTML =
+      '<span class="mini-chip">' + esc(P.name) + " · " + esc(teamTxt()) + '</span>' +
+      '<span class="mini-chip">결승선 ' + P.goal + "m 완주</span>";
+  }
+
+  var sending = false;
+  async function sendLive(force) {
+    if (!P.joined || !P.room) return;
+    var t = Date.now();
+    if (!force && t - P.lastSent < 300) { P.dirty = true; return; }
+    if (sending) { P.dirty = true; return; }
+    P.lastSent = t; P.dirty = false; sending = true;
+    try {
+      await SR.dbPatch(SR.roomPath(P.room, "live/" + P.pid), {
+        d: P.dist, out: P.out ? 1 : 0, arr: P.arrived ? 1 : 0, arrAt: P.arrAt,
+        team: P.team, name: P.name, input: P.input || "tap", at: Math.round(now())
+      });
+    } catch (e) {}
+    sending = false;
+    if (P.dirty) setTimeout(function () { sendLive(false); }, 60);
+  }
+  function pushLive(force) { if (force) sendLive(true); else sendLive(false); }
+
+  function startRound(m) {
+    P.matchId = num(m.matchId);
+    P.phase = "play";
+    P.goal = num(m.distance) || 35;
+    P.catchMode = m.catchMode || "out";
+    P.timing = m.timing || "auto";
+    P.startAt = num(m.startAt);
+    P.dist = 0; P.out = false; P.arrived = false; P.arrAt = 0;
+    P.lastStep = 0; P.cdLast = "";
+    P.shState = m.shState === "red" ? "red" : "green";
+    P.shSeq = num(m.shSeq);
+    P.redSeenAt = 0;
+    view("play");
+    paintWho();
+    paintPlay();
+    requestWakeLock();
+    sendLive(true);
+    Sound.tick();
+  }
+
+  function applyMeta(m) {
+    if (!m) return;
+    P.meta = m;
+    paintWho();
+    var phase = String(m.phase || "lobby");
+    if (phase === "lobby") {
+      if (P.matchId !== -1) { P.matchId = -1; P.doneShown = false; P.arrived = false; P.out = false; P.dist = 0; }
+      releaseWakeLock();
+      if (P.joined && P.phase !== "wait") showWait("진행자가 시작하면 초록 '흔들어!'일 때 흔들어서 전진해요!");
+      else if (P.joined) refreshPermUI();
+      return;
+    }
+    if (phase === "play") {
+      var mid = num(m.matchId);
+      if (mid !== P.matchId || (P.phase !== "play" && P.phase !== "spec" && P.phase !== "arr")) {
+        P.cdLast = "";
+        startRound(m);
+        return;
+      }
+      if (!P.arrived && !P.out) {
+        if (now() < P.startAt) { paintPlay(); return; }
+        var seq = num(m.shSeq);
+        if (seq !== P.shSeq) {
+          P.shSeq = seq;
+          setShout(m.shState === "red" ? "red" : "green");
+        } else {
+          paintPlay();
+        }
+      }
+      return;
+    }
+    if (phase === "done") { showDone(m.final); return; }
+  }
+
+  function showDone(final) {
+    P.phase = "done";
+    if (P.doneShown) return;
+    P.doneShown = true;
+    releaseWakeLock();
+    view("done");
+    $("#countdown").classList.remove("on");
+    var em = $("#done-emoji"), title = $("#done-title"), score = $("#done-score"), sub = $("#done-sub"), chips = $("#done-chips");
+    var me = final && final.players ? final.players[P.pid] : null;
+    var myD = me ? num(me.d) : P.dist;
+    var myArr = me ? !!num(me.arr) : P.arrived;
+    var myOut = me ? !!num(me.out) : P.out;
+    em.textContent = myArr ? "🏆" : (myOut ? "😵" : "🏃");
+    score.textContent = myArr ? "🏁 결승선 도착!" : (myOut ? "😵 탈락" : myD + "m");
+    if (final && final.mode === "team") {
+      var myT = null, rank = 1;
+      (final.teams || []).forEach(function (t, i) { if (num(t.i) === P.team) { myT = t; rank = i + 1; } });
+      title.textContent = myT ? ("우리 조는 " + rank + "위!") : "경기 종료!";
+      sub.textContent = myT ? ("우리 조 생존율 " + myT.surviveRate + "% · 평균 거리 " + myT.avgDist + "m · 도착 " + myT.arr + "명") : "결과는 진행자 화면에서 발표됩니다.";
+      chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
+        '<span class="mini-chip">' + esc(P.name) + " · " + esc(teamTxt()) + '</span>' +
+        '<span class="mini-chip">' + (myArr ? "🏁 도착" : (myOut ? "탈락" : myD + "m")) + '</span>' +
+        (final.mvp && final.mvp.name ? '<span class="mini-chip" style="color:#5fe3a1;border-color:rgba(95,227,161,.5)">🏹 술래 사냥꾼 ' + esc(final.mvp.name) + '</span>' : "");
+    } else {
+      var rank2 = 1, totalP = (final && final.indiv || []).length;
+      (final && final.indiv || []).forEach(function (r, i) { if (r.pid === P.pid) rank2 = i + 1; });
+      title.textContent = rank2 === 1 ? "개인 1위! 🏆" : ("경기 종료! " + rank2 + "위");
+      sub.textContent = (myArr ? ("도착 시간 " + (((num(me && me.arrAt) - num(final.startAt)) / 1000).toFixed(1)) + "초") : (myOut ? "아쉽게 탈락했어요" : myD + "m 달렸어요")) + " · " + rank2 + "위 / " + totalP + "명";
+      chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
+        '<span class="mini-chip">' + esc(P.name) + '</span>' +
+        (final.mvp && final.mvp.name ? '<span class="mini-chip" style="color:#5fe3a1;border-color:rgba(95,227,161,.5)">🏹 술래 사냥꾼 ' + esc(final.mvp.name) + '</span>' : "");
+    }
+    Sound.win();
+  }
+
+  var pollTimer = 0;
+  function poll() {
+    clearTimeout(pollTimer);
+    (async function loop() {
+      if (!P.room) return;
+      try {
+        var m = await SR.dbGet(SR.roomPath(P.room, "meta"));
+        if (m) applyMeta(m);
+        else if (P.joined && P.phase !== "done") showWait("방이 닫혔거나 주소가 달라요.<br>진행자에게 새 QR을 받아 주세요.");
+      } catch (e) {}
+      pollTimer = setTimeout(loop, 240);
+    })();
+  }
+
+  /* 카운트다운 · 화면 갱신 */
+  function tick() {
+    if (P.phase === "play") {
+      var t = now();
+      if (t < P.startAt) {
+        var left = Math.max(1, Math.ceil((P.startAt - t) / 1000));
+        var s = String(left);
+        if (P.cdLast !== s) { P.cdLast = s; $("#cd-num").textContent = s; $("#cd-num").className = "num"; Sound.tick(); }
+        $("#countdown").classList.add("on");
+      } else if ($("#countdown").classList.contains("on")) {
+        P.cdLast = ""; $("#cd-num").textContent = "GO!"; $("#cd-num").className = "num go"; Sound.go();
+        setTimeout(function () { $("#countdown").classList.remove("on"); }, 520);
+        $("#countdown").classList.remove("on");
+        paintPlay();
+      }
+      if (P.dirty) sendLive(false);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function init() {
+    Sound.setOn(SR.ls.get("mugunghwa.sound", "1") !== "0");
+    var nm = SR.ls.get("mugunghwa.name", "") || "";
+    if (nm) $("#inp-name").value = nm;
+    if (!P.room) $("#room-field").style.display = "";
+    else $("#room-code2").textContent = P.room;
+
+    $("#btn-join").addEventListener("click", beginJoin);
+    $("#inp-name").addEventListener("keydown", function (e) { if (e.key === "Enter") beginJoin(); });
+    $("#inp-room").addEventListener("keydown", function (e) { if (e.key === "Enter") beginJoin(); });
+    $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!P.sound); });
+    $("#btn-shake").addEventListener("click", enableShake);
+    $("#btn-tap").addEventListener("click", enableTap);
+
+    /* 화면 연타(또는 클릭) 전진: 플레이 화면 전체가 버튼 */
+    var playEl = $("#v-play");
+    playEl.addEventListener("pointerdown", function (e) {
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      Sound.init();
+      step();
+      e.preventDefault();
+    });
+
+    $("#btn-cheer").addEventListener("click", function () {
+      var b = $("#btn-cheer"); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+      vibrate([60, 40, 60]); Sound.tick();
+      toast("📣 " + teamTxt() + " 응원을 보냈어요!");
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && (P.phase === "play" || P.phase === "wait")) requestWakeLock();
+    });
+
+    var roomTimer = 0;
+    $("#inp-room").addEventListener("input", function () {
+      var v = ($("#inp-room").value || "").trim().toUpperCase();
+      clearTimeout(roomTimer);
+      if (v.length !== 4) return;
+      roomTimer = setTimeout(async function () {
+        P.room = v;
+        var m = await loadMetaOnce();
+        if (m) { P.meta = m; buildTeams(m); $("#join-err").textContent = ""; }
+        else { $("#join-err").textContent = "그 코드의 방을 찾지 못했어요."; P.room = ""; }
+      }, 350);
+    });
+
+    (async function () {
+      var url = SR.getDbUrl();
+      if (url) {
+        try {
+          var t0 = Date.now();
+          var res = await fetch(url + "/rooms/_ping/clock.json", {
+            method: "PUT", cache: "no-store", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ t: { ".sv": "timestamp" } })
+          });
+          var t1 = Date.now();
+          var v = await res.json();
+          if (v && v.t) P.offset = num(v.t) + (t1 - t0) / 2 - t1;
+        } catch (e) {}
+      }
+      if (P.room) {
+        var m = await loadMetaOnce();
+        if (m) { P.meta = m; buildTeams(m); }
+        else { $("#join-err").textContent = "방을 찾지 못했어요. 방 코드를 확인해 주세요."; }
+      }
+      poll();
+      if (new URLSearchParams(location.search).get("try") === "1") return;
+      requestWakeLock();
+    })();
+    requestAnimationFrame(tick);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

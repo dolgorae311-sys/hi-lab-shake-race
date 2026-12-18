@@ -137,17 +137,7 @@ h1, h2, h3, p { margin: 0; }
 .alt-line { font-size: .78rem; color: var(--muted); font-weight: 750; }
 .alt-line b { color: var(--accent-2); font-variant-numeric: tabular-nums; }
 
-/* 연타 대체 조작 */
-#tap-pad { flex: 1; min-height: 0; width: 100%; border-radius: 1.25rem; border: 1.5px solid rgba(255,139,69,.5);
-  background: radial-gradient(90% 80% at 50% 40%, rgba(255,139,69,.24), rgba(255,255,255,.03));
-  display: none; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; text-align: center;
-  touch-action: manipulation; cursor: pointer; transition: transform .05s ease; }
-#tap-pad.on { display: flex; }
-#tap-pad:active, #tap-pad.hit { transform: scale(.985); background: radial-gradient(90% 80% at 50% 40%, rgba(255,175,90,.42), rgba(255,255,255,.04)); }
-#tap-pad .tap-ico { font-size: clamp(3rem, 16vw, 5rem); line-height: 1; }
-#tap-pad .tap-txt { font-size: clamp(1.35rem, 6.5vw, 1.8rem); font-weight: 900; letter-spacing: -.03em; }
-#tap-pad .tap-sub { font-size: .78rem; color: var(--muted); font-weight: 750; line-height: 1.5; }
-#tap-pad .tap-cnt { font-size: .74rem; font-weight: 850; color: var(--gold); font-variant-numeric: tabular-nums; }
+/* 대체 조작 없음 — 이 게임은 마이크 전용입니다 */
 .msg-box { padding: .55rem .8rem; border-radius: .85rem; border: 1px solid var(--line); background: rgba(0,0,0,.25);
   font-size: .8rem; font-weight: 750; line-height: 1.45; color: var(--muted); text-align: center; min-height: 2.5rem;
   display: flex; align-items: center; justify-content: center; }
@@ -198,7 +188,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <div id="join-err"></div>
     <button class="btn-big" id="btn-join">🚀 로켓 발사 참가하기</button>
-    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>마이크를 못 써도 화면 연타로 참여할 수 있어요!</p>
+    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br><b>이 게임은 마이크를 켜야만 참여할 수 있어요!</b> 폰에 대고 크게 소리쳐 주세요 🎤</p>
   </section>
 
   <!-- 대기 · 센서 권한 -->
@@ -206,11 +196,10 @@ h1, h2, h3, p { margin: 0; }
     <div class="wait-ring">🚀</div>
     <div class="brand">HI lab <span>· READY</span></div>
     <h2 id="wait-title">마이크를 켜고 준비하세요</h2>
-    <p id="wait-msg">아래 버튼을 눌러 마이크 사용을 허용해 주세요.<br>허용하면 함성 소리를 실시간으로 잽니다.</p>
+    <p id="wait-msg">이 게임은 <b>마이크로만</b> 참여할 수 있어요.<br>아래 버튼을 눌러 마이크 사용을 허용해 주세요. 허용하면 함성 소리를 실시간으로 잽니다.</p>
     <div class="who" id="wait-who"><i></i><span>나</span></div>
     <div class="perm-box" id="perm-box">
-      <button class="btn-big" id="btn-mic">🎤 마이크 허용하고 참여 시작</button>
-      <button class="btn-fallback" id="btn-tap">✋ 마이크 없이 화면 연타로 참여</button>
+      <button class="btn-big" id="btn-mic">🎤 마이크 켜고 참여 시작</button>
       <div class="perm-status" id="perm-status"></div>
     </div>
     <div class="chip-line" id="wait-chips"></div>
@@ -240,13 +229,6 @@ h1, h2, h3, p { margin: 0; }
         <div class="gauge-row"><span>음량 <b id="g-val">0%</b></span><span>내 연료 <b id="g-fuel">0%</b></span></div>
       </div>
       <div class="alt-line">우리 조 고도 <b id="p-alt">0 m</b></div>
-    </div>
-
-    <div id="tap-pad">
-      <div class="tap-ico">👆</div>
-      <div class="tap-txt">화면을 빠르게 연타!</div>
-      <div class="tap-sub">연타할수록 로켓 연료가 차올라요</div>
-      <div class="tap-cnt" id="tap-cnt">연타 0회</div>
     </div>
 
     <div class="msg-box" id="p-msg">시작하면 폰에 대고 <b>함성</b>을 질러요! 짧은 소리는 반응이 작아요.</div>
@@ -286,7 +268,7 @@ h1, h2, h3, p { margin: 0; }
     meta: null, phase: "join", joined: false,
     sound: true, offset: 0, doneShown: false,
     input: "", micReady: false, stream: null, actx: null, analyser: null, buf: null,
-    vol: 0, power: 0, peak: 0, tapEnergy: 0, taps: 0,
+    vol: 0, power: 0, peak: 0,
     matchId: -1, duration: 15, theme: "rocket", startAt: 0, endAt: 0, ended: false,
     rafId: 0, lastF: 0, lastSent: 0, wakeLock: null, cdLast: ""
   };
@@ -462,28 +444,19 @@ h1, h2, h3, p { margin: 0; }
     if (P.input === "mic") {
       $("#btn-mic").textContent = "✅ 마이크 준비 완료!";
       $("#btn-mic").disabled = true;
-      $("#btn-tap").style.display = "none";
       st.className = "perm-status";
       st.textContent = "마이크로 참여합니다. 진행자가 시작하면 함성을 질러요!";
       $("#wait-title").textContent = "준비 완료! 🎤";
       $("#wait-msg").innerHTML = "진행자가 시작하면 폰에 대고 <b>크게 함성을 질러 주세요</b>.<br>소리가 클수록 로켓이 높이 날아가요!";
-    } else if (P.input === "tap") {
-      $("#btn-mic").style.display = "none";
-      $("#btn-tap").textContent = "✅ 화면 연타로 참여 준비 완료!";
-      $("#btn-tap").disabled = true;
-      st.className = "perm-status";
-      st.textContent = "화면 연타 모드로 참여합니다. 진행자가 시작하면 빠르게 연타하세요!";
-      $("#wait-title").textContent = "준비 완료! 👆";
-      $("#wait-msg").innerHTML = "진행자가 시작하면 화면을 <b>빠르게 연타</b>해 연료를 채워 주세요!";
     } else {
       $("#btn-mic").style.display = "";
       $("#btn-mic").disabled = false;
-      $("#btn-mic").textContent = "🎤 마이크 허용하고 참여 시작";
-      $("#btn-tap").style.display = "";
-      $("#btn-tap").disabled = false;
-      $("#btn-tap").textContent = "✋ 마이크 없이 화면 연타로 참여";
-      st.textContent = "";
-      $("#wait-title").textContent = "마이크를 켜고 준비하세요";
+      $("#btn-mic").textContent = P.micDenied ? "🎤 마이크 켜기 (다시 시도)" : "🎤 마이크 켜고 참여 시작";
+      if (!P.micDenied) st.textContent = "";
+      $("#wait-title").textContent = P.micDenied ? "마이크 권한이 필요해요" : "마이크를 켜고 준비하세요";
+      $("#wait-msg").innerHTML = P.micDenied
+        ? "이 게임은 <b>마이크를 켜야만</b> 참여할 수 있어요.<br>주소창의 마이크 아이콘에서 <b>허용</b>으로 바꾸고 아래 버튼을 다시 눌러 주세요."
+        : "이 게임은 <b>마이크로만</b> 참여할 수 있어요.<br>아래 버튼을 눌러 마이크 사용을 허용해 주세요.";
     }
   }
 
@@ -525,15 +498,14 @@ h1, h2, h3, p { margin: 0; }
       P.buf = new Uint8Array(P.analyser.fftSize);
       setInput("mic");
     } catch (e) {
-      P.stream = null; P.analyser = null;
-      toast("마이크를 쓸 수 없어요. 화면 연타로 참여할게요!");
-      setInput("tap");
+      P.stream = null; P.analyser = null; P.micDenied = true;
+      st.className = "perm-status warn";
+      st.textContent = "마이크 권한이 거부됐어요. 주소창의 마이크 아이콘에서 '허용'으로 바꾼 뒤 다시 눌러 주세요.";
+      toast("마이크를 켜야 참여할 수 있어요! 권한을 허용하고 다시 눌러 주세요.");
+      refreshPermUI();
+      $("#perm-status").className = "perm-status warn";
+      $("#perm-status").textContent = "마이크 권한이 거부됐어요. 주소창의 마이크 아이콘에서 '허용'으로 바꾼 뒤 다시 눌러 주세요.";
     }
-  }
-
-  function enableTap() {
-    Sound.init();
-    setInput("tap");
   }
 
   /* ---------------- 음량 ---------------- */
@@ -551,18 +523,6 @@ h1, h2, h3, p { margin: 0; }
     return clamp(v, 0, 1);
   }
 
-  function tapPad() {
-    if (P.phase !== "play" || P.input !== "tap") return;
-    if (now() < P.startAt || now() >= P.endAt) return;
-    P.tapEnergy = Math.min(1.15, P.tapEnergy + 0.24);
-    P.taps++;
-    $("#tap-cnt").textContent = "연타 " + P.taps + "회";
-    var pad = $("#tap-pad");
-    pad.classList.add("hit");
-    setTimeout(function () { pad.classList.remove("hit"); }, 60);
-    Sound.init(); Sound.tick(); vibrate(12);
-  }
-
   function paintPlay() {
     var t = now();
     var left = Math.max(0, Math.ceil((P.endAt - t) / 1000));
@@ -578,7 +538,7 @@ h1, h2, h3, p { margin: 0; }
     stage.classList.toggle("loud", P.vol > 0.55);
     rocket.classList.toggle("flame", P.vol > 0.35);
     var txt = P.vol > 0.78 ? "🔥 더 크게!!" : P.vol > 0.45 ? "좋아요! 더 크게!" : P.vol > 0.12 ? "조금 더 크게!" : "더 크게!";
-    var sub = P.input === "tap" ? "화면을 빠르게 연타!" : "폰 마이크에 대고 소리쳐요";
+    var sub = "폰 마이크에 대고 소리쳐요";
     if (cheer.firstChild && cheer.firstChild.nodeType === 3) cheer.firstChild.nodeValue = txt;
     $("#cheer-sub").textContent = sub;
     var alt = 0;
@@ -598,7 +558,7 @@ h1, h2, h3, p { margin: 0; }
         p: Math.round(P.power * 100) / 100,
         peak: Math.round(P.peak * 100) / 100,
         v: Math.round(P.vol * 100) / 100,
-        team: P.team, name: P.name, input: P.input || "tap", at: Math.round(now())
+        team: P.team, name: P.name, input: P.input || "mic", at: Math.round(now())
       });
     } catch (e) {}
     sending = false;
@@ -611,16 +571,15 @@ h1, h2, h3, p { margin: 0; }
     P.duration = num(m.duration) || 15;
     P.endAt = num(m.endAt) || (P.startAt + P.duration * 1000);
     P.theme = m.theme || "rocket";
-    P.vol = 0; P.power = 0; P.peak = 0; P.tapEnergy = 0; P.taps = 0; P.ended = false;
+    P.vol = 0; P.power = 0; P.peak = 0; P.ended = false;
     P.lastSent = 0; P.lastF = 0;
     paintWho();
-    $("#p-mode").textContent = P.input === "mic" ? "🎤 마이크" : "👆 화면 연타";
-    $("#tap-pad").classList.toggle("on", P.input === "tap");
-    $("#gauge-wrap").style.display = P.input === "mic" ? "" : "none";
+    $("#p-mode").textContent = "🎤 마이크";
+    $("#gauge-wrap").style.display = "";
     $("#p-rocket").textContent = ({ rocket: "🚀", balloon: "🎈", fireworks: "🎆" })[P.theme] || "🚀";
     $("#p-msg").innerHTML = P.input === "mic"
       ? "폰에 대고 <b>길게 함성</b>을 질러요! 잡음은 무시돼요."
-      : "화면을 <b>빠르게 연타</b>해서 로켓 연료를 채워요!";
+      : "🎤 <b>마이크가 꺼져 있어요!</b> 진행자에게 도움을 요청해 마이크를 켜 주세요.";
     requestWakeLock();
     if (P.rafId) cancelAnimationFrame(P.rafId);
     P.lastF = now();
@@ -659,14 +618,8 @@ h1, h2, h3, p { margin: 0; }
       return;
     }
 
-    var raw;
-    if (P.input === "mic") {
-      raw = readVol();
-      P.vol += (raw - P.vol) * Math.min(1, dt * 16);
-    } else {
-      P.tapEnergy = Math.max(0, P.tapEnergy - dt * 1.35);
-      P.vol += (clamp(P.tapEnergy, 0, 1) - P.vol) * Math.min(1, dt * 18);
-    }
+    var raw = (P.input === "mic") ? readVol() : 0;
+    P.vol += (raw - P.vol) * Math.min(1, dt * 16);
     var elapsed = clamp((t - P.startAt) / 1000, 0, P.duration);
     /* 1인 초당 상한: 아무리 질러도 초당 1.0 이상 쌓이지 않는다 */
     P.power = Math.min(P.power + P.vol * dt, elapsed);
@@ -766,11 +719,6 @@ h1, h2, h3, p { margin: 0; }
     $("#inp-room").addEventListener("keydown", function (e) { if (e.key === "Enter") beginJoin(); });
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!P.sound); });
     $("#btn-mic").addEventListener("click", enableMic);
-    $("#btn-tap").addEventListener("click", enableTap);
-
-    var pad = $("#tap-pad");
-    pad.addEventListener("pointerdown", function (e) { e.preventDefault(); tapPad(); });
-    pad.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
 
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") {

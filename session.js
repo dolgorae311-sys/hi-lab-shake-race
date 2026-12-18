@@ -1,10 +1,10 @@
 /* ============================================================================
-   HI lab 레크레이션 게임 14종 · 통합 세션 (session.js)
+   HI lab 레크레이션 게임 17종 · 통합 세션 (session.js)
    ----------------------------------------------------------------------------
    QR을 게임마다 다시 찍지 않아도 되게 만드는 공용 스크립트입니다.
 
    ▶ 진행자(노트북) 화면
-     · 오늘 하루 하나의 "방 코드"를 14개 게임이 함께 씁니다.
+     · 오늘 하루 하나의 "방 코드"를 17개 게임이 함께 씁니다.
        (오늘 처음 연 게임이 코드를 만들고, 그다음 게임들은 같은 코드를 그대로 씁니다)
      · 라이브 방을 열 때 Firebase `sessions/{방코드}` 에
        { activeGame, roomCode, dbUrl, updatedAt } 을 적어 둡니다.
@@ -46,10 +46,14 @@
     "bomb":      { name: "시한폭탄 릴레이",   href: "bomb/play.html" },
     "rocket-shout": { name: "함성 로켓 발사", href: "rocket-shout/play.html" },
     "candles":   { name: "후~ 촛불 끄기",     href: "candles/play.html" },
-    "tray":      { name: "쟁반 배달 레이스", href: "tray/play.html" }
+    "tray":      { name: "쟁반 배달 레이스", href: "tray/play.html" },
+    "mugunghwa": { name: "무궁화 꽃이 피었습니다", href: "mugunghwa/play.html" },
+    "dalgona":   { name: "달고나 뽑기",     href: "dalgona/play.html" },
+    "nunchi":    { name: "디지털 눈치게임",   href: "nunchi/play.html" }
   };
   var ORDER = ["race", "stopwatch", "tug-of-war", "balloon", "territory", "pinata", "dart",
-               "telepathy", "minority", "quiz", "bomb", "rocket-shout", "candles", "tray"];
+               "telepathy", "minority", "quiz", "bomb", "rocket-shout", "candles", "tray",
+               "mugunghwa", "dalgona", "nunchi"];
 
   function detectGame() {
     var g = (script.getAttribute("data-game") || "").trim();
@@ -99,7 +103,7 @@
   }
 
   /* --------------------------------------------------- 방 경로에 게임 이름 붙이기
-     방 코드를 14개 게임이 함께 쓰기 때문에, 데이터가 섞이지 않도록
+     방 코드를 17개 게임이 함께 쓰기 때문에, 데이터가 섞이지 않도록
        rooms/{방코드}  →  rooms/{방코드}__{게임}
      으로 저장합니다. (화면에 보이는 방 코드는 그대로입니다)
   ------------------------------------------------------------------------ */

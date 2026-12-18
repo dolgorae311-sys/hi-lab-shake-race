@@ -226,6 +226,16 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .tr-card.perfect { border-color: rgba(255,209,102,.6); background: linear-gradient(180deg, rgba(255,209,102,.14), rgba(255,209,102,.03)); }
 .tr-card.empty { opacity: .45; }
 .tr-card .tr-score { font-size: .68rem; font-weight: 800; color: var(--accent-2); }
+.tr-names { display: flex; flex-direction: column; gap: .24em; margin-top: .08em; min-width: 0; }
+.tr-nline { display: flex; align-items: flex-start; gap: .3em; min-width: 0; }
+.tr-tag { flex: 0 0 auto; width: 1.35em; height: 1.35em; border-radius: .35em; display: grid; place-items: center;
+  font-size: .6rem; font-weight: 900; color: #0b1622; line-height: 1; }
+.tr-tag.a { background: #6cc6ff; } .tr-tag.b { background: #ffb057; }
+.tr-nchips { display: flex; flex-wrap: wrap; gap: .18em; min-width: 0; }
+.tr-nchip { font-size: .62rem; font-weight: 800; padding: .12em .46em; border-radius: 99px; white-space: nowrap; line-height: 1.35; }
+.tr-nchip.a { background: rgba(91,185,255,.16); border: 1px solid rgba(91,185,255,.45); color: #cfeaff; }
+.tr-nchip.b { background: rgba(255,139,69,.16); border: 1px solid rgba(255,139,69,.5); color: #ffdcc2; }
+.tr-nchip.more { background: rgba(255,255,255,.08); border: 1px solid var(--line); color: var(--muted); }
 .side { flex: 0 0 clamp(200px,20vw,290px); display: flex; flex-direction: column; gap: .6em; min-height: 0; }
 .side-card { background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.022));
   border: 1px solid var(--line); border-radius: .95rem; padding: .75em .9em; display: flex; flex-direction: column; gap: .5em; min-height: 0; }
@@ -1014,16 +1024,23 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       rev.teams = [];
       for (var i = 0; i < S.teamCount; i++) {
         var arr = entries.filter(function (e) { return e.team === i; });
-        var n0 = arr.filter(function (e) { return e.ch === 0; }).length;
-        var n1 = arr.filter(function (e) { return e.ch === 1; }).length;
+        var arrA = arr.filter(function (e) { return e.ch === 0; });
+        var arrB = arr.filter(function (e) { return e.ch === 1; });
+        var n0 = arrA.length;
+        var n1 = arrB.length;
         var answered = n0 + n1;
         var maxc = Math.max(n0, n1);
         var agreement = answered ? Math.round(maxc / answered * 100) : 0;
         var perfect = answered >= 2 && maxc === answered;
         var score = answered ? agreement + (perfect ? 20 : 0) : 0;
-        rev.teams.push({ i: i, answered: answered, counts: [n0, n1], agreement: agreement, perfect: perfect, score: score });
+        rev.teams.push({ i: i, answered: answered, counts: [n0, n1], agreement: agreement, perfect: perfect, score: score,
+          names: [arrA.map(function (e) { return e.name; }), arrB.map(function (e) { return e.name; })] });
       }
     } else {
+      rev.names = [
+        entries.filter(function (e) { return e.ch === 0; }).map(function (e) { return e.name; }),
+        entries.filter(function (e) { return e.ch === 1; }).map(function (e) { return e.name; })
+      ];
       entries.forEach(function (e) {
         var hit = majority === "tie" ? true : e.ch === majority;
         var pts = hit ? 100 : 0;
@@ -1184,6 +1201,26 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }
   }
 
+  function nameChipsHtml(names, ch) {
+    names = names || [];
+    if (!names.length) return '';
+    var MAXN = 10;
+    var shown = names.length > MAXN ? names.slice(0, MAXN - 1) : names;
+    var html = shown.map(function (n) {
+      return '<span class="tr-nchip ' + (ch === 0 ? "a" : "b") + '">' + SR.esc(n) + '</span>';
+    }).join("");
+    if (names.length > MAXN) html += '<span class="tr-nchip more">+' + (names.length - (MAXN - 1)) + '명</span>';
+    return '<span class="tr-nchips">' + html + '</span>';
+  }
+  function namesBlockHtml(namesA, namesB) {
+    var hasA = namesA && namesA.length, hasB = namesB && namesB.length;
+    if (!hasA && !hasB) return "";
+    return '<div class="tr-names">' +
+      (hasA ? '<div class="tr-nline"><span class="tr-tag a">A</span>' + nameChipsHtml(namesA, 0) + '</div>' : "") +
+      (hasB ? '<div class="tr-nline"><span class="tr-tag b">B</span>' + nameChipsHtml(namesB, 1) + '</div>' : "") +
+      '</div>';
+  }
+
   function renderReveal(rev) {
     var card = $("#q-card");
     card.classList.add("revealed");
@@ -1220,6 +1257,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
               '<span class="tr-score">+' + t.score + '점</span></div>' +
               '<div class="tr-split"><i class="sa" style="width:' + aPct + '%"></i><i class="sb" style="width:' + (100 - aPct) + '%"></i></div>' +
               '<div class="tr-sub">A ' + t.counts[0] + '명 · B ' + t.counts[1] + '명 · ' + t.answered + '명 참여</div>' +
+              namesBlockHtml(t.names && t.names[0], t.names && t.names[1]) +
               (t.perfect ? '<span class="tr-badge">💯 전원 일치 +20</span>' : "")
             : '<div class="tr-sub">아직 선택한 조원이 없어요</div>') +
           '</div>';
@@ -1230,6 +1268,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         '<div class="tr-main"><span class="tr-pct">' + p0 + '<small>%</small></span><span class="tr-score">' + p1 + '%</span></div>' +
         '<div class="tr-split"><i class="sa" style="width:' + p0 + '%"></i><i class="sb" style="width:' + p1 + '%"></i></div>' +
         '<div class="tr-sub">' + SR.esc(S.q.a) + ' ' + rev.counts[0] + '명 · ' + SR.esc(S.q.b) + ' ' + rev.counts[1] + '명</div>' +
+        namesBlockHtml(rev.names && rev.names[0], rev.names && rev.names[1]) +
         (rev.unanimous ? '<span class="tr-badge">💯 만장일치 +50</span>' : "") + '</div>' +
         '</div>';
     }
