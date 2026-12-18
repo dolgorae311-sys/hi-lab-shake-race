@@ -1541,7 +1541,10 @@ h1, h2, h3, p { margin: 0; }
           var nBag = Math.min(3, S.hitDelta[i]);
           S.hitDelta[i] = 0;
           for (var bI = 0; bI < nBag; bI++) {
-            (function (delay) { setTimeout(function () { throwBag(ln, i); }, delay); })(bI * 90);
+            /* ln·i 를 값으로 붙잡아야 각 조의 박으로 날아갑니다 (var 루프 변수 캡처 방지) */
+            (function (lane, teamIdx, delay) {
+              setTimeout(function () { throwBag(lane, teamIdx); }, delay);
+            })(ln, i, bI * 90);
           }
         }
       }
