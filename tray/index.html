@@ -1177,13 +1177,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.matchId++;
     if (!S.live) S.offset = 0;
     go("play"); S.phase = "play";
-    if (S.live) {
-      SR.dbPatch(SR.roomPath(S.room, "meta"), {
-        phase: "play", matchId: S.matchId, mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, scoring: S.scoring, duration: S.duration, difficulty: S.difficulty
-      }).catch(function () {});
-    }
     $("#p-count").textContent = String(S.list.length);
+    /* 참가자에게는 beginRound 에서 startAt·endAt 과 함께 phase:play 를 알립니다 */
     beginRound();
   }
 
