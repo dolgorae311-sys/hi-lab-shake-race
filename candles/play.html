@@ -619,7 +619,11 @@ h1, h2, h3, p { margin: 0; }
     return -1;
   }
   function canBlow() {
-    return P.phase === "play" && now() >= P.startAt && teamRemaining() !== 0;
+    if (P.phase !== "play" || now() < P.startAt) return false;
+    if (teamRemaining() === 0) return false;
+    /* 서버 반영이 늦어도 내가 우리 조 촛불 수보다 더 끄지 않게 */
+    if (P.meta && P.meta.tot && P.meta.tot[myKey()] != null && P.out >= num(P.meta.tot[myKey()])) return false;
+    return true;
   }
 
   async function extinguish() {

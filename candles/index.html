@@ -1071,12 +1071,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   function pushRem() {
     if (!S.live) return;
-    var rem = {}, fin = {};
+    var rem = {}, fin = {}, tot = {};
     S.lanes.forEach(function (l) {
       rem[l.key] = Math.max(0, l.total - l.out);
+      tot[l.key] = l.total;
       if (l.rank) fin[l.key] = l.rank;
     });
-    SR.dbPatch(SR.roomPath(S.room, "meta"), { rem: rem, fin: fin }).catch(function () {});
+    SR.dbPatch(SR.roomPath(S.room, "meta"), { rem: rem, fin: fin, tot: tot }).catch(function () {});
   }
 
   async function beginRound() {
