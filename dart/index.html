@@ -169,9 +169,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .play-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .play-top .ttl h2 { font-size: clamp(1.05rem,1.55vw,1.45rem); font-weight: 900; letter-spacing: -.03em; }
 .play-mid { display: flex; align-items: center; gap: 1.4rem; }
-.elapsed { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
-.elapsed b { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent-2); }
-.elapsed span { font-size: .66rem; color: var(--dim); font-weight: 700; letter-spacing: .05em; }
+.dart-progress { display: flex; flex-direction: column; align-items: center; line-height: 1.08; gap: .1em; }
+.dart-progress .dp-main { display: flex; align-items: baseline; gap: .32em; }
+.dart-progress b { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent-2); }
+.dart-progress .dp-main span { font-size: .66rem; color: var(--dim); font-weight: 800; letter-spacing: .05em; }
+.dart-progress .dp-sub { font-size: .72rem; color: var(--muted); font-weight: 800; white-space: nowrap; }
+.dart-progress .dp-sub b { font-size: .8rem; color: var(--ink); }
+.turn-head { line-height: 1.5; }
+.turn-head small { color: var(--dim); font-weight: 700; }
+.turn-members { display: flex; flex-wrap: wrap; gap: .3em; margin-top: .45em; }
+.turn-members .tm { display: inline-flex; align-items: center; gap: .22em; padding: .14em .5em; border-radius: 99px;
+  background: rgba(255,255,255,.07); border: 1px solid var(--line2); font-size: .72rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.turn-members .tm b { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.turn-members .tm.done { color: var(--dim); opacity: .55; }
 .live-count { font-size: .8rem; color: var(--muted); font-weight: 700; }
 .live-count b { color: var(--ink); font-size: 1.16em; }
 .play-body { flex: 1; min-height: 0; display: flex; gap: clamp(10px,1.4vw,20px); }
@@ -186,7 +196,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .sc-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5em; font-size: .82rem; }
 .sc-dot { width: .62em; height: .62em; border-radius: 50%; background: var(--tc); box-shadow: 0 0 8px var(--tc); }
 .sc-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-val { font-weight: 900; font-variant-numeric: tabular-nums; color: var(--gold); }
+.sc-name .sc-sub { display: block; font-size: .68rem; font-weight: 750; color: var(--dim); }
+.sc-val { font-weight: 900; font-variant-numeric: tabular-nums; color: var(--gold); white-space: nowrap; text-align: right; }
+.sc-val small { display: block; font-size: .62rem; font-weight: 800; color: var(--muted); }
 .sc-row .bar { grid-column: 1 / -1; height: .28em; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
 .sc-row .bar i { display: block; height: 100%; border-radius: 99px; background: var(--tc); transition: width .3s ease; }
 .wall-stat { display: flex; align-items: baseline; gap: .4em; font-size: .78rem; color: var(--muted); font-weight: 700; }
@@ -413,11 +425,23 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .podium { display: flex; align-items: flex-end; justify-content: center; gap: .8em; width: 100%; min-height: 9em; }
 .pod { display: flex; flex-direction: column; align-items: center; gap: .3em; flex: 1; max-width: 6.4em; }
 .pod .who { font-size: .78rem; font-weight: 850; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pod .hits { font-size: .7rem; font-weight: 800; color: var(--gold); }
+.pod .hits { font-size: .7rem; font-weight: 800; color: var(--gold); text-align: center; line-height: 1.2; }
+.pod .pod-sub { font-size: .58rem; font-weight: 750; color: var(--muted); text-align: center; }
 .pod .col { width: 100%; border-radius: .5em .5em 0 0; background: linear-gradient(180deg, var(--tc), color-mix(in srgb, var(--tc) 45%, #000));
   display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; color: rgba(0,0,0,.55); min-height: 2em; }
 .pod.p1 .col { height: 7.2em; } .pod.p2 .col { height: 5.4em; } .pod.p3 .col { height: 4.2em; } .pod.p4 .col { height: 3.2em; }
 .podium-sub { font-size: .84rem; color: var(--muted); font-weight: 700; text-align: center; }
+.mvp-banner { display: flex; flex-direction: column; align-items: center; gap: .22em; width: 100%;
+  padding: .5em .7em; border-radius: .85em; text-align: center;
+  background: linear-gradient(180deg, rgba(255,209,102,.22), rgba(255,122,48,.08));
+  border: 1px solid rgba(255,209,102,.55); box-shadow: 0 0 28px -10px rgba(255,209,102,.6); }
+.mvp-banner .mvp-cap { font-size: .68rem; font-weight: 900; letter-spacing: .06em; color: var(--gold); }
+.mvp-banner .mvp-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .15em .55em; }
+.mvp-banner .mvp-item { display: inline-flex; align-items: baseline; gap: .3em; }
+.mvp-banner .mvp-sep { color: var(--dim); font-weight: 900; }
+.mvp-banner .mvp-who { font-size: 1.22rem; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }
+.mvp-banner .mvp-who small { font-size: .56em; font-weight: 800; color: var(--muted); margin-left: .28em; letter-spacing: 0; }
+.mvp-banner .mvp-hits { font-size: 1.04rem; font-weight: 900; color: var(--accent-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .side-card2 { display: flex; flex-direction: column; gap: .6em; }
 .side-card2 h4 { font-size: .76rem; font-weight: 850; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
 .board { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .45em; }
@@ -425,7 +449,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   padding: .55em .8em; border-radius: .7em; background: rgba(255,255,255,.035); border: 1px solid var(--line2); }
 .rk-row .no { font-weight: 900; color: var(--dim); text-align: center; font-size: .86rem; }
 .rk-row .nm { font-weight: 800; font-size: .9rem; }
-.rk-row .pt { font-weight: 900; font-size: 1.1rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.rk-row .nm small { display: block; font-size: .7em; font-weight: 700; color: var(--dim); margin-top: .12em; }
+.rk-row .pt { font-weight: 900; font-size: 1.1rem; color: var(--gold); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.rk-row .pt small { display: block; font-size: .6em; font-weight: 800; color: var(--muted); }
 .rk-row .pz { font-size: .72rem; font-weight: 750; color: var(--accent-2); text-align: right; }
 .rk-row.top { background: linear-gradient(90deg, rgba(255,122,48,.16), rgba(255,122,48,.03)); border-color: rgba(255,122,48,.3); }
 .result-foot { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
@@ -498,11 +524,11 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       </div>
 
       <div class="card">
-        <h2><b>2</b> 다트 개수</h2>
+        <h2><b>2</b> 다트 개수 <span style="font-weight:700;letter-spacing:0;color:var(--dim);text-transform:none;font-size:.72rem">— 기본 1인당 5발</span></h2>
         <div class="row-line">
           <span class="lbl">1인당</span>
           <button class="chip-btn" data-darts="3">3발</button>
-          <button class="chip-btn on" data-darts="5">5발</button>
+          <button class="chip-btn on" data-darts="5">5발 (기본)</button>
           <button class="chip-btn" data-darts="10">10발</button>
           <button class="chip-btn" data-darts="20">20발</button>
         </div>
@@ -534,7 +560,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           <div><i>③</i><span>휴대폰 <b>아래 투척대</b>에서 화살을 뒤로 당겼다 놓으면 큰 화면 풍선이 펑 터집니다.</span></div>
           <div><i>④</i><span>다트를 다 쓰면 <b style="color:var(--accent-2)">상품 등수</b>가 정해집니다.</span></div>
         </div>
-        <p class="note">조별은 조 합계, 개인은 한 사람 기록으로 등수를 냅니다.</p>
+        <p class="note">조별은 팀원 수가 달라도 공평하도록 <b>1인당 평균 점수</b>로 등수를 내고(총 터진 수·팀원 수도 함께 표시), 결과 화면에는 우승팀과 함께 <b>가장 많이 풍선을 터트린 사람(MVP)</b>도 뽑습니다.</p>
       </div>
 
       <div class="card preview-card">
@@ -603,7 +629,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         <h2>풍선을 맞혀라! <span style="font-size:.62em;font-weight:750;color:var(--dim)">— 투척대에서 화살을 당겨 던지기</span></h2>
       </div>
       <div class="play-mid">
-        <div class="elapsed"><b id="elapsed">0.0</b><span>경과 (초)</span></div>
+        <div class="dart-progress" id="dart-progress" title="차례가 끝나려면 몇 발이 남았는지 보여 줍니다">
+          <div class="dp-main"><b id="prog-left">0</b><span id="prog-label">남은 다트</span></div>
+          <div class="dp-sub" id="prog-detail">던진 다트 0 / 0발</div>
+        </div>
         <span class="live-count">참가 <b id="p-count">0</b>명</span>
       </div>
       <div style="display:flex;gap:.5rem;align-items:center">
@@ -708,6 +737,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     <div class="result-body">
       <div class="podium-card">
         <div class="podium" id="podium"></div>
+        <div class="mvp-banner" id="mvp-banner" style="display:none"></div>
         <div class="podium-sub" id="podium-sub"></div>
       </div>
       <div class="side-card2">
@@ -813,6 +843,30 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     for (var pid in S.hits) if (num(S.teamOf[pid]) === i) sum += num(S.hits[pid]);
     return sum;
   }
+  /* 팀 인원·던진 다트·1인당 평균 — 팀원 수가 다른 조도 공평하게 겨루기 위한 계산 */
+  function teamMembers(i) {
+    var out = [], seen = {};
+    for (var k = 0; k < S.list.length; k++) {
+      var p = S.list[k];
+      if (num(p.team) === i) { out.push(p); seen[p.pid] = 1; }
+    }
+    for (var pid in S.teamOf) {
+      if (num(S.teamOf[pid]) !== i || seen[pid]) continue;
+      out.push({ pid: pid, name: playerName(pid), team: i });
+      seen[pid] = 1;
+    }
+    return out;
+  }
+  function teamSize(i) { return teamMembers(i).length; }
+  function teamThrown(i) {
+    var n = 0;
+    for (var pid in S.counts) if (num(S.teamOf[pid]) === i) n += num(S.counts[pid]);
+    return n;
+  }
+  function teamDarts(i) { return teamSize(i) * S.darts; }
+  function teamAvgScore(i) { var sz = teamSize(i); return sz ? teamScore(i) / sz : 0; }
+  function teamAvgHits(i) { var sz = teamSize(i); return sz ? teamHits(i) / sz : 0; }
+  function fmtAvg(v) { return (Math.round(num(v) * 10) / 10).toFixed(1); }
   function playerName(pid) {
     var p = S.players[pid];
     return p && p.name ? p.name : (pid || "");
@@ -1178,10 +1232,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $$("[data-darts]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-darts")) === S.darts); });
     $$("[data-speed]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-speed") === S.speed); });
     $("#mode-note").innerHTML = S.mode === "team"
-      ? "팀전 릴레이 — 한 팀이 다 던지면 <b>새 풍선판</b>으로 다음 팀 차례! 팀 합계로 겨룹니다."
+      ? "팀전 릴레이 — 모든 참가자가 <b>1인당 " + S.darts + "발</b>씩 똑같이 던지고, 한 팀이 다 던지면 <b>새 풍선판</b>으로 다음 팀 차례! 팀원 수가 달라도 공평하도록 <b>1인당 평균 점수</b>로 겨룹니다(총 터진 수·팀원 수도 함께 표시)."
       : "개인전 — 전원이 동시에 던지고, 한 사람 기록으로 순위를 냅니다.";
-    $("#darts-note").innerHTML = "한 사람이 " + S.darts + "발. 풍선이 다 터지면 벽을 새로 채우고 계속합니다.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조 릴레이") : "개인전") + " · " + S.darts + "발";
+    $("#darts-note").innerHTML = "모든 참가자가 똑같이 <b>한 사람당 " + S.darts + "발</b>씩 던집니다. 팀 총 다트 수 = 팀원 수 × " + S.darts + "발. 풍선이 다 터지면 벽을 새로 채우고 계속합니다.";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조 릴레이") : "개인전") + " · 1인당 " + S.darts + "발";
     if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
     if (previewWall) { paintWall(previewWall, S.mode === "team" ? { 3: 1, 9: 1, 12: 1 } : { 0: 1, 6: 1, 8: 1, 15: 1 }); sizeWall(previewWall); }
   }
@@ -1262,7 +1316,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       await syncClock();
     } catch (e) { showErr(SR.errorText(e)); return; }
     $("#room-code").textContent = S.room;
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.darts + "발";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · 1인당 " + S.darts + "발";
     $("#lobby-hint").textContent = "참가자가 조를 고르면 조별로 모아 보여 드려요.";
     renderQR();
     rosterKey = "";
@@ -1363,24 +1417,60 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     loopClock();
   }
 
-  /* ---- 팀 릴레이 차례 ---- */
+  /* ---- 팀 릴레이 차례 · 다트 진행 현황 ---- */
+  var progressSig = "";
   function paintTurnBar() {
+    progressSig = "";
+    renderProgress();
+  }
+  /* 경과 초 대신 '지금 차례에 남은 다트'와 '던진 다트 / 총발'을 보여 줍니다 */
+  function renderProgress() {
+    if (S.phase !== "play") return;
+    var pLeft = 0, pLabel = "남은 다트", pDetail = "", turnHtml = "";
+    if (S.mode === "team") {
+      var mem = teamMembers(S.turn);
+      var sz = mem.length, total = sz * S.darts, thrown = Math.min(total, teamThrown(S.turn));
+      pLeft = Math.max(0, total - thrown);
+      pLabel = teamName(S.turn) + " 남은 다트";
+      pDetail = SR.esc(teamName(S.turn)) + " 차례 · 던진 다트 <b>" + thrown + "</b> / " + total + "발";
+      turnHtml = '<div class="turn-head">🎯 지금은 <b style="color:' + colorOf(S.turn) + '">' + SR.esc(teamName(S.turn)) + "</b> 차례" +
+        " <small>(" + (S.turn + 1) + "/" + S.teamCount + "팀 · 팀원 " + sz + "명 · 한 사람당 " + S.darts + "발)</small></div>" +
+        '<div class="turn-members">' + (mem.length ? mem.map(function (p) {
+          var l = Math.max(0, S.darts - num(S.counts[p.pid]));
+          return '<span class="tm' + (l === 0 ? " done" : "") + '">' + SR.esc(p.name) + ' <b>' + (l === 0 ? "완료" : l + "발 남음") + '</b></span>';
+        }).join("") : '<span class="tm">아직 참가자가 없어요</span>') + '</div>';
+    } else {
+      var n = S.list.length, total2 = n * S.darts, thrown2 = 0, doneP = 0, seen = {};
+      for (var k = 0; k < S.list.length; k++) {
+        var pid = S.list[k].pid; seen[pid] = 1;
+        var c = num(S.counts[pid]);
+        thrown2 += Math.min(S.darts, c);
+        if (c >= S.darts) doneP++;
+      }
+      for (var pid2 in S.counts) {
+        if (seen[pid2]) continue;
+        var c2 = num(S.counts[pid2]); n++; total2 += S.darts;
+        thrown2 += Math.min(S.darts, c2);
+        if (c2 >= S.darts) doneP++;
+      }
+      pLeft = Math.max(0, total2 - thrown2);
+      pDetail = "개인전 · 완료 <b>" + doneP + "</b>/" + n + "명 · 던진 다트 <b>" + thrown2 + "</b> / " + total2 + "발";
+    }
+    var sig = S.mode + "|" + S.turn + "|" + pLeft + "|" + pLabel + "|" + pDetail + "|" + turnHtml;
+    if (sig === progressSig) return;
+    progressSig = sig;
+    if ($("#prog-left")) $("#prog-left").textContent = String(pLeft);
+    if ($("#prog-label")) $("#prog-label").textContent = pLabel;
+    if ($("#prog-detail")) $("#prog-detail").innerHTML = pDetail;
     var bar = $("#turn-bar");
-    if (!bar) return;
-    if (S.mode !== "team") { bar.style.display = "none"; return; }
-    bar.style.display = "";
-    var cur = teamName(S.turn);
-    bar.innerHTML = "🎯 지금은 <b style='color:" + colorOf(S.turn) + "'>" + SR.esc(cur) + "</b> 차례" +
-      " <small>(" + (S.turn + 1) + "/" + S.teamCount + "팀)</small>";
+    if (S.mode !== "team") { if (bar) bar.style.display = "none"; return; }
+    if (bar) { bar.style.display = ""; bar.innerHTML = turnHtml; }
     var btn = $("#btn-next-turn");
     if (btn) {
-      if (S.turn + 1 < S.teamCount) {
-        btn.style.display = "";
-        btn.innerHTML = "🎈 다음 팀 새 풍선판 세팅 (" + SR.esc(teamName(S.turn + 1)) + " 차례)";
-      } else {
-        btn.style.display = "";
-        btn.innerHTML = "🏁 마지막 팀입니다 — 지금 결과 보기";
-      }
+      btn.style.display = "";
+      btn.innerHTML = S.turn + 1 < S.teamCount
+        ? "🎈 다음 팀 새 풍선판 세팅 (" + SR.esc(teamName(S.turn + 1)) + " 차례)"
+        : "🏁 마지막 팀입니다 — 지금 결과 보기";
     }
   }
 
@@ -1449,11 +1539,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   var clockRaf = 0, clockTimer = 0;
   function loopClock() {
     clearInterval(clockTimer);
+    progressSig = "";
+    renderProgress();
     clockTimer = setInterval(function () {
       if (S.phase !== "play") return;
-      var t = Math.max(0, (now() - S.startAt) / 1000);
-      $("#elapsed").textContent = t.toFixed(1);
-    }, 100);
+      renderProgress();
+    }, 200);
   }
 
   var pollTimer = 0;
@@ -1523,6 +1614,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.acks[tid] = { hit: isHit, cell: cell, by: pid, at: at, team: team, lucky: (isHit && !!S.luckyMap[cell]) ? 1 : 0 };
     trimAcks();
     enqueueFlight(cell, isHit, team, pid);
+    renderProgress();
     setTimeout(function () { checkTurnEnd(); }, 60);
   }
 
@@ -1571,7 +1663,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#tier-live").innerHTML = popped >= 20
       ? "🎉 벽 <b>올클리어!</b> 새 풍선을 채웁니다"
       : best.hits > 0
-        ? "지금 1위 <b>" + SR.esc(best.name) + " · " + best.hits + "펑</b> → " + SR.esc(prizeName(best.hits))
+        ? (S.mode === "team"
+            ? "지금 1위 <b>" + SR.esc(best.name) + " · 1인당 평균 " + fmtAvg(best.avgHits) + "펑</b> (총 " + best.hits + "펑) → " + SR.esc(prizeName(Math.round(best.avgHits)))
+            : "지금 1위 <b>" + SR.esc(best.name) + " · " + best.hits + "펑</b> → " + SR.esc(prizeName(best.hits)))
         : "아직 터진 풍선이 없어요.";
     if (best.hits >= 1) Sound.tier();
     renderScores();
@@ -1621,16 +1715,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
 
   function bestScore() {
-    var best = { name: "-", hits: 0, score: 0, key: -1 };
+    var best = { name: "-", hits: 0, avgHits: 0, score: 0, avg: 0, key: -1 };
     if (S.mode === "team") {
+      /* 팀원 수가 달라도 공평하도록 1인당 평균 점수로 1위를 가립니다 */
       for (var i = 0; i < S.teamCount; i++) {
-        var sc = teamScore(i);
-        if (sc >= best.score && sc > 0) { best = { name: teamName(i), hits: teamHits(i), score: sc, key: i }; }
+        var sc = teamScore(i), sz = teamSize(i), avg = sz ? sc / sz : 0;
+        if (sc > 0 && (avg > best.avg || (avg === best.avg && teamHits(i) > best.hits))) {
+          best = { name: teamName(i), hits: teamHits(i), avgHits: sz ? teamHits(i) / sz : 0, score: sc, avg: avg, key: i };
+        }
       }
     } else {
       for (var pid in S.hits) {
         var s2 = scoreOf(pid);
-        if (s2 >= best.score && s2 > 0) best = { name: playerName(pid), hits: num(S.hits[pid]), score: s2, key: pid };
+        if (s2 >= best.score && s2 > 0) best = { name: playerName(pid), hits: num(S.hits[pid]), avgHits: num(S.hits[pid]), score: s2, avg: s2, key: pid };
       }
     }
     return best;
@@ -1641,18 +1738,20 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (!box) return;
     var rows = [];
     if (S.mode === "team") {
-      $("#scores-title").textContent = "조별 점수";
+      $("#scores-title").textContent = "조별 점수 · 1인당 평균 순";
       for (var i = 0; i < S.teamCount; i++) {
-        rows.push({ name: teamName(i), hits: teamHits(i), score: teamScore(i), gems: teamBonus(i), color: colorOf(i), key: i });
+        rows.push({ name: teamName(i), hits: teamHits(i), score: teamScore(i), avg: teamAvgScore(i), avgHits: teamAvgHits(i),
+          members: teamSize(i), darts: teamDarts(i), gems: teamBonus(i), color: colorOf(i), key: i });
       }
-      rows.sort(function (a, b) { return b.score - a.score; });
-      var max = Math.max(1, rows[0] ? rows[0].score : 1);
+      rows.sort(function (a, b) { return b.avg - a.avg || b.hits - a.hits; });
+      var max = Math.max(1, rows[0] ? rows[0].avg : 1);
       box.innerHTML = rows.map(function (r) {
         var cur = S.mode === "team" && r.key === S.turn && S.phase === "play";
         return '<div class="sc-row" style="--tc:' + r.color + (cur ? ";background:rgba(255,176,32,.14)" : "") + '"><span class="sc-dot"></span>' +
-          '<span class="sc-name">' + (cur ? "▶ " : "") + SR.esc(r.name) + gemBadge(r.gems) + '</span>' +
-          '<span class="sc-val">' + r.hits + '펑</span>' +
-          '<span class="bar"><i style="width:' + Math.round(r.score / max * 100) + '%"></i></span></div>';
+          '<span class="sc-name">' + (cur ? "▶ " : "") + SR.esc(r.name) + gemBadge(r.gems) +
+            '<span class="sc-sub">팀원 ' + r.members + '명 · 총 ' + r.darts + '발</span></span>' +
+          '<span class="sc-val">평균 ' + fmtAvg(r.avg) + '점<small>총 ' + r.hits + '펑</small></span>' +
+          '<span class="bar"><i style="width:' + Math.round(r.avg / max * 100) + '%"></i></span></div>';
       }).join("");
     } else {
       $("#scores-title").textContent = "개인 순위";
@@ -1674,7 +1773,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var strip = $("#prize-strip");
     if (!strip) return;
     var emos = ["🍬", "🎁", "🧸", "🏆"];
-    var best = bestScore().hits;
+    var bs = bestScore();
+    var best = S.mode === "team" ? Math.round(bs.avgHits) : bs.hits;
     strip.innerHTML = TIERS.map(function (t, i) {
       var on = best >= t.min && (t.max >= 900 || best <= t.max);
       var maxed = t.key === 3 && best >= 20;
@@ -1709,6 +1809,20 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     confetti(window.innerWidth / 2, window.innerHeight * .34, 160);
   }
 
+  /* 가장 많이 풍선을 터트린 사람(공동 가능) — 팀전·개인전 모두 뽑습니다 */
+  function hitLeaders() {
+    var maxH = 0, winners = [];
+    for (var pid in S.hits) { var h = num(S.hits[pid]); if (h > maxH) maxH = h; }
+    if (maxH <= 0) return { hits: 0, winners: [] };
+    for (var pid2 in S.hits) {
+      if (num(S.hits[pid2]) === maxH) {
+        winners.push({ pid: pid2, name: playerName(pid2), team: teamName(num(S.teamOf[pid2]) || 0), hits: maxH, gems: num(S.bonus[pid2]) });
+      }
+    }
+    winners.sort(function (a, b) { return b.gems - a.gems || a.name.localeCompare(b.name, "ko"); });
+    return { hits: maxH, winners: winners };
+  }
+
   function renderResults() {
     var rows = [];
     var finderKey = null, bestGems = 0;
@@ -1716,9 +1830,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       for (var i = 0; i < S.teamCount; i++) {
         var bg = teamBonus(i);
         if (bg > bestGems) { bestGems = bg; finderKey = i; }
-        rows.push({ name: teamName(i), hits: teamHits(i), score: teamScore(i), gems: bg, color: colorOf(i), key: i });
+        rows.push({ name: teamName(i), hits: teamHits(i), score: teamScore(i), avg: teamAvgScore(i), avgHits: teamAvgHits(i),
+          members: teamSize(i), darts: teamDarts(i), gems: bg, color: colorOf(i), key: i, isTeam: true });
       }
-      $("#board-title").textContent = "조별 기록";
+      /* 팀원 수가 달라도 공평하도록 1인당 평균 점수 순으로 정렬 */
+      rows.sort(function (a, b) { return b.avg - a.avg || b.hits - a.hits || b.score - a.score; });
+      $("#board-title").textContent = "조별 기록 · 1인당 평균 순";
     } else {
       for (var pid in S.hits) {
         var pg = num(S.bonus[pid]);
@@ -1726,10 +1843,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         rows.push({ name: playerName(pid), hits: num(S.hits[pid]), score: scoreOf(pid), gems: pg, color: colorOf(num(S.teamOf[pid]) || 0), key: pid });
       }
       for (var pid2 in S.counts) if (!(pid2 in S.hits)) rows.push({ name: playerName(pid2), hits: 0, score: 0, gems: num(S.bonus[pid2]), color: colorOf(num(S.teamOf[pid2]) || 0), key: pid2 });
+      rows.sort(function (a, b) { return b.score - a.score || b.hits - a.hits; });
       $("#board-title").textContent = "개인 기록";
     }
-    rows.sort(function (a, b) { return b.score - a.score || b.hits - a.hits; });
-    if (!rows.length) rows = [{ name: "-", hits: 0, score: 0, gems: 0, color: "#7f758c", key: null }];
+    if (!rows.length) rows = [{ name: "-", hits: 0, score: 0, avg: 0, avgHits: 0, gems: 0, members: 0, darts: 0, color: "#7f758c", key: null, isTeam: S.mode === "team" }];
     function findBadge(r) {
       return (bestGems > 0 && r.key !== null && r.key === finderKey)
         ? '<span class="find-badge">💎 럭키금고 주인공</span>' : "";
@@ -1738,14 +1855,50 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     podium.innerHTML = rows.slice(0, 4).map(function (r, i) {
       var cls = i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : "p4";
       var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🎊";
+      var hitsTxt = r.isTeam ? "평균 " + fmtAvg(r.avg) + "점" : r.hits + "펑";
+      var subTxt = r.isTeam ? '<div class="pod-sub">총 ' + r.hits + "펑 · " + r.members + "명</div>" : "";
       return '<div class="pod ' + cls + '" style="--tc:' + r.color + '"><div class="who">' + SR.esc(r.name) + findBadge(r) + '</div>' +
-        '<div class="hits">' + r.hits + '펑</div><div class="col">' + medal + '</div></div>';
+        '<div class="hits">' + hitsTxt + '</div>' + subTxt + '<div class="col">' + medal + '</div></div>';
     }).join("");
     var top = rows[0];
-    $("#podium-sub").innerHTML = "<b style='color:var(--gold)'>" + SR.esc(top.name) + "</b> · " + top.hits + "펑" +
-      (top.gems > 0 ? " · 💎+" + (3 * top.gems) + "점" : "") + " · " + SR.esc(prizeName(top.hits));
+
+    /* 눈에 띄는 MVP 배너: 이름 · 소속 조 · 터뜨린 풍선 수 (동점이면 공동) */
+    var mvp = hitLeaders();
+    var mvpBox = $("#mvp-banner");
+    if (mvpBox) {
+      if (mvp.winners.length) {
+        var tie = mvp.winners.length > 1;
+        mvpBox.innerHTML = '<div class="mvp-cap">🎯 ' + (tie ? "공동 " : "") + '가장 많이 풍선을 터트린 사람</div><div class="mvp-row">' +
+          mvp.winners.map(function (w) {
+            return '<span class="mvp-item"><span class="mvp-who">' + SR.esc(w.name) +
+              (S.mode === "team" ? ' <small>' + SR.esc(w.team) + '</small>' : '') + '</span>' +
+              '<span class="mvp-hits">' + w.hits + '펑</span></span>';
+          }).join('<span class="mvp-sep">·</span>') + '</div>';
+        mvpBox.style.display = "";
+      } else {
+        mvpBox.innerHTML = "";
+        mvpBox.style.display = "none";
+      }
+    }
+
+    if (S.mode === "team") {
+      $("#podium-sub").innerHTML = "🏆 우승 <b style='color:var(--gold)'>" + SR.esc(top.name) + "</b> · 1인당 평균 " + fmtAvg(top.avg) + "점" +
+        " (총 " + top.hits + "펑 · 팀원 " + top.members + "명)" +
+        (top.gems > 0 ? " · 💎+" + (3 * top.gems) + "점" : "");
+    } else {
+      $("#podium-sub").innerHTML = "<b style='color:var(--gold)'>" + SR.esc(top.name) + "</b> · " + top.hits + "펑" +
+        (top.gems > 0 ? " · 💎+" + (3 * top.gems) + "점" : "") + " · " + SR.esc(prizeName(top.hits));
+    }
     $("#result-title").textContent = "풍선 다트 결과 — " + (S.mode === "team" ? "조별 대결" : "개인 챌린지");
     $("#board").innerHTML = rows.map(function (r, i) {
+      if (r.isTeam) {
+        return '<div class="rk-row' + (i === 0 && r.hits > 0 ? " top" : "") + '">' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<span class="nm">' + SR.esc(r.name) + gemBadge(r.gems) + findBadge(r) +
+            '<small>팀원 ' + r.members + '명 · 한 사람당 ' + S.darts + '발 · 총 ' + r.darts + '발</small></span>' +
+          '<span class="pt">평균 ' + fmtAvg(r.avg) + '점<small>1인당 평균</small></span>' +
+          '<span class="pz">총 ' + r.hits + '펑</span></div>';
+      }
       return '<div class="rk-row' + (i === 0 && r.hits > 0 ? " top" : "") + '">' +
         '<span class="no">' + (i + 1) + '</span>' +
         '<span class="nm">' + SR.esc(r.name) + gemBadge(r.gems) + findBadge(r) + '</span>' +
@@ -1754,7 +1907,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }).join("");
     var totalThrows = 0; for (var k in S.counts) totalThrows += num(S.counts[k]);
     var gemsFound = 0; for (var gk in S.bonus) gemsFound += num(S.bonus[gk]);
-    $("#res-note").textContent = "다트 " + totalThrows + "발 · 터진 풍선 " + totalHits() + "개 · 벽 " + (S.refill + 1) + "번" +
+    $("#res-note").textContent = "다트 " + totalThrows + "발 (한 사람당 " + S.darts + "발) · 터진 풍선 " + totalHits() + "개 · 벽 " + (S.refill + 1) + "번" +
       (gemsFound > 0 ? " · 💎 럭키금고 " + gemsFound + "개" : "");
   }
 
@@ -1820,7 +1973,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#qr").innerHTML = '<div style="color:#3a3040;font-size:.9rem;text-align:center;line-height:1.7;font-weight:800">데모 모드<br><span style="font-size:.78rem;font-weight:650">가상 참가자 ' + n + '명과<br>한 판을 연습합니다</span></div>';
     $("#qr-url").textContent = "";
     $("#lobby-hint").textContent = "데모 모드 · 가상 참가자 " + n + "명이 들어와 있어요.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? S.teamCount + "조" : "개인전") + " · " + S.darts + "발";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? S.teamCount + "조" : "개인전") + " · 1인당 " + S.darts + "발";
     rosterKey = ""; renderRoster(S.list); bumpJoin(n);
     $("#p-count").textContent = String(n);
     $("#btn-start").textContent = "🎯 다트 시작 (" + n + "명)";
@@ -2191,6 +2344,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         if (hit) { S.popped[idx] = 1; S.hits.host = num(S.hits.host) + 1; }
         enqueueFlight(idx, hit, 0, "host");
         renderScores();
+        renderProgress();
       }
     });
     /* 1인 체험: 풍선 벽은 장식(읽기 전용) — 터치는 투척대에서만 */

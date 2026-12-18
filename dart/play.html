@@ -285,7 +285,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <div id="join-err"></div>
     <button class="btn-big" id="btn-join">🎯 다트 잡으러 가기</button>
-    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>한 사람당 다트는 진행자가 정한 만큼입니다.</p>
+    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>다트는 모든 참가자가 <b>한 사람당 똑같이</b> 받습니다 (기본 5발).</p>
   </section>
 
   <!-- 대기 -->
@@ -361,7 +361,7 @@ h1, h2, h3, p { margin: 0; }
       <div class="big" id="done-emoji">🎯</div>
       <h2 id="done-title">다트를 모두 던졌어요!</h2>
       <div class="score" id="done-hits">0펑</div>
-      <p id="done-sub">진행자 화면에서 결과와 상품이 발표됩니다.</p>
+      <p id="done-sub">진행자 화면에서 우승팀·MVP·상품이 발표됩니다.</p>
       <div class="chip-line" id="done-chips"></div>
       <button class="btn-big ghost" id="btn-done-wait" style="margin-top:.4rem">진행자 화면 보기 안내</button>
     </div>
@@ -549,7 +549,7 @@ h1, h2, h3, p { margin: 0; }
     $("#wait-who").innerHTML = '<i></i><span>' + esc(P.name) + " · " + esc(teamTxt) + '</span>';
     $("#wait-chips").innerHTML =
       '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
-      '<span class="mini-chip">' + (P.meta ? (num(P.meta.darts) || 5) : 5) + '발</span>' +
+      '<span class="mini-chip">한 사람당 ' + (P.meta ? (num(P.meta.darts) || 5) : 5) + '발</span>' +
       '<span class="mini-chip">' + (P.meta && P.meta.mode === "team" ? "조별 대결" : "개인 챌린지") + '</span>';
     if (msg) $("#wait-msg").innerHTML = msg;
   }
@@ -766,13 +766,15 @@ h1, h2, h3, p { margin: 0; }
     var cur = num(m.turn);
     var curName = names[cur] || ((cur + 1) + "조");
     var mine = cur === P.team;
+    var totalTeams = num(m.teamCount) || names.length || 1;
+    var posTxt = " <span style='opacity:.75'>(" + (cur + 1) + "/" + totalTeams + "팀)</span>";
     b.style.display = "";
     b.style.setProperty("--tc", colorOf(cur));
     if (mine) {
-      b.innerHTML = "🎈 <b>우리 팀 차례!</b> 던져 주세요 🎯";
+      b.innerHTML = "🎈 <b>우리 팀 차례!</b> 던져 주세요 🎯" + posTxt;
       b.className = "turn-banner mine";
     } else {
-      b.innerHTML = "지금은 <b>" + esc(curName) + "</b> 차례입니다! 응원해 주세요 🎯";
+      b.innerHTML = "지금은 <b>" + esc(curName) + "</b> 차례입니다! 응원해 주세요 🎯" + posTxt;
       b.className = "turn-banner";
     }
   }
@@ -1231,7 +1233,7 @@ h1, h2, h3, p { margin: 0; }
     $("#inp-name").addEventListener("keydown", function (e) { if (e.key === "Enter") beginJoin(); });
     $("#inp-room").addEventListener("keydown", function (e) { if (e.key === "Enter") beginJoin(); });
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!P.sound); });
-    $("#btn-done-wait").addEventListener("click", function () { toast("진행자 화면(빔프로젝터)에서 순위와 상품이 나옵니다"); });
+    $("#btn-done-wait").addEventListener("click", function () { toast("진행자 화면(빔프로젝터)에서 우승팀·MVP·상품이 나옵니다"); });
     var pd = $("#pad-dart"); if (pd) pd.innerHTML = bigDartSVG();
     bindPad();
     sizeWall();
