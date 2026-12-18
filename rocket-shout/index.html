@@ -618,10 +618,11 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     balloon: { ico: "🎈", name: "풍선", sub: "풍선이 바람을 타고 하늘 끝까지 둥실둥실!" },
     fireworks: { ico: "🎆", name: "불꽃놀이", sub: "불꽃 로켓이 밤하늘을 가르며 피어오릅니다!" }
   };
+  /* 하늘 구간 경계(sky-band: 구름 15% · 대기권 40% · 우주 75%)와 같은 높이에서 터뜨립니다 */
   var STAGE_EVENTS = [
-    { t: 0.18, msg: "✈️ 대기권 진입!", ico: "✈️" },
-    { t: 0.42, msg: "🪐 우주 진입!", ico: "🪐" },
-    { t: 0.78, msg: "🌕 달 도착!", ico: "🌕" }
+    { t: 0.15, msg: "✈️ 대기권 진입!", ico: "✈️" },
+    { t: 0.40, msg: "🪐 우주 진입!", ico: "🪐" },
+    { t: 0.75, msg: "🌕 달 도착!", ico: "🌕" }
   ];
 
   var S = {
