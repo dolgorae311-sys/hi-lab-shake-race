@@ -1,10 +1,10 @@
 /* ============================================================================
-   HI lab 레크레이션 게임 7종 · 통합 세션 (session.js)
+   HI lab 레크레이션 게임 11종 · 통합 세션 (session.js)
    ----------------------------------------------------------------------------
    QR을 게임마다 다시 찍지 않아도 되게 만드는 공용 스크립트입니다.
 
    ▶ 진행자(노트북) 화면
-     · 오늘 하루 하나의 "방 코드"를 7개 게임이 함께 씁니다.
+     · 오늘 하루 하나의 "방 코드"를 11개 게임이 함께 씁니다.
        (오늘 처음 연 게임이 코드를 만들고, 그다음 게임들은 같은 코드를 그대로 씁니다)
      · 라이브 방을 열 때 Firebase `sessions/{방코드}` 에
        { activeGame, roomCode, dbUrl, updatedAt } 을 적어 둡니다.
@@ -39,9 +39,14 @@
     "balloon":   { name: "풍선 팡팡",       href: "balloon/play.html" },
     "territory": { name: "땅따먹기",        href: "territory/play.html" },
     "pinata":    { name: "박 터뜨리기",      href: "pinata/play.html" },
-    "dart":      { name: "유원지 풍선 다트",  href: "dart/play.html" }
+    "dart":      { name: "유원지 풍선 다트",  href: "dart/play.html" },
+    "telepathy": { name: "이심전심 텔레파시", href: "telepathy/play.html" },
+    "minority":  { name: "마이너리티 눈치 게임", href: "minority/play.html" },
+    "quiz":      { name: "초성·상식 스피드 퀴즈", href: "quiz/play.html" },
+    "bomb":      { name: "시한폭탄 릴레이",   href: "bomb/play.html" }
   };
-  var ORDER = ["race", "stopwatch", "tug-of-war", "balloon", "territory", "pinata", "dart"];
+  var ORDER = ["race", "stopwatch", "tug-of-war", "balloon", "territory", "pinata", "dart",
+               "telepathy", "minority", "quiz", "bomb"];
 
   function detectGame() {
     var g = (script.getAttribute("data-game") || "").trim();
@@ -91,7 +96,7 @@
   }
 
   /* --------------------------------------------------- 방 경로에 게임 이름 붙이기
-     방 코드를 7개 게임이 함께 쓰기 때문에, 데이터가 섞이지 않도록
+     방 코드를 11개 게임이 함께 쓰기 때문에, 데이터가 섞이지 않도록
        rooms/{방코드}  →  rooms/{방코드}__{게임}
      으로 저장합니다. (화면에 보이는 방 코드는 그대로입니다)
   ------------------------------------------------------------------------ */
