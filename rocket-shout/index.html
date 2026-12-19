@@ -197,9 +197,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   justify-content: space-around; font-size: clamp(1rem,1.6vw,1.5rem); opacity: .8; padding-bottom: .1em; }
 
 #lanes { position: absolute; inset: 0; z-index: 2; display: grid; gap: clamp(6px,.8vw,12px);
-  padding: .55em .8em .5em; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); align-items: stretch; }
-#lanes.many { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); overflow-y: auto; }
+  padding: .55em .8em .5em; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); align-items: stretch;
+  grid-auto-rows: minmax(0, 1fr); overflow: hidden; }
+#lanes.many { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); }
 #lanes.one { grid-template-columns: 1fr; }
+/* 개인전 19~40명: 전원이 한 화면에 잘림·스크롤 없이 들어오도록 컴팩트 그리드 */
+#lanes.compact { gap: 4px; padding: .3em .45em .3em; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); }
+#lanes.compact .lane { border-radius: .55rem; border-width: 1px; }
+#lanes.compact .lane-head { padding: .16em .32em; gap: .2em; }
+#lanes.compact .lane-head i { width: .46em; height: .46em; }
+#lanes.compact .lane-head .lh-name { font-size: .64rem; }
+#lanes.compact .lane-head .lh-stage { font-size: .58rem; }
+#lanes.compact .lane-sky { min-height: 0; }
+#lanes.compact .alt-big { top: 4%; }
+#lanes.compact .alt-big b { font-size: .68rem; }
+#lanes.compact .alt-big span { display: none; }
+#lanes.compact .vessel { font-size: clamp(.95rem, 1.35vw, 1.55rem); }
+#lanes.compact .lane-foot { display: none; }
+#lanes.compact .lane.leader::before { top: 1.15em; right: .2em; font-size: .72rem; }
+#lanes.compact .stage-pop { font-size: .56rem; padding: .18em .4em; }
 .lane { position: relative; border-radius: 1rem; border: 1.5px solid rgba(255,255,255,.16);
   background: linear-gradient(180deg, rgba(6,10,36,.42), rgba(255,255,255,.05) 60%, rgba(255,255,255,.09));
   display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden;
@@ -997,7 +1013,16 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function buildLaneUI() {
     var box = $("#lanes");
-    box.className = S.lanes.length > 8 ? "many" : (S.lanes.length === 1 ? "one" : "");
+    var n = S.lanes.length;
+    box.className = n > 8 ? "many" : (n === 1 ? "one" : "");
+    box.style.removeProperty("--cols");
+    if (n >= 9) {
+      /* 19~40명 개인전(또는 10조 이상)도 전원이 한 화면에 모두 보이도록 줄·칸을 자동 배치 */
+      var cols = n <= 6 ? n : (n <= 12 ? Math.ceil(n / 2) : (n <= 20 ? Math.ceil(n / 4) : (n <= 30 ? 6 : 8)));
+      if (cols > n) cols = n;
+      box.classList.add("compact");
+      box.style.setProperty("--cols", String(cols));
+    }
     box.innerHTML = S.lanes.map(laneHTML).join("");
   }
   function paintLanes() {

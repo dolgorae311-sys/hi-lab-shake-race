@@ -199,9 +199,10 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <div class="status-row">
       <span class="time-chip" id="time-chip">⏱ <b id="p-time">60</b>초</span>
+      <span class="pct-chip">🪜 레벨 <b id="p-level">1</b>/5</span>
       <span class="pct-chip">진행률 <b id="p-pct">0</b>%</span>
       <span class="crack-chip">💥 어긋남 <b id="p-crack">0</b>/3</span>
-      <span class="shape-chip" id="p-shape">⭐ 별</span>
+      <span class="shape-chip" id="p-shape">☂️ 우산</span>
     </div>
     <div class="pbar"><i id="pbar"></i></div>
     <div class="canvas-wrap" id="canvas-wrap">
@@ -258,9 +259,12 @@ h1, h2, h3, p { margin: 0; }
   var Q = new URLSearchParams(location.search);
 
   var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
-  var SHAPES = ["circle", "triangle", "star", "umbrella", "heart"];
-  var SHAPE_NAMES = { circle: "동그라미", triangle: "세모", star: "별", umbrella: "우산", heart: "하트" };
-  var SHAPE_EMOJI = { circle: "⭕", triangle: "🔺", star: "⭐", umbrella: "☂️", heart: "❤️" };
+  var SHAPE_NAMES = { circle: "동그라미", triangle: "세모", heart: "하트", umbrella: "우산", star: "별", butterfly: "나비", flower: "꽃", maple: "단풍", mandala: "만다라", polygonstar: "별다각형", snowflake: "눈꽃", spiral: "나선" };
+  var SHAPE_EMOJI = { circle: "⭕", triangle: "🔺", heart: "❤️", umbrella: "☂️", star: "⭐", butterfly: "🦋", flower: "🌸", maple: "🍁", mandala: "🌀", polygonstar: "✴️", snowflake: "❄️", spiral: "🌪️" };
+  /* 레벨 도전 5단계 — 호스트와 동일 규칙 */
+  var LEVEL_SHAPES = [["umbrella"], ["star", "butterfly"], ["flower", "maple"], ["mandala", "polygonstar"], ["snowflake", "spiral"]];
+  var LEVEL_NAMES = ["우산", "별·나비", "꽃·단풍", "만다라·별다각형", "눈꽃·나선"];
+  var LEVEL_COUNT = 5;
   var N_PTS = 200;
 
   var P = {
@@ -268,7 +272,8 @@ h1, h2, h3, p { margin: 0; }
     pid: "", name: "", team: 0, joinedAt: 0,
     meta: null, phase: "join", joined: false,
     sound: true, offset: 0, doneShown: false,
-    matchId: -1, shape: "star", shapeMode: "random", duration: 60, retryMax: 0, retryUsed: 0,
+    matchId: -1, shape: "umbrella", shapeMode: "levels", duration: 90, retryMax: 0, retryUsed: 0,
+    lvl: 1, cl: 0, clearMs: 0, clearedFlash: false, clearTimer: 0,
     startAt: 0, endAt: 0, cdLast: "",
     pts: [], cur: 0, cracks: 0, offPath: false, crackSegs: [], tracing: false,
     lastPos: null, lastT: 0, nextCrackAt: 0,
@@ -447,12 +452,11 @@ h1, h2, h3, p { margin: 0; }
     view("wait");
     $("#wait-who").style.setProperty("--tc", colorOf(P.team));
     $("#wait-who").innerHTML = '<i></i><span>' + esc(P.name) + " · " + esc(teamTxt()) + '</span>';
-    var shTxt = (P.meta && P.meta.shape === "random") ? "🎲 랜덤 모양" : (SHAPE_EMOJI[P.meta && P.meta.shape] + " " + SHAPE_NAMES[P.meta && P.meta.shape]);
     $("#wait-chips").innerHTML =
       '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
-      '<span class="mini-chip">' + (num(P.meta && P.meta.duration) || 60) + '초</span>' +
-      '<span class="mini-chip">' + shTxt + '</span>' +
-      '<span class="mini-chip">재도전 ' + ((P.meta && num(P.meta.retry)) ? "1회" : "없음") + '</span>';
+      '<span class="mini-chip">' + (num(P.meta && P.meta.duration) || 90) + '초</span>' +
+      '<span class="mini-chip">🪜 레벨 도전 5단계</span>' +
+      '<span class="mini-chip">Lv.1 우산 → Lv.5 눈꽃·나선</span>';
     if (msg) $("#wait-msg").innerHTML = msg;
   }
 
@@ -485,6 +489,62 @@ h1, h2, h3, p { margin: 0; }
         pts.push([x * 0.035, y * 0.035 - 0.21]);
       }
       pts.push(pts[0].slice());
+    } else if (kind === "butterfly") {
+      var bf = [];
+      for (i = 0; i < 360; i++) {
+        t = i / 360 * Math.PI * 2 + Math.PI / 2;
+        var rr = Math.exp(Math.sin(t)) - 2 * Math.cos(4 * t) + Math.pow(Math.sin((2 * t - Math.PI) / 24), 5);
+        bf.push([rr * Math.sin(t), -rr * Math.cos(t)]);
+      }
+      var mx = 0; bf.forEach(function (p) { mx = Math.max(mx, Math.abs(p[0]), Math.abs(p[1])); });
+      var sc = 0.64 / (mx || 1);
+      for (i = 0; i < bf.length; i++) pts.push([bf[i][0] * sc, bf[i][1] * sc]);
+      pts.push(pts[0].slice());
+    } else if (kind === "flower") {
+      for (i = 0; i < 300; i++) {
+        t = i / 300 * Math.PI * 2;
+        var r1 = 0.40 + 0.22 * Math.cos(6 * t) + 0.04 * Math.cos(12 * t);
+        pts.push([r1 * Math.cos(t), r1 * Math.sin(t)]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "maple") {
+      var mp = [[0, 0.62], [0.06, 0.42], [0.22, 0.48], [0.18, 0.32], [0.42, 0.36], [0.35, 0.22], [0.62, 0.12],
+        [0.44, 0.04], [0.50, -0.16], [0.28, -0.14], [0.16, -0.38], [0.06, -0.24], [0, -0.64],
+        [-0.06, -0.24], [-0.16, -0.38], [-0.28, -0.14], [-0.50, -0.16], [-0.44, 0.04], [-0.62, 0.12],
+        [-0.35, 0.22], [-0.42, 0.36], [-0.18, 0.32], [-0.22, 0.48], [-0.06, 0.42], [0, 0.62]];
+      for (i = 0; i < mp.length; i++) {
+        var m0 = mp[i], m1 = mp[(i + 1) % mp.length];
+        for (var km = 0; km < 6; km++) pts.push([m0[0] + (m1[0] - m0[0]) * km / 6, m0[1] + (m1[1] - m0[1]) * km / 6]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "mandala") {
+      for (i = 0; i < 480; i++) {
+        t = i / 480 * Math.PI * 2;
+        var r2 = 0.36 + 0.19 * Math.cos(8 * t) + 0.07 * Math.cos(16 * t) + 0.03 * Math.cos(24 * t);
+        pts.push([r2 * Math.cos(t), r2 * Math.sin(t)]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "polygonstar") {
+      var psv = [];
+      for (i = 0; i < 16; i++) { a = -Math.PI / 2 + i * Math.PI / 8; var rr2 = (i % 2 === 0) ? 0.66 : 0.27; psv.push([rr2 * Math.cos(a), rr2 * Math.sin(a)]); }
+      for (i = 0; i < 16; i++) {
+        var q0 = psv[i], q1 = psv[(i + 1) % 16];
+        for (var kp = 0; kp < 6; kp++) pts.push([q0[0] + (q1[0] - q0[0]) * kp / 6, q0[1] + (q1[1] - q0[1]) * kp / 6]);
+      }
+      pts.push(psv[0].slice());
+    } else if (kind === "snowflake") {
+      for (i = 0; i < 360; i++) {
+        t = i / 360 * Math.PI * 2;
+        var r3 = 0.24 + 0.40 * Math.pow(Math.abs(Math.cos(3 * t)), 2.2) + 0.05 * Math.cos(12 * t);
+        pts.push([r3 * Math.cos(t), r3 * Math.sin(t)]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "spiral") {
+      for (i = 0; i <= 260; i++) {
+        t = i / 260 * Math.PI * 4;
+        var r4 = 0.04 + 0.58 * (t / (Math.PI * 4));
+        pts.push([r4 * Math.cos(t), r4 * Math.sin(t)]);
+      }
     } else { /* umbrella */
       for (i = 0; i <= 60; i++) { a = Math.PI - i / 60 * Math.PI; pts.push([0.60 * Math.cos(a), 0.04 - 0.58 * Math.sin(a)]); }
       for (i = 1; i <= 16; i++) pts.push([0.60 - 0.60 * i / 16, 0.04]);
@@ -509,11 +569,14 @@ h1, h2, h3, p { margin: 0; }
     }
     return out;
   }
-  function shapeForPid(pid, matchId, mode) {
-    if (mode !== "random") return mode;
-    var h = 0, s = String(pid) + "|" + String(matchId);
+  function hashStr(str) {
+    var h = 0, s = String(str);
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    return SHAPES[h % SHAPES.length];
+    return h;
+  }
+  function shapeForLevel(pid, matchId, lvl) {
+    var arr = LEVEL_SHAPES[clamp(num(lvl) || 1, 1, LEVEL_COUNT) - 1];
+    return arr[hashStr(String(pid) + "|" + String(matchId) + "|L" + String(lvl)) % arr.length];
   }
 
   /* ---------------- 캔버스 그리기 ---------------- */
@@ -618,7 +681,8 @@ h1, h2, h3, p { margin: 0; }
     var left = Math.max(0, Math.ceil((P.endAt - t) / 1000));
     $("#p-time").textContent = String(left);
     $("#time-chip").classList.toggle("hurry", left <= 10 && left > 0 && !P.ok);
-    $("#p-shape").textContent = SHAPE_EMOJI[P.shape] + " " + SHAPE_NAMES[P.shape];
+    var pe = $("#p-level"); if (pe) pe.textContent = String(Math.min(LEVEL_COUNT, P.lvl));
+    $("#p-shape").textContent = "Lv." + Math.min(LEVEL_COUNT, P.lvl) + " " + SHAPE_EMOJI[P.shape] + " " + SHAPE_NAMES[P.shape];
   }
 
   /* ---------------- 게임 동작 ---------------- */
@@ -626,19 +690,21 @@ h1, h2, h3, p { margin: 0; }
     P.cur = 0; P.cracks = 0; P.offPath = false; P.crackSegs = []; P.tracing = false;
     P.lastPos = null; P.lastT = 0; P.nextCrackAt = 0;
     P.broke = false; P.ok = false; P.timeUp = false; P.finishedAt = 0; P.successMs = 0;
+    P.clearedFlash = false;
+    clearTimeout(P.clearTimer);
     $("#ov-break").classList.remove("on"); $("#ov-ok").classList.remove("on"); $("#ov-time").classList.remove("on");
-    $("#dg-hint").innerHTML = "달고나 판의 <b>⦿ 시작점</b>을 누른 채 점선을 천천히 따라 그으세요!";
+    $("#dg-hint").innerHTML = "Lv.1 ☂️ 우산 — 달고나 판의 <b>⦿ 시작점</b>을 누른 채 점선을 천천히 따라 그으세요!";
   }
   function startRound(m) {
     P.matchId = num(m.matchId);
     P.phase = "play";
-    P.duration = num(m.duration) || 60;
-    P.retryMax = m.retry ? 1 : 0;
-    P.retryUsed = 0;
+    P.duration = num(m.duration) || 90;
+    P.retryMax = 0; P.retryUsed = 0;
     P.startAt = num(m.startAt);
     P.endAt = num(m.endAt) || (P.startAt + P.duration * 1000);
-    P.shapeMode = m.shape || "random";
-    P.shape = shapeForPid(P.pid, P.matchId, P.shapeMode);
+    P.shapeMode = "levels";
+    P.cl = 0; P.lvl = 1; P.clearMs = 0;
+    P.shape = shapeForLevel(P.pid, P.matchId, 1);
     P.pts = resample(rawShape(P.shape), N_PTS);
     resetTrace();
     P.cdLast = "";
@@ -649,38 +715,62 @@ h1, h2, h3, p { margin: 0; }
     sendLive(true);
     Sound.tick();
   }
+  function loadLevel(lv) {
+    P.lvl = clamp(lv, 1, LEVEL_COUNT);
+    P.shape = shapeForLevel(P.pid, P.matchId, P.lvl);
+    P.pts = resample(rawShape(P.shape), N_PTS);
+    P.cur = 0; P.cracks = 0; P.offPath = false; P.crackSegs = []; P.tracing = false;
+    P.lastPos = null; P.lastT = 0; P.nextCrackAt = 0; P.clearedFlash = false;
+    $("#ov-ok").classList.remove("on");
+    $("#dg-hint").innerHTML = "Lv." + P.lvl + " " + SHAPE_EMOJI[P.shape] + " " + SHAPE_NAMES[P.shape] + " — <b>⦿ 시작점</b>을 누른 채 천천히 따라 그으세요!";
+    Sound.tick();
+    paintCanvas(); paintHud();
+    sendLive(true);
+  }
 
   function doBreak(reason) {
-    if (P.ok || P.broke) return;
+    if (P.ok || P.broke || P.clearedFlash) return;
     P.broke = true; P.tracing = false;
     Sound.snap(); vibrate([200, 60, 200]);
-    $("#break-sub").textContent = (reason === "fast" ? "너무 빠르게 그었어요!" : "선에서 3번 벗어났어요!") + " (진행률 " + pct() + "%)";
-    if (P.retryUsed < P.retryMax && now() < P.endAt) {
-      $("#btn-retry").style.display = "";
-      $("#btn-retry").textContent = "🔁 한 번 더 도전! (재도전 1회)";
-    } else {
-      $("#btn-retry").style.display = "none";
-      $("#break-sub").textContent += " — 아쉽지만 다음엔 꼭! 🍭";
-    }
+    $("#break-sub").textContent = (reason === "fast" ? "너무 빠르게 그었어요!" : "선에서 3번 벗어났어요!") + " · Lv." + P.lvl + "에서 쩍! (클리어 " + P.cl + "개 · 기록 확정)";
+    $("#btn-retry").style.display = "none";
     $("#ov-break").classList.add("on");
     paintCanvas(); paintHud();
     sendLive(true);
   }
   function doSuccess() {
-    if (P.ok) return;
-    P.ok = true; P.broke = false; P.tracing = false;
+    if (P.ok || P.broke || P.clearedFlash) return;
     P.cur = N_PTS - 1;
     P.finishedAt = now();
-    P.successMs = Math.round(Math.max(0, P.finishedAt - P.startAt));
+    P.clearMs = Math.round(Math.max(0, P.finishedAt - P.startAt));
+    P.cl++;
+    P.tracing = false;
+    if (P.cl >= LEVEL_COUNT) {
+      P.ok = true; P.clearedFlash = false;
+      Sound.good(); vibrate([80, 40, 80, 40, 120]);
+      $("#ov-ok").querySelector("h2").textContent = "🏆 ALL CLEAR!";
+      $("#ok-sub").innerHTML = "Lv.5까지 모두 뽑았어요! 총 <b>" + fmt1(P.clearMs / 1000) + "초</b> 🍭";
+      $("#ov-ok").classList.add("on");
+      paintCanvas(); paintHud();
+      sendLive(true);
+      return;
+    }
+    P.clearedFlash = true;
     Sound.good(); vibrate([80, 40, 80]);
-    var el = Math.max(0, (P.finishedAt - P.startAt) / 1000);
-    $("#ok-sub").textContent = SHAPE_NAMES[P.shape] + " 모양을 " + fmt1(el) + "초에 쏙 뽑았어요! (어긋남 " + P.cracks + "번)";
+    $("#ov-ok").querySelector("h2").textContent = "Lv." + P.cl + " 성공!";
+    $("#ok-sub").innerHTML = "Lv." + P.cl + " " + SHAPE_EMOJI[P.shape] + " " + SHAPE_NAMES[P.shape] + " 클리어! (" + fmt1(P.clearMs / 1000) + "초) — 곧 <b>Lv." + (P.cl + 1) + " " + LEVEL_NAMES[P.cl] + "</b> 도전!";
     $("#ov-ok").classList.add("on");
     paintCanvas(); paintHud();
     sendLive(true);
+    clearTimeout(P.clearTimer);
+    P.clearTimer = setTimeout(function () {
+      if (P.phase !== "play" || P.timeUp || P.broke || P.ok) return;
+      if (now() >= P.endAt) return;
+      loadLevel(P.cl + 1);
+    }, 1400);
   }
   function onDown(e) {
-    if (P.phase !== "play" || P.ok || P.broke) return;
+    if (P.phase !== "play" || P.ok || P.broke || P.clearedFlash || P.timeUp) return;
     if (now() < P.startAt || now() >= P.endAt) return;
     Sound.init();
     var p = canvasPoint(e);
@@ -696,7 +786,7 @@ h1, h2, h3, p { margin: 0; }
     if (e.preventDefault) e.preventDefault();
   }
   function onMove(e) {
-    if (P.phase !== "play" || !P.tracing || P.ok || P.broke) return;
+    if (P.phase !== "play" || !P.tracing || P.ok || P.broke || P.clearedFlash || P.timeUp) return;
     var p = canvasPoint(e);
     var t = Date.now();
     var dt = Math.max(1, t - P.lastT);
@@ -739,9 +829,10 @@ h1, h2, h3, p { margin: 0; }
   function timeUpCheck() {
     if (P.phase !== "play" || P.ok || P.timeUp) return;
     if (now() >= P.endAt) {
-      P.timeUp = true; P.tracing = false;
+      P.timeUp = true; P.tracing = false; P.clearedFlash = false;
+      clearTimeout(P.clearTimer);
       if (!P.broke) {
-        $("#time-sub").textContent = "진행률 " + pct() + "% · 결과는 진행자 화면에서 발표됩니다.";
+        $("#time-sub").innerHTML = "도달 <b>Lv." + Math.min(LEVEL_COUNT, P.cl + 1) + "</b> · 클리어 <b>" + P.cl + "개</b> (현재 " + pct() + "%) · 기록이 확정됐어요!";
         $("#ov-time").classList.add("on");
       }
       paintHud();
@@ -751,9 +842,10 @@ h1, h2, h3, p { margin: 0; }
 
   /* ---------------- 서버 전송 ---------------- */
   function liveStatus() {
-    if (P.ok) return "ok";
+    if (P.ok) return "clear";
     if (P.broke) return "broke";
     if (P.timeUp) return "out";
+    if (P.clearedFlash) return "ok";
     return "draw";
   }
   var sending = false;
@@ -765,8 +857,8 @@ h1, h2, h3, p { margin: 0; }
     P.lastSent = t; P.dirty = false; sending = true;
     try {
       await SR.dbPatch(SR.roomPath(P.room, "live/" + P.pid), {
-        p: pct(), st: liveStatus(), tm: P.successMs, rt: P.retryUsed,
-        team: P.team, name: P.name, at: Math.round(now())
+        p: P.clearedFlash ? 100 : pct(), st: liveStatus(), tm: P.clearMs, rt: P.retryUsed,
+        cl: P.cl, lv: P.lvl, team: P.team, name: P.name, at: Math.round(now())
       });
     } catch (e) {}
     sending = false;
@@ -779,7 +871,7 @@ h1, h2, h3, p { margin: 0; }
     paintWho();
     var phase = String(m.phase || "lobby");
     if (phase === "lobby") {
-      if (P.matchId !== -1) { P.matchId = -1; P.doneShown = false; P.ok = false; P.broke = false; P.timeUp = false; P.tracing = false; }
+      if (P.matchId !== -1) { P.matchId = -1; P.doneShown = false; P.ok = false; P.broke = false; P.timeUp = false; P.tracing = false; P.clearedFlash = false; P.cl = 0; P.lvl = 1; clearTimeout(P.clearTimer); }
       releaseWakeLock();
       if (P.joined && P.phase !== "wait") showWait("진행자가 시작하면 달고나 판이 나와요!");
       return;
@@ -796,32 +888,36 @@ h1, h2, h3, p { margin: 0; }
     P.phase = "done";
     if (P.doneShown) return;
     P.doneShown = true;
+    clearTimeout(P.clearTimer);
     releaseWakeLock();
     view("done");
     $("#countdown").classList.remove("on");
     var em = $("#done-emoji"), title = $("#done-title"), score = $("#done-score"), sub = $("#done-sub"), chips = $("#done-chips");
     var me = final && final.players ? final.players[P.pid] : null;
     var st = me ? me.st : liveStatus();
+    var myCl = me ? num(me.cl) : P.cl;
+    var myTm = me ? num(me.tm) : P.clearMs;
     var myP = me ? Math.round(num(me.p)) : pct();
-    var myTm = me ? num(me.tm) : P.successMs;
-    em.textContent = st === "ok" ? "🍭" : (st === "broke" ? "💥" : "⏰");
-    score.textContent = st === "ok" ? ("✨ 성공 " + fmt1(myTm / 1000) + "초!") : (st === "broke" ? "💥 쩍! " + myP + "%" : "⏰ " + myP + "%");
+    em.textContent = st === "clear" ? "🏆" : (st === "broke" ? "💥" : (st === "out" ? "⏰" : "🍭"));
+    score.textContent = st === "clear" ? ("🏆 ALL CLEAR " + fmt1(myTm / 1000) + "초!") :
+      ("Lv." + myCl + " 클리어" + (myCl > 0 ? " · " + fmt1(myTm / 1000) + "초" : "") + (st === "broke" ? " · 💥 쩍" : (st === "out" ? " · ⏰ 시간 종료" : "")));
     if (final && final.mode === "team") {
       var myT = null, rank = 1;
       (final.teams || []).forEach(function (t, i) { if (num(t.i) === P.team) { myT = t; rank = i + 1; } });
       title.textContent = myT ? ("우리 조는 " + rank + "위!") : "달고나 뽑기 종료!";
-      sub.textContent = myT ? ("우리 조 성공률 " + myT.rate + "% · 성공 " + myT.ok + "/" + myT.total + "명 · 평균 진행률 " + myT.avg + "%") : "결과는 진행자 화면에서 발표됩니다.";
+      sub.textContent = myT ? ("우리 조 평균 도달 Lv " + fmt1(myT.avgLv) + " · 총 클리어 " + myT.cleared + "개 · 최고 Lv." + myT.maxLv) : "결과는 진행자 화면에서 발표됩니다.";
       chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
         '<span class="mini-chip">' + esc(P.name) + " · " + esc(teamTxt()) + '</span>' +
-        '<span class="mini-chip">' + SHAPE_EMOJI[P.shape] + " " + SHAPE_NAMES[P.shape] + '</span>' +
+        '<span class="mini-chip">🪜 레벨 도전</span>' +
         (final.mvp && final.mvp.name ? '<span class="mini-chip" style="color:#5fe3a1;border-color:rgba(95,227,161,.5)">🍭 달고나 장인 ' + esc(final.mvp.name) + '</span>' : "");
     } else {
       var rank2 = 1, totalP = (final && final.indiv || []).length;
       (final && final.indiv || []).forEach(function (r, i) { if (r.pid === P.pid) rank2 = i + 1; });
       title.textContent = rank2 === 1 ? "개인 1위! 🏆" : ("달고나 뽑기 종료! " + rank2 + "위");
-      sub.textContent = (st === "ok" ? ("성공 시간 " + fmt1(myTm / 1000) + "초") : ("진행률 " + myP + "%")) + " · " + rank2 + "위 / " + totalP + "명";
+      sub.textContent = "도달 Lv." + Math.min(LEVEL_COUNT, myCl + (st === "clear" ? 0 : 1)) + " · 클리어 " + myCl + "개 · " + rank2 + "위 / " + totalP + "명";
       chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
         '<span class="mini-chip">' + esc(P.name) + '</span>' +
+        '<span class="mini-chip">🪜 레벨 도전</span>' +
         (final.mvp && final.mvp.name ? '<span class="mini-chip" style="color:#5fe3a1;border-color:rgba(95,227,161,.5)">🍭 달고나 장인 ' + esc(final.mvp.name) + '</span>' : "");
     }
     Sound.win();

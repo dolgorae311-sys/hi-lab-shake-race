@@ -229,6 +229,17 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .track-card h4 { font-size: .74rem; font-weight: 850; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .track-card h4 small { font-weight: 700; color: var(--dim); }
 .lanes { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .32rem; padding-right: .15rem; }
+.lanes.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .22rem .5rem; align-content: start; }
+.lanes.many .lane { padding: .18rem .34rem; gap: .3rem; border-radius: .55rem; grid-template-columns: minmax(3rem, 27%) 1fr minmax(3rem, 24%); }
+.lanes.many .ln-name { font-size: .68rem; }
+.lanes.many .ln-sub { font-size: .54rem; }
+.lanes.many .track { height: 1.25rem; }
+.lanes.many .horse { font-size: .86rem; }
+.lanes.many .ln-pts { font-size: .62rem; }
+.lanes.many .ln-pts small { display: none; }
+.lanes.many .lane.out { opacity: .42; filter: grayscale(.7); }
+.lanes.many .lane.out .ln-sub { color: #ff8098; }
+.lanes.many .lane.alive-win { border-color: rgba(255,209,102,.9); background: rgba(255,209,102,.12); }
 .lane { display: grid; grid-template-columns: minmax(3.6rem, 15%) 1fr minmax(4.6rem, 18%); gap: .5rem; align-items: center;
   padding: .32rem .42rem; border-radius: .72rem; border: 1px solid var(--line2); background: rgba(255,255,255,.025); --tc: #ffb020; }
 .lane.winner { border-color: rgba(255,209,102,.8); background: rgba(255,209,102,.09); }
@@ -414,11 +425,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           <button class="chip-btn on" data-limit="15">15초</button>
           <button class="chip-btn" data-limit="20">20초</button>
         </div>
+        <div class="row-line">
+          <span class="lbl">라운드 수</span>
+          <button class="chip-btn" data-rounds="5">5문제</button>
+          <button class="chip-btn on" data-rounds="10">10문제</button>
+          <button class="chip-btn" data-rounds="15">15문제</button>
+          <button class="chip-btn" data-rounds="0">전체</button>
+          <span style="font-size:.7rem;color:var(--dim);font-weight:700">매 판 무작위 출제</span>
+        </div>
+        <div class="row-line" id="survival-row">
+          <span class="lbl">개인전 규칙</span>
+          <button class="chip-btn on" data-survival="0">🏇 경마 (점수 달리기)</button>
+          <button class="chip-btn" data-survival="1">💀 서바이벌 (오답·미응답 탈락)</button>
+        </div>
+        <p class="note" id="survival-note" style="display:none">서바이벌 — 오답하거나 시간 안에 답하지 못하면 <b>탈락</b>! <b>끝까지 살아남은 사람이 1등</b>입니다. (전원 동시 탈락 시 직전 라운드 생존자 공동 우승)</p>
         <div class="rules">
           <div><i>①</i><span>문제와 보기만 먼저 보여요 — <b>정답은 진행자가 클릭(또는 Space)</b>해야 공개!</span></div>
           <div><i>②</i><span>참가자는 색+도형(<b>●▲■★</b>) 또는 <b>O·X</b> 큰 버튼으로 답해요.</span></div>
           <div><i>③</i><span>정답 <b>100점</b> + 빨리 맞힌 <b>속도 보너스 최대 50점</b> (개인 누적 → '오늘의 수석')</span></div>
-          <div><i>④</i><span>조별 <b>정답률 + 속도 보너스</b>만큼 말이 달려요. <b>결승선을 먼저 통과한 조</b>가 우승!</span></div>
+          <div><i>④</i><span>조별 <b>정답률 + 속도 보너스</b>만큼 말이 달려요. <b>결승선을 먼저 통과한 조</b>가 우승! 개인전 서바이벌에서는 <b>끝까지 살아남은 사람</b>이 1등!</span></div>
         </div>
         <div class="preview-box">
           <div class="pv-art">🏇</div>
@@ -641,27 +666,69 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   ];
   var OX_STYLE = [{ shape: "⭕", color: "#5fe3a1" }, { shape: "❌", color: "#ff5d73" }];
   var SAMPLE = [
-    "대한민국 수도는 어디일까요? | 서울 | 부산 | 인천 | 제주 | 1",
-    "1년은 몇 개월일까요? | 10개월 | 12개월 | 15개월 | 24개월 | 2",
-    "태양계에서 가장 큰 행성은? | 지구 | 화성 | 목성 | 금성 | 3",
-    "한글을 만든 조선의 왕은? | 세종대왕 | 태조 | 영조 | 정조 | 1",
-    "1시간은 60분이다 | O | X | O",
-    "대한민국 국화는 무궁화다 | O | X | O",
-    "겨울에 가장 추운 달은 7월이다 | O | X | X",
-    "지구는 태양 주위를 돈다 | O | X | O",
-    "빨간색과 파란색을 섞으면 초록색이 된다 | O | X | X",
-    "물의 끓는점은 100℃이다 | O | X | O"
+    "1년 중 28일이 있는 달은 모두 몇 개일까요? | 1개 | 2개 | 6개 | 12개 | 4",
+    "동전을 세 번 던져 모두 앞면이 나왔다. 네 번째 던지면? | 앞면이 더 잘 나온다 | 뒷면이 더 잘 나온다 | 반반이다 | 앞면만 나온다 | 3",
+    "한반도에서 가장 긴 강은? | 한강 | 낙동강 | 압록강 | 금강 | 3",
+    "태양계에서 가장 뜨거운 행성은? | 수성 | 금성 | 화성 | 목성 | 2",
+    "인체에서 가장 큰 장기는? | 간 | 뇌 | 피부 | 대장 | 3",
+    "피라미드가 가장 많은 나라는? | 이집트 | 멕시코 | 그리스 | 수단 | 4",
+    "대한민국 국보 제1호는? | 숭례문 | 경복궁 | 불국사 | 석굴암 | 1",
+    "‘OK’의 기원으로 알려진 표현은? | All Correct | Oll Korrect | Old King | Only Kind | 2",
+    "세계에서 가장 작은 나라는? | 모나코 | 바티칸 시국 | 산마리노 | 나우루 | 2",
+    "표준 대기압에서 물이 끓는 온도는? | 90℃ | 100℃ | 110℃ | 120℃ | 2",
+    "빛이 1초에 가는 거리는 약? | 3만 km | 30만 km | 300만 km | 3,000만 km | 2",
+    "네덜란드의 수도는? | 암스테르담 | 헤이그 | 로테르담 | 브뤼셀 | 1",
+    "세종대왕이 한글을 반포한 해는? | 1392년 | 1443년 | 1446년 | 1592년 | 3",
+    "임진왜란이 일어난 해는? | 1392년 | 1592년 | 1636년 | 1910년 | 2",
+    "대한민국 정부가 수립된 해는? | 1919년 | 1945년 | 1948년 | 1950년 | 3",
+    "제1차 세계대전이 끝난 해는? | 1914년 | 1918년 | 1939년 | 1945년 | 2",
+    "아폴로 11호가 달에 첫 착륙한 해는? | 1957년 | 1961년 | 1969년 | 1972년 | 3",
+    "지구의 나이는 약? | 4600만 년 | 4억 6000만 년 | 46억 년 | 460억 년 | 3",
+    "금성의 하루(자전)는 금성의 1년(공전)보다? | 짧다 | 같다 | 길다 | 없다 | 3",
+    "성인 사람의 뼈는 모두 몇 개일까요? | 106개 | 206개 | 306개 | 406개 | 2",
+    "다음 중 나무가 아닌 것은? | 소나무 | 은행나무 | 바나나 | 느티나무 | 3",
+    "인구가 가장 많은 나라는? | 인도 | 중국 | 미국 | 인도네시아 | 1",
+    "2024년 노벨 문학상을 받은 한국 작가는? | 한강 | 박경리 | 신경숙 | 김영하 | 1",
+    "‘오징어 게임’에 나오지 않는 게임은? | 무궁화 꽃이 피었습니다 | 딱지치기 | 달고나 뽑기 | 줄넘기 | 4",
+    "주사위에서 마주 보는 두 면의 눈의 합은? | 5 | 6 | 7 | 8 | 3",
+    "1부터 100까지 숫자를 모두 더하면? | 5050 | 5000 | 4950 | 5100 | 1",
+    "다음 중 맞춤법이 올바른 것은? | 할게요 | 할께요 | 할게용 | 할께용 | 1",
+    "소리가 공기 중에서 1초에 가는 거리는 약? | 34m | 340m | 3,400m | 34km | 2",
+    "다음 중 새가 아닌 것은? | 펭귄 | 타조 | 박쥐 | 독수리 | 3",
+    "고래는 다음 중 어느 동물에 가장 가까울까요? | 물고기 | 포유류 | 파충류 | 양서류 | 2",
+    "다음 중 전기가 통하지 않는 것은? | 구리 | 알루미늄 | 금 | 유리 | 4",
+    "다음 중 가장 큰 수는? | 0 | -1 | -2 | -3 | 1",
+    "거꾸로 읽어도 똑같은 단어는? | 기러기 | 사과 | 라디오 | 우산 | 1",
+    "초콜릿의 원료가 되는 열매는? | 카카오 | 커피 | 바닐라 | 계피 | 1",
+    "올림픽 마라톤의 정식 거리는? | 40.195km | 42.195km | 45km | 50km | 2",
+    "세계에서 면적이 가장 큰 나라는? | 러시아 | 캐나다 | 중국 | 미국 | 1",
+    "한국에서 가장 큰 섬은? | 제주도 | 울릉도 | 거제도 | 강화도 | 1",
+    "다음 중 산소의 화학 기호는? | O | Ox | Os | S | 1",
+    "지구에서 달은 매년 조금씩 멀어지고 있다 | O | X | O",
+    "벼락은 같은 곳에 두 번 떨어지지 않는다 | O | X | X",
+    "인간은 뇌의 10%만 사용한다 | O | X | X",
+    "소금을 물에 녹이면 물의 어는점이 낮아진다 | O | X | O",
+    "달에는 지구처럼 바람이 분다 | O | X | X",
+    "1년은 정확히 365일이다 | O | X | X",
+    "오리너구리는 알을 낳는다 | O | X | O",
+    "나무는 밤에도 숨을 쉰다 | O | X | O",
+    "박쥐는 새이다 | O | X | X",
+    "지구에서 가장 가까운 별은 태양이다 | O | X | O",
+    "금성은 태양계에서 가장 뜨거운 행성이다 | O | X | O"
   ].join("\n");
   var LS_SETS = "hilab.quizderby.sets";
   var LS_TEXT = "hilab.quizderby.text";
   var LS_LIMIT = "hilab.quizderby.limit";
+  var LS_ROUNDS = "hilab.quizderby.rounds";
+  var LS_SURV = "hilab.quizderby.survival";
   var DEFAULT_ENDING = "";
   var AVG_FINISH_PER_Q = 55;
 
   var S = {
     mode: "team", teamCount: 4, teamNames: (window.HILAB ? HILAB.defaultNames(10) : ["1조", "2조", "3조", "4조", "5조", "6조", "7조", "8조", "9조", "10조"]),
-    scoring: "avg", limitSec: 15,
-    raw: "", questions: [], parseErrors: [],
+    scoring: "avg", limitSec: 15, roundCount: 10, survival: false,
+    raw: "", pool: [], questions: [], parseErrors: [],
+    alive: {}, elim: {}, survWinners: [], survDone: false, survLog: [], survAllOut: false, prevAlive: [],
     room: "", phase: "setup", live: false, demo: false,
     players: {}, list: [], cohorts: [], matchId: 0, offset: 0, sound: true,
     qIndex: 0, qPhase: "idle", askAt: 0, deadline: 0, revealAt: 0, lockedAt: 0,
@@ -675,6 +742,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function now() { return Date.now() + (S.demo || S.phase === "solo" ? 0 : S.offset); }
+  function playerName(pid) { var p = S.players[pid]; return p && p.name ? p.name : (pid || "?"); }
   function colorOf(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
   function teamName(i) { return S.teamNames[i] || ((i + 1) + "조"); }
   function toast(msg, ms) { var el = $("#toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2600); }
@@ -772,7 +840,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function parseNow(silent) {
     var r = parseQuestions(S.raw);
-    S.questions = r.questions; S.parseErrors = r.errors;
+    S.pool = r.questions; S.questions = r.questions.slice(); S.parseErrors = r.errors;
     var ch = 0, ox = 0; S.questions.forEach(function (q) { if (q.type === "ox") ox++; else ch++; });
     var info = $("#parse-info");
     if (!S.questions.length) { info.className = "parse-info bad"; info.innerHTML = "읽을 수 있는 문제가 없어요!" + (S.parseErrors.length ? "<small>" + SR.esc(S.parseErrors.slice(0, 2).join(" / ")) + "</small>" : ""); }
@@ -781,7 +849,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       info.innerHTML = "✅ " + S.questions.length + "문제 준비됨 (4지선다 " + ch + (ox ? " · OX " + ox : "") + ")" +
         (S.parseErrors.length ? "<small>⚠ " + SR.esc(S.parseErrors.slice(0, 2).join(" / ")) + "</small>" : "");
     }
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.limitSec + "초 · " + S.questions.length + "문제";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.limitSec + "초 · " + effRounds() + "문제" + (S.mode === "solo" && S.survival ? " · 💀서바이벌" : "");
     if (!silent) SR.ls.set(LS_TEXT, S.raw);
     return r;
   }
@@ -808,14 +876,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       onChange: function (v) { S.mode = v.mode; S.teamCount = v.count; S.teamNames = v.names; Sound.init(); Sound.click(); renderSetup(); }
     });
   }
+  function effRounds() {
+    var pc = S.pool.length || S.questions.length;
+    if (!S.roundCount || S.roundCount <= 0) return pc;
+    return Math.min(S.roundCount, pc);
+  }
   function renderSetup() {
     $$("[data-limit]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-limit")) === S.limitSec); });
+    $$("[data-rounds]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-rounds")) === S.roundCount); });
     $$("[data-scoring]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-scoring") === S.scoring); });
+    $$("[data-survival]").forEach(function (b) { b.classList.toggle("on", (b.getAttribute("data-survival") === "1") === !!S.survival); });
     var scRow = $("#scoring-row"); if (scRow) scRow.style.display = S.mode === "solo" ? "none" : "";
+    var svRow = $("#survival-row"); if (svRow) svRow.style.display = S.mode === "solo" ? "" : "none";
+    var svNote = $("#survival-note"); if (svNote) svNote.style.display = (S.mode === "solo" && S.survival) ? "" : "none";
     $("#mode-note").innerHTML = S.mode === "team"
       ? "팀전 — 조별 말이 달려요. <b>1인당 평균</b>은 우리 조 정답률·속도 기준(인원이 달라도 공평), <b>조 합계</b>는 정답 수를 그대로 합산(인원이 많은 조에 유리)."
-      : "개인전 — 한 사람이 한 마리 말! 정답 100점 + 속도 보너스 최대 50점으로 트랙을 달려 <b>결승선을 먼저 통과</b>한 사람이 우승!";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.limitSec + "초 · " + S.questions.length + "문제";
+      : (S.survival
+        ? "개인전 <b>💀 서바이벌</b> — 매 문제 오답·미응답자는 <b>탈락</b>, 끝까지 살아남은 사람이 1등! (전원 동시 탈락 시 직전 라운드 생존자 공동 우승)"
+        : "개인전 — 한 사람이 한 마리 말! 정답 100점 + 속도 보너스 최대 50점으로 트랙을 달려 <b>결승선을 먼저 통과</b>한 사람이 우승!");
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.limitSec + "초 · " + effRounds() + "문제" + (S.mode === "solo" && S.survival ? " · 💀서바이벌" : "");
     if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
   }
 
@@ -867,7 +946,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     try {
       await SR.dbPut(SR.roomPath(S.room, "meta"), {
         game: "quiz-derby", phase: "lobby", mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount,
-        limitSec: S.limitSec, scoring: S.scoring, qCount: S.questions.length, matchId: 0, createdAt: Date.now()
+        limitSec: S.limitSec, scoring: S.scoring, qCount: effRounds(), roundCount: S.roundCount, survival: !!(S.mode === "solo" && S.survival), matchId: 0, createdAt: Date.now()
       });
       await SR.dbDelete(SR.roomPath(S.room, "players")).catch(function () {});
       await SR.dbDelete(SR.roomPath(S.room, "answers")).catch(function () {});
@@ -935,6 +1014,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function buildLanes() {
     var box = $("#lanes"); var html = "";
+    box.classList.toggle("many", S.mode === "solo" && S.list.length > 10);
     if (S.mode === "team") {
       S.cohorts.forEach(function (c) {
         html += '<div class="lane" data-hid="' + SR.esc(c.id) + '" style="--tc:' + c.color + '">' +
@@ -971,6 +1051,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         var pe = box.querySelector('[data-pts="' + p.pid + '"]'); if (pe) pe.innerHTML = pts + "점<small>" + Math.round(pct) + "%</small>";
         var ls = box.querySelector('[data-lsub="' + p.pid + '"]');
         if (ls) ls.textContent = soloLaneSub(p.pid);
+        var laneEl = box.querySelector('[data-hid="' + p.pid + '"]');
+        if (laneEl) {
+          var dead = S.survival && S.alive[p.pid] === false;
+          laneEl.classList.toggle("out", !!dead);
+          laneEl.classList.toggle("alive-win", !!(S.survival && S.survWinners && S.survWinners.indexOf(p.pid) >= 0));
+        }
       });
     }
     renderMiniRank();
@@ -987,6 +1073,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     return "";
   }
   function soloLaneSub(pid) {
+    if (S.survival) {
+      if (S.alive[pid] === false) return "💀 탈락 (R" + (S.elim[pid] || "-") + ")";
+      if (S.survWinners && S.survWinners.indexOf(pid) >= 0 && S.survDone) return "🏆 우승!";
+      if (S.qPhase === "reveal" && S.revealed) { var pp0 = S.revealed.players[pid]; return pp0 ? (pp0.correct ? "✅ 생존!" : "❌ 탈락") : "⏰ 미응답 탈락"; }
+      if (S.qPhase === "ask" || S.qPhase === "locked") return S.answers[pid] != null ? "선택 완료 ✓" : "생존 도전 중…";
+      return "생존";
+    }
     if (S.qPhase === "ask" || S.qPhase === "locked") return S.answers[pid] != null ? "선택 완료 ✓" : "고민 중…";
     if (S.qPhase === "reveal" && S.revealed) { var pp = S.revealed.players[pid]; return pp ? (pp.correct ? "✅ 정답 +" + pp.points : "❌ 오답") : ""; }
     return "";
@@ -1012,7 +1105,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       lanes: (S.mode === "team" ? S.cohorts : S.list).map(function (c) {
         return { id: S.mode === "team" ? c.id : c.pid, label: S.mode === "team" ? c.label : c.name, color: c.color || colorOf(0), pct: S.lanePct[c.id || c.pid] || 0 };
       }),
-      commentary: S.commentary, updatedAt: Date.now()
+      commentary: S.commentary, updatedAt: Date.now(),
+      survival: !!(S.mode === "solo" && S.survival), alive: S.alive, elim: S.elim,
+      survDone: !!S.survDone, winners: S.survWinners || [], allOut: !!S.survAllOut
     };
     if (S.qPhase === "reveal" && S.revealed) {
       st.revealed = S.revealed;   /* 정답·정답률은 공개 시점에만 state 에 담습니다 */
@@ -1049,13 +1144,22 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     buildCohorts();
     if (!S.cohorts.length || !S.cohorts[0].members.length) { toast("참가자가 없어 시작할 수 없어요."); return; }
     S.qIndex = 0; S.results = []; S.totals = {}; S.indiv = {}; S.lanePct = {}; S.crossed = []; S.photo = false; S.winner = null; S.final = null; S.finishing = false; S.commentary = "";
+    /* 매 판 무작위 출제 + 설정한 라운드 수만큼 */
+    var pool = S.pool.length ? S.pool : S.questions;
+    var qs = shuffle(pool.slice());
+    var want = (S.roundCount && S.roundCount > 0) ? Math.min(S.roundCount, qs.length) : qs.length;
+    S.questions = qs.slice(0, want);
+    /* 개인전 서바이벌 초기화 */
+    S.survival = S.mode === "solo" && !!S.survival;
+    S.alive = {}; S.elim = {}; S.survWinners = []; S.survDone = false; S.survLog = []; S.survAllOut = false; S.prevAlive = [];
+    if (S.survival) S.list.forEach(function (p) { S.alive[p.pid] = true; });
     var totalPlayers = S.list.length;
     var avgSize = S.mode === "team" ? (totalPlayers / Math.max(1, S.cohorts.length)) : 1;
     S.avgTeamSize = avgSize;
     S.finish = AVG_FINISH_PER_Q * S.questions.length * ((S.mode === "team" && S.scoring === "sum") ? avgSize : 1);
     buildLanes();
     $("#q-total").textContent = String(S.questions.length);
-    $("#play-mode").textContent = S.mode === "team" ? ("👥 " + S.cohorts.length + "조") : "🙋 개인전";
+    $("#play-mode").textContent = S.mode === "team" ? ("👥 " + S.cohorts.length + "조") : (S.survival ? "🙋 개인전 · 💀 서바이벌" : "🙋 개인전");
     go("play"); S.phase = "play";
     if (S.live) SR.dbPatch(SR.roomPath(S.room, "meta"), { phase: "play", matchId: S.matchId, limitSec: S.limitSec, scoring: S.scoring, qCount: S.questions.length, mode: S.mode }).catch(function () {});
     startQuestion(0);
@@ -1169,6 +1273,28 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var rev = { correctIndex: q.answer, type: q.type, players: perPlayer, teams: [], choiceCounts: [] };
     for (var oi = 0; oi < q.options.length; oi++) { var cc = 0; S.list.forEach(function (p) { var a = S.answers[p.pid]; if (a && num(a.choice) === oi) cc++; }); rev.choiceCounts.push(cc); }
 
+    /* 개인전 서바이벌: 오답·미응답 탈락 */
+    if (S.mode === "solo" && S.survival) {
+      var before = S.list.filter(function (p) { return S.alive[p.pid] !== false; }).map(function (p) { return p.pid; });
+      var after = before.filter(function (pid) { return perPlayer[pid] && perPlayer[pid].correct; });
+      var outNow = before.filter(function (pid) { return after.indexOf(pid) < 0; });
+      outNow.forEach(function (pid) { S.alive[pid] = false; S.elim[pid] = S.qIndex + 1; });
+      rev.survival = { before: before.slice(), after: after.slice(), out: outNow.slice(), allOut: false };
+      var lastQ = S.qIndex >= S.questions.length - 1;
+      if (after.length === 0) {
+        /* 전원 동시 탈락 → 직전 라운드 생존자(이번 라운드 시작 시 생존자) 공동 우승 */
+        S.survWinners = before.slice(); S.survAllOut = true; S.survDone = true;
+        rev.survival.allOut = true; rev.survival.winners = S.survWinners.slice();
+      } else if (after.length === 1) {
+        S.survWinners = after.slice(); S.survDone = true;
+        rev.survival.winners = S.survWinners.slice();
+      } else if (lastQ) {
+        S.survWinners = after.slice(); S.survDone = true;   /* 마지막 문제까지 둘 이상 생존 → 공동 우승 */
+        rev.survival.winners = S.survWinners.slice();
+      }
+      S.survLog.push({ round: S.qIndex + 1, before: before.slice(), after: after.slice(), out: outNow.slice() });
+    }
+
     if (S.mode === "team") {
       S.cohorts.forEach(function (c) {
         var mem = c.members.map(function (pid) { return perPlayer[pid]; });
@@ -1195,17 +1321,30 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     /* 결승선 통과 판정 */
     var crossed = [];
     if (S.mode === "team") rev.teams.forEach(function (t) { if (t.ratio >= 1) crossed.push({ id: t.id, label: t.label, ratio: t.ratio, pts: t.totalPts }); });
+    else if (S.survival) {
+      if (S.survDone) (S.survWinners || []).forEach(function (pid) { crossed.push({ id: pid, label: playerName(pid), ratio: 1, pts: S.indiv[pid] ? S.indiv[pid].score : 0 }); });
+      S.photo = false;
+    }
     else S.list.forEach(function (p) { var ratio = S.indiv[p.pid].score / S.finish; if (ratio >= 1) crossed.push({ id: p.pid, label: p.name, ratio: ratio, pts: S.indiv[p.pid].score }); });
-    crossed.sort(function (a, b) { return b.ratio - a.ratio; });
+    crossed.sort(function (a, b) { return (b.ratio || 0) - (a.ratio || 0); });
     S.crossed = crossed;
-    if (crossed.length > 1) S.photo = true;
+    if (S.mode === "team" && crossed.length > 1) S.photo = true;
 
     /* 실황 중계 문구 */
     var ranked;
     if (S.mode === "team") ranked = rev.teams.slice().sort(function (a, b) { return b.totalPts - a.totalPts; });
     else ranked = S.list.map(function (p) { return { label: p.name, totalPts: S.indiv[p.pid].score }; }).sort(function (a, b) { return b.totalPts - a.totalPts; });
     var lead = ranked[0], second = ranked[1];
-    if (crossed.length) {
+    if (S.survival) {
+      var sv = rev.survival || { before: [], after: [], out: [] };
+      if (S.survDone) {
+        if (S.survAllOut) S.commentary = "💀 전원 탈락! 직전 라운드 생존자 " + S.survWinners.length + "명 공동 우승!";
+        else if (S.survWinners.length === 1) S.commentary = "🏆 " + playerName(S.survWinners[0]) + " 최후의 생존자! 우승!";
+        else S.commentary = "🏆 " + S.survWinners.length + "명 공동 우승! (" + S.survWinners.map(playerName).slice(0, 4).join(", ") + (S.survWinners.length > 4 ? " 외" : "") + ")";
+      } else {
+        S.commentary = "💀 " + (sv.out ? sv.out.length : 0) + "명 탈락! 생존 " + (sv.after ? sv.after.length : 0) + "명 — 계속!";
+      }
+    } else if (crossed.length) {
       S.commentary = "🏁 " + crossed[0].label + " 결승선 통과!!" + (crossed.length > 1 ? " 📸 사진 판정!" : " 우승!");
     } else {
       var pool = [
@@ -1219,7 +1358,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       S.commentary = pool[S.qIndex % pool.length];
     }
     renderQuestion(); renderTopChips(); updateLaneEls(); renderCommentary(true); updateTimerUI(); publishState(true);
-    if (S.qIndex === S.questions.length - 1 && !crossed.length) {
+    if (!S.survival && S.qIndex === S.questions.length - 1 && !crossed.length) {
       /* 마지막 문제까지 결승선 미도달 → 최종 위치로 우승 결정 (근소하면 사진 판정) */
       var rk = ranked.map(function (r) { return { label: r.label, totalPts: r.totalPts }; });
       if (rk.length > 1 && Math.abs(rk[0].totalPts - rk[1].totalPts) / S.finish < 0.012) S.photo = true;
@@ -1239,6 +1378,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   function nextQuestion() {
     if (S.qPhase !== "reveal") return;
+    if (S.survival) {
+      if (S.survDone || S.qIndex + 1 >= S.questions.length) { finishMatch(); return; }
+      startQuestion(S.qIndex + 1); return;
+    }
     if (S.crossed.length || S.qIndex + 1 >= S.questions.length) { finishMatch(); return; }
     startQuestion(S.qIndex + 1);
   }
@@ -1247,12 +1390,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#q-idx").textContent = String(S.qIndex + 1);
     $("#q-total").textContent = String(S.questions.length);
     var ph = S.qPhase === "ask" ? "📖 문제 공개" : S.qPhase === "locked" ? "⏰ 시간 종료 — 정답 공개!" : "✅ 정답 공개";
+    if (S.survival && S.qPhase === "ask") ph = "💀 생존 " + S.list.filter(function (p) { return S.alive[p.pid] !== false; }).length + "명";
     $("#play-phase").textContent = ph;
     $("#q-card").classList.toggle("reveal", S.qPhase === "reveal");
     var btnR = $("#btn-reveal"), btnN = $("#btn-next-q");
     if (S.qPhase === "reveal") {
       btnR.style.display = "none"; btnN.style.display = "";
-      var done = S.crossed.length > 0 || S.qIndex + 1 >= S.questions.length;
+      var done = S.survival ? (S.survDone || S.qIndex + 1 >= S.questions.length) : (S.crossed.length > 0 || S.qIndex + 1 >= S.questions.length);
       btnN.textContent = done ? "🏆 결과 보기" : ("▶ 다음 문제 (" + (S.qIndex + 2) + "/" + S.questions.length + ")");
     } else {
       btnN.style.display = "none"; btnR.style.display = "";
@@ -1318,7 +1462,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   /* ---------- 결과 ---------- */
   function computeFinal() {
     var out = { mode: S.mode, scoring: S.scoring, limitSec: S.limitSec, qCount: S.questions.length, asked: S.results.length, photo: S.photo, rounds: S.results.length,
-      crossed: S.crossed.length > 0, teams: [], players: {}, winner: null, winnerLabel: "", commentary: S.commentary };
+      crossed: S.crossed.length > 0, teams: [], players: {}, winner: null, winnerLabel: "", commentary: S.commentary,
+      survival: !!(S.mode === "solo" && S.survival), winners: S.survWinners.slice(), allOut: S.survAllOut, elim: Object.assign({}, S.elim), alive: Object.assign({}, S.alive) };
     if (S.mode === "team") {
       out.teams = S.cohorts.map(function (c) {
         var pts = num(S.totals[c.id]);
@@ -1327,6 +1472,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       out.teams.sort(function (a, b) { return b.ratio - a.ratio || b.points - a.points || a.label.localeCompare(b.label, "ko"); });
       out.winner = out.teams[0] ? out.teams[0].id : null; out.winnerLabel = out.teams[0] ? out.teams[0].label : "-";
       if (!S.crossed.length && out.teams.length > 1 && (out.teams[0].ratio - out.teams[1].ratio) < 0.012) out.photo = true;
+    } else if (S.survival) {
+      var wset = {}; (S.survWinners || []).forEach(function (pid) { wset[pid] = 1; });
+      var pls2 = S.list.map(function (p, i) {
+        var v = S.indiv[p.pid] || { score: 0, correct: 0 };
+        var won = !!wset[p.pid], aliveNow = S.alive[p.pid] !== false;
+        return { pid: p.pid, name: p.name, team: num(p.team), color: colorOf(i), score: v.score, correct: v.correct,
+          won: won, alive: aliveNow, elimRound: S.elim[p.pid] || 0, ratio: won ? 1 : 0, pct: won ? 100 : clamp(Math.round(v.score / (S.finish || 1) * 100), 0, 100) };
+      });
+      pls2.sort(function (a, b) { return (b.won ? 1 : 0) - (a.won ? 1 : 0) || (b.elimRound ? 0 : 1) - (a.elimRound ? 0 : 1) || (b.elimRound || 99) - (a.elimRound || 99) || b.score - a.score || a.name.localeCompare(b.name, "ko"); });
+      out.teams = pls2.map(function (p) { return { id: p.pid, label: p.name, color: p.color, n: 1, points: p.score, correct: p.correct, pct: p.pct, ratio: p.ratio, won: p.won, alive: p.alive, elimRound: p.elimRound, survival: true }; });
+      out.winners = S.survWinners.slice();
+      out.winner = S.survWinners[0] || null; out.winnerLabel = S.survWinners.length ? S.survWinners.map(playerName).join(", ") : "-";
+      out.photo = false;
     } else {
       var pls = S.list.map(function (p, i) { var v = S.indiv[p.pid] || { score: 0, correct: 0 }; return { pid: p.pid, name: p.name, team: num(p.team), color: colorOf(i), score: v.score, correct: v.correct, ratio: v.score / (S.finish || 1), pct: clamp(Math.round(v.score / (S.finish || 1) * 100), 0, 100) }; });
       pls.sort(function (a, b) { return b.ratio - a.ratio || b.score - a.score || a.name.localeCompare(b.name, "ko"); });
@@ -1361,18 +1519,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var final = S.final || computeFinal();
     var podium = $("#podium"), board = $("#board");
     var rows = final.teams.map(function (t) {
+      if (final.survival) {
+        return { name: t.label, color: t.color, hits: t.won ? "🏆 우승!" : ("💀 탈락" + (t.elimRound ? " · R" + t.elimRound : "")),
+          sub: "정답 " + (t.correct || 0) + "개 · " + (Math.round(t.points * 10) / 10) + "점" };
+      }
       return { name: t.label, color: t.color, hits: (Math.round(t.points * 10) / 10) + "점", sub: (t.n > 1 ? ("정답률 기준 · " + t.n + "명") : "개인 누적") + (t.correct != null ? (" · 정답 " + t.correct) : "") };
     });
     if (!rows.length) rows = [{ name: "-", color: "#7f758c", hits: "-", sub: "" }];
     $("#photo-ribbon").classList.toggle("on", !!final.photo);
-    $("#result-title").textContent = "퀴즈 경마 결과 — " + (final.mode === "team" ? "조별 대결" : "개인전");
+    $("#result-title").textContent = "퀴즈 경마 결과 — " + (final.mode === "team" ? "조별 대결" : (final.survival ? "개인전 💀 서바이벌" : "개인전"));
     podium.innerHTML = rows.slice(0, 4).map(function (r, i) {
       var cls = i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : "p4";
       var medal = ["🥇", "🥈", "🥉", "🎊"][i];
       return '<div class="pod ' + cls + '" style="--tc:' + r.color + '"><div class="who">' + SR.esc(r.name) + '</div><div class="hits">' + SR.esc(r.hits) + '</div><div class="pod-sub">' + SR.esc(r.sub || "") + '</div><div class="col">' + medal + '</div></div>';
     }).join("");
     var top = final.teams[0];
-    $("#champion").innerHTML = '<div class="cap">' + (final.crossed ? "🏁 결승선 통과! 우승" : "🏁 최종 1위 우승") + '</div><div class="who">🏆 ' + SR.esc(top ? top.label : "-") + '</div>' +
+    $("#champion").innerHTML = final.survival
+      ? '<div class="cap">' + (final.allOut ? "💀 전원 탈락 — 직전 라운드 생존자 공동 우승" : (final.winners && final.winners.length > 1 ? "🏆 공동 우승 · 최후의 생존자" : "🏆 최후의 생존자 우승")) + '</div><div class="who">🏆 ' + SR.esc(final.winners && final.winners.length ? final.winners.map(function (pid) { return playerName(pid); }).join(" · ") : "-") + '</div>' +
+        '<div class="sub">' + final.asked + '문제 진행 · 최종 생존 ' + (final.winners ? final.winners.length : 0) + '명</div>'
+      : '<div class="cap">' + (final.crossed ? "🏁 결승선 통과! 우승" : "🏁 최종 1위 우승") + '</div><div class="who">🏆 ' + SR.esc(top ? top.label : "-") + '</div>' +
       '<div class="sub">' + (top ? (Math.round(top.points * 10) / 10 + "점 · 트랙 " + Math.round(top.pct || 0) + "% · " + final.asked + "/" + final.qCount + "문제") : "") + (final.photo ? " · 📸 사진 판정!" : "") + '</div>';
     var mvp = final.mvp;
     var mb = $("#mvp-banner");
@@ -1392,11 +1557,14 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       });
     } else {
       html += final.teams.map(function (t, i) {
+        if (final.survival) {
+          return '<div class="rk-row' + (i === 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span><span class="nm">' + SR.esc(t.label) + '<small>' + (t.won ? "🏆 우승! " + (final.allOut ? "(전원 탈락 → 직전 라운드 생존자)" : (final.winners.length > 1 ? "(공동 우승)" : "최후의 생존자")) : ("💀 R" + (t.elimRound || "-") + " 탈락")) + ' · 정답 ' + (t.correct || 0) + '개</small></span><span class="pt">' + t.points + '점</span></div>';
+        }
         return '<div class="rk-row' + (i === 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span><span class="nm">' + SR.esc(t.label) + '<small>정답 ' + (t.correct || 0) + '개 · 트랙 ' + Math.round(t.pct || 0) + '%</small></span><span class="pt">' + t.points + '점</span></div>';
       }).join("");
     }
     board.innerHTML = html || '<div class="side-note">기록이 없어요.</div>';
-    $("#res-note").textContent = (final.mode === "team" ? "조별 대결" : "개인전") + " · " + final.asked + "문제 출제 · 제한시간 " + final.limitSec + "초 · 참여 " + S.list.length + "명" + (final.scoring === "sum" && final.mode === "team" ? " · 조 합계 기준" : "");
+    $("#res-note").textContent = (final.mode === "team" ? "조별 대결" : "개인전") + (final.survival ? " 💀 서바이벌" : "") + " · " + final.asked + "문제 출제 · 제한시간 " + final.limitSec + "초 · 참여 " + S.list.length + "명" + (final.scoring === "sum" && final.mode === "team" ? " · 조 합계 기준" : "") + (S.survival ? " · 오답·미응답 탈락" : "");
   }
 
   function againSameRoom() {
@@ -1428,7 +1596,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#room-code").textContent = "DEMO";
     $("#qr").innerHTML = '<div style="color:#3a3355;font-size:.9rem;text-align:center;line-height:1.7;font-weight:800">데모 모드<br><span style="font-size:.78rem;font-weight:650">가상 참가자 ' + n + '명과<br>한 판을 연습합니다</span></div>';
     $("#qr-url").textContent = ""; $("#lobby-hint").textContent = "데모 모드 · 가상 참가자 " + n + "명이 들어와 있어요.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + S.limitSec + "초 · " + S.questions.length + "문제";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + S.limitSec + "초 · " + S.questions.length + "문제" + (S.mode === "solo" && S.survival ? " · 💀서바이벌" : "");
     rosterKey = ""; renderRoster(S.list); bumpJoin(n);
     $("#btn-start").textContent = "🏇 퀴즈 경마 시작 (" + n + "명)"; $("#btn-start").disabled = false;
     go("lobby"); S.phase = "lobby";
@@ -1606,6 +1774,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
     $$("[data-limit]").forEach(function (b) { b.addEventListener("click", function () { S.limitSec = num(b.getAttribute("data-limit")); SR.ls.set(LS_LIMIT, S.limitSec); Sound.init(); Sound.click(); renderSetup(); }); });
     $$("[data-scoring]").forEach(function (b) { b.addEventListener("click", function () { S.scoring = b.getAttribute("data-scoring"); Sound.init(); Sound.click(); renderSetup(); }); });
+    $$("[data-rounds]").forEach(function (b) { b.addEventListener("click", function () { S.roundCount = num(b.getAttribute("data-rounds")); SR.ls.set(LS_ROUNDS, S.roundCount); Sound.init(); Sound.click(); renderSetup(); }); });
+    $$("[data-survival]").forEach(function (b) { b.addEventListener("click", function () { S.survival = b.getAttribute("data-survival") === "1"; SR.ls.set(LS_SURV, S.survival ? "1" : "0"); Sound.init(); Sound.click(); renderSetup(); }); });
     $("#btn-copy").addEventListener("click", copyLink);
     $("#btn-back-setup").addEventListener("click", function () { S.phase = "setup"; go("setup"); });
     $("#btn-back-setup2").addEventListener("click", function () { S.phase = "setup"; go("setup"); });
@@ -1648,6 +1818,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.teamNames = HILAB.normalizeNames(S.teamNames, HILAB.MAX); S.teamCount = HILAB.clampCount(S.teamCount);
   }
   var savedLimit = num(SR.ls.get(LS_LIMIT, "15")); if (savedLimit === 10 || savedLimit === 15 || savedLimit === 20) S.limitSec = savedLimit;
+  var savedRounds = num(SR.ls.get(LS_ROUNDS, "10")); if (savedRounds === 5 || savedRounds === 10 || savedRounds === 15 || savedRounds === 0) S.roundCount = savedRounds;
+  S.survival = SR.ls.get(LS_SURV, "0") === "1";
   S.sound = SR.ls.get(SR.LS.sound, "1") !== "0"; Sound.setOn(S.sound);
   S.raw = SR.ls.get(LS_TEXT, "") || SAMPLE;
   $("#q-input").value = S.raw;

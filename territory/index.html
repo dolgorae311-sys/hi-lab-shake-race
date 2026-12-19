@@ -182,6 +182,14 @@ h1, h2, h3, p { margin: 0; }
 
 .play-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: clamp(10px,1.6vw,28px); }
 .side { width: clamp(9.5rem,15vw,15rem); display: flex; flex-direction: column; gap: .55rem; justify-content: center; }
+/* 개인전 11명 이상: 좌우 패널을 2열 컴팩트 그리드로 (19명 전원 누락 없이 표시) */
+.side.many { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .32rem; align-content: center; width: clamp(13rem,23vw,22rem); }
+.side.many .tpanel { padding: .28rem .42rem .32rem; border-radius: .6rem; gap: .12rem; }
+.side.many .tpanel::before { width: 3px; }
+.side.many .tpanel .nm { font-size: .66rem; letter-spacing: -.02em; }
+.side.many .tpanel .pc { font-size: .82rem; }
+.side.many .tpanel .bar { height: .26rem; }
+.side.many .tpanel .meta { display: none; }
 .tpanel { border: 1px solid var(--line); border-radius: .95rem; padding: .6rem .75rem .7rem;
   background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
   display: flex; flex-direction: column; gap: .28rem; position: relative; overflow: hidden;
@@ -521,8 +529,8 @@ h1, h2, h3, p { margin: 0; }
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-  var TEAM_COLORS = (window.HILAB && HILAB.COLORS) ||
-    ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
+  var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a",
+    "#ff5470", "#37d4c0", "#c6e64d", "#9aa8ff", "#ff9f45", "#59c2ff", "#e07bff", "#8be0d0", "#ffc98a", "#c9d1e6"];
   var PRESET_NAMES = {
     jo: ["1조", "2조", "3조", "4조"],
     disc: ["D 형", "I 형", "S 형", "C 형"],
@@ -725,10 +733,6 @@ h1, h2, h3, p { margin: 0; }
   function panelOrder() {
     var n = entCount(), a = [];
     for (var i = 0; i < n; i++) a.push(i);
-    if (S.playMode === "solo" && n > 10) {
-      a.sort(function (x, y) { return (S.counts[y] || 0) - (S.counts[x] || 0) || x - y; });
-      a = a.slice(0, 10);
-    }
     return a;
   }
   function buildPanels(lSel, rSel) {
@@ -736,6 +740,8 @@ h1, h2, h3, p { margin: 0; }
     left.innerHTML = ""; right.innerHTML = "";
     panelEls = [];
     var order = panelOrder();
+    var many = order.length > 10;
+    left.classList.toggle("many", many); right.classList.toggle("many", many);
     for (var k = 0; k < order.length; k++) {
       var i = order[k];
       var p = document.createElement("div");
@@ -1174,13 +1180,14 @@ h1, h2, h3, p { margin: 0; }
     var order = [];
     for (var i = 0; i < counts.length; i++) order.push({ t: i, c: counts[i] || 0 });
     order.sort(function (a, b) { return b.c - a.c; });
-    var shown = order.slice(0, 10);
+    var shownMax = S.playMode === "solo" ? 40 : 10;
+    var shown = order.slice(0, shownMax);
     $("#res-bars").innerHTML = shown.map(function (o) {
       return '<div class="wbar" style="--tc:' + colorOf(o.t) + '"><span class="nm">' + SR.esc(teamName(o.t)) + '</span>' +
         '<span class="bar"><i style="width:' + (o.c / total * 100).toFixed(1) + '%"></i></span>' +
         '<span class="pc">' + Math.round(o.c / total * 100) + '%</span></div>';
-    }).join("") + (order.length > 10
-      ? '<div style="font-size:.78rem;color:var(--dim);font-weight:700;margin-top:.3rem">그 외 ' + (order.length - 10) + '명</div>' : "");
+    }).join("") + (order.length > shownMax
+      ? '<div style="font-size:.78rem;color:var(--dim);font-weight:700;margin-top:.3rem">그 외 ' + (order.length - shownMax) + '명</div>' : "");
     var mini = "";
     for (var k = 0; k < N; k++) {
       var tm = S.tiles[k];

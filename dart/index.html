@@ -245,6 +245,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   background: linear-gradient(180deg, rgba(12,30,70,.30), rgba(6,16,40,.55)); }
 .cubby:nth-child(5n) { border-right: 0; }
 .cubby:nth-child(n+17) { border-bottom: 0; }
+/* 개인전 100개 풍선 (10×10) */
+.cubs.many { grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); }
+.cubs.many .cubby { border-right: 1px solid rgba(188,214,255,.16); border-bottom: 1px solid rgba(188,214,255,.16); }
+.cubs.many .cubby:nth-child(5n) { border-right: 1px solid rgba(188,214,255,.16); }
+.cubs.many .cubby:nth-child(10n) { border-right: 0; }
+.cubs.many .cubby:nth-child(n+17) { border-bottom: 1px solid rgba(188,214,255,.16); }
+.cubs.many .cubby:nth-child(n+91) { border-bottom: 0; }
+.cubs.many .bal { left: 11%; top: 6%; width: 78%; height: 78%; }
+.cubs.many .vault-badge .gem { font-size: .8rem; }
+.cubs.many .vault-badge .lab { display: none; }
+.cubs.many .float-txt { font-size: .62rem; }
+.cubs.many .stuck { width: .9em; height: .9em; margin: -.45em 0 0 -.42em; }
+.cubs.many .pop-ring { border-width: 1px; }
 .cubby::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(114deg, rgba(255,255,255,.115) 0%, rgba(255,255,255,.025) 22%, transparent 42%, transparent 74%, rgba(255,255,255,.03) 100%);
@@ -508,7 +521,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div>
         <div class="brandmark">HI lab <span>· CARNIVAL BOOTH</span></div>
         <h1>유원지 <b>풍선 다트</b></h1>
-        <p class="sub">파란 벽에 20개의 풍선, 그 앞에 투명 아크릴 칸. 벽은 건드리지 않고 <b>아래 투척대의 다트 화살을 뒤로 당겨</b> 각도와 세기를 맞춰 던지면 풍선이 <b style="color:var(--accent-2)">펑!</b> — 몇 개 맞혔는지에 따라 선물이 나옵니다. 숨은 <b style="color:var(--gold)">💎 럭키금고</b>를 찾으면 보너스 +3점!</p>
+        <p class="sub">파란 벽에 가득한 풍선, 그 앞에 투명 아크릴 칸. 벽은 건드리지 않고 <b>아래 투척대의 다트 화살을 뒤로 당겨</b> 각도와 세기를 맞춰 던지면 풍선이 <b style="color:var(--accent-2)">펑!</b> — 몇 개 맞혔는지에 따라 선물이 나옵니다. <b>팀전은 20개 풍선 릴레이 · 개인전은 <span style="color:var(--accent-2)">100개 풍선</span>에 전원이 동시에 투척!</b> 숨은 <b style="color:var(--gold)">💎 럭키금고</b>를 찾으면 보너스 +3점!</p>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
         <span class="conn-chip" id="conn-chip"><i></i><span id="conn-txt">Firebase 확인 중…</span></span>
@@ -648,7 +661,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         <div class="side-card" id="turn-bar" style="display:none"></div>
         <div class="side-card">
           <h4>터진 풍선</h4>
-          <div class="wall-stat"><b id="pop-n">0</b><span>/ 20개</span></div>
+          <div class="wall-stat"><b id="pop-n">0</b><span id="pop-total">/ 20개</span></div>
           <div class="tier-live" id="tier-live">아직 터진 풍선이 없어요.</div>
           <button class="btn" id="btn-next-turn" style="display:none;width:100%;margin-top:.5rem">🎈 다음 팀 새 풍선판 세팅</button>
         </div>
@@ -1047,17 +1060,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       '</svg>';
   };
 
+  function wallN() { return S.mode === "solo" ? 100 : 20; }
   function makeWall(host, opt) {
     opt = opt || {};
+    var N = opt.n || 20;
     host.innerHTML =
       '<div class="wall-inner"><div class="wall-frame"></div><div class="wall-board">' +
-        '<div class="cubs"></div>' +
+        '<div class="cubs' + (N > 20 ? " many" : "") + '"></div>' +
       '</div><div class="fxlayer"></div></div>';
     var inner = host.querySelector(".wall-inner");
     var cubs = host.querySelector(".cubs");
     var layer = host.querySelector(".fxlayer");
     var cells = [];
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < N; i++) {
       var c = document.createElement("div");
       c.className = "cubby"; c.setAttribute("data-i", i);
       var b = BAL[(i * 7 + 3) % 8];
@@ -1070,7 +1085,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       cubs.appendChild(c);
       cells.push(c);
     }
-    var wall = { el: host, inner: inner, cubs: cubs, layer: layer, cells: cells, stuck: [] };
+    var wall = { el: host, inner: inner, cubs: cubs, layer: layer, cells: cells, stuck: [], n: N };
     sizeWall(wall);
     return wall;
   }
@@ -1080,7 +1095,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var r = wall.el.getBoundingClientRect();
     var availW = r.width, availH = r.height;
     if (!availW || !availH) return;
-    var AR = 1.30;
+    var AR = (wall.n && wall.n > 20) ? 1.0 : 1.30;
     var w = Math.min(availW, availH * AR);
     var h = w / AR;
     wall.inner.style.width = Math.round(w) + "px";
@@ -1089,14 +1104,15 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
 
   function cellCenter(wall, idx) {
-    var c = wall.cells[clamp(idx, 0, 19)];
+    var c = wall.cells[clamp(idx, 0, (wall.n || 20) - 1)];
     var cr = c.getBoundingClientRect(), lr = wall.layer.getBoundingClientRect();
     return { x: cr.left - lr.left + cr.width / 2, y: cr.top - lr.top + cr.height / 2, w: cr.width, h: cr.height };
   }
 
   function paintWall(wall, popped, lucky) {
     if (!wall) return;
-    for (var i = 0; i < 20; i++) {
+    var N = wall.n || 20;
+    for (var i = 0; i < N; i++) {
       var c = wall.cells[i];
       var isPop = !!popped[i];
       var isVault = isPop && !!lucky && !!lucky[i];
@@ -1233,8 +1249,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $$("[data-speed]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-speed") === S.speed); });
     $("#mode-note").innerHTML = S.mode === "team"
       ? "팀전 릴레이 — 모든 참가자가 <b>1인당 " + S.darts + "발</b>씩 똑같이 던지고, 한 팀이 다 던지면 <b>새 풍선판</b>으로 다음 팀 차례! 팀원 수가 달라도 공평하도록 <b>1인당 평균 점수</b>로 겨룹니다(총 터진 수·팀원 수도 함께 표시)."
-      : "개인전 — 전원이 동시에 던지고, 한 사람 기록으로 순위를 냅니다.";
-    $("#darts-note").innerHTML = "모든 참가자가 똑같이 <b>한 사람당 " + S.darts + "발</b>씩 던집니다. 팀 총 다트 수 = 팀원 수 × " + S.darts + "발. 풍선이 다 터지면 벽을 새로 채우고 계속합니다.";
+      : "개인전 — <b>차례 기다림 없이 전원이 동시에</b> 자기 폰에서 던집니다! 벽은 <b>100개 풍선</b>으로 가득 차고, 실시간으로 터지며, <b>개인 성적(터뜨린 수·점수)</b>으로 순위를 냅니다.";
+    $("#darts-note").innerHTML = "모든 참가자가 똑같이 <b>한 사람당 " + S.darts + "발</b>씩 던집니다. 팀전 벽은 20개(팀 릴레이), <b>개인전 벽은 100개 풍선</b> — 다 터지면 새로 채우고 계속합니다.";
     $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조 릴레이") : "개인전") + " · 1인당 " + S.darts + "발";
     if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
     if (previewWall) { paintWall(previewWall, S.mode === "team" ? { 3: 1, 9: 1, 12: 1 } : { 0: 1, 6: 1, 8: 1, 15: 1 }); sizeWall(previewWall); }
@@ -1309,7 +1325,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     try {
       await SR.dbPut(SR.roomPath(S.room, "meta"), {
         game: "dart", phase: "lobby", mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, darts: S.darts, prizes: S.prizes.slice(), matchId: 0, createdAt: Date.now()
+        teamCount: S.teamCount, darts: S.darts, prizes: S.prizes.slice(), balloons: wallN(), matchId: 0, createdAt: Date.now()
       });
       await SR.dbDelete(SR.roomPath(S.room, "players")).catch(function () {});
       await SR.dbDelete(SR.roomPath(S.room, "throws")).catch(function () {});
@@ -1385,9 +1401,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.matchId++;
     S.turn = 0;
     resetMatchState();
-    if (!hostWall) hostWall = makeWall($("#stage"));
+    if (!hostWall || hostWall.n !== wallN()) hostWall = makeWall($("#stage"), { n: wallN() });
     clearStuck(hostWall);
     paintWall(hostWall, {});
+    if ($("#pop-total")) $("#pop-total").textContent = "/ " + wallN() + "개";
     renderScores();
     renderPrizes();
     $("#pop-n").textContent = "0";
@@ -1406,7 +1423,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           await SR.dbPatch(SR.roomPath(S.room, "meta"), {
             phase: "ready", matchId: S.matchId, startAt: Math.round(S.startAt),
             mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount,
-            darts: S.darts, prizes: S.prizes.slice(), popped: [], lucky: S.lucky.slice(),
+            darts: S.darts, prizes: S.prizes.slice(), popped: [], lucky: S.lucky.slice(), balloons: wallN(),
             turn: S.turn, acks: null, counts: null, hits: null, refill: 0
           });
         } catch (e) { showErr(SR.errorText(e)); }
@@ -1605,7 +1622,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }
     S.counts[pid] = num(S.counts[pid]) + 1;
     var cell = num(t.cell);
-    var isHit = !num(t.miss) && cell >= 0 && cell < 20 && !S.popped[cell];
+    var isHit = !num(t.miss) && cell >= 0 && cell < wallN() && !S.popped[cell];
     if (isHit) {
       S.popped[cell] = 1;
       S.popOrder.push(cell);
@@ -1634,7 +1651,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (flightBusy || !flightQueue.length) return;
     var item = flightQueue.shift();
     flightBusy = true;
-    var idx = item.cell >= 0 && item.cell < 20 ? item.cell : 12;
+    var NN = wallN();
+    var idx = item.cell >= 0 && item.cell < NN ? item.cell : Math.floor(NN / 2);
     flyDart(hostWall, idx, DART_COLORS[Math.abs(item.team) % DART_COLORS.length], function () {
       if (item.hit) {
         var b = BAL[(idx * 7 + 3) % 8];
@@ -1658,9 +1676,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   function afterHit(idx) {
     var popped = Object.keys(S.popped).length;
+    var N = wallN();
     $("#pop-n").textContent = String(popped);
     var best = bestScore();
-    $("#tier-live").innerHTML = popped >= 20
+    $("#tier-live").innerHTML = popped >= N
       ? "🎉 벽 <b>올클리어!</b> 새 풍선을 채웁니다"
       : best.hits > 0
         ? (S.mode === "team"
@@ -1670,9 +1689,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (best.hits >= 1) Sound.tier();
     renderScores();
     renderPrizes();
-    if (popped >= 20) {
+    if (popped >= N) {
       Sound.allclear();
-      flash("올클리어!", "20개 풍선을 모두 터뜨렸어요! 새 벽을 채웁니다");
+      flash("올클리어!", N + "개 풍선을 모두 터뜨렸어요! 새 벽을 채웁니다");
       confetti(window.innerWidth / 2, window.innerHeight * .35, 120);
       if (!S.refilling) {
         S.refilling = true;
@@ -1709,7 +1728,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     clearStuck(hostWall);
     paintWall(hostWall, {}, S.luckyMap);
     $("#pop-n").textContent = "0";
-    toast(auto ? "새 풍선 20개를 채웠어요! 계속 던지세요 🎯" : "벽을 다시 채웠어요. 풍선 20개!");
+    toast(auto ? "새 풍선 " + wallN() + "개를 채웠어요! 계속 던지세요 🎯" : "벽을 다시 채웠어요. 풍선 " + wallN() + "개!");
     Sound.tier();
     if (S.live && S.room) SR.dbPatch(SR.roomPath(S.room, "meta"), { popped: [], refill: S.refill, lucky: S.lucky.slice() }).catch(function () {});
   }
@@ -1758,7 +1777,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       var arr = Object.keys(S.hits).map(function (pid) {
         return { name: playerName(pid), hits: num(S.hits[pid]), score: scoreOf(pid), gems: num(S.bonus[pid]),
                  color: colorOf(num(S.teamOf[pid]) || 0) };
-      }).sort(function (a, b) { return b.score - a.score; }).slice(0, 12);
+      }).sort(function (a, b) { return b.score - a.score || b.hits - a.hits; });
       var mx = Math.max(1, arr[0] ? arr[0].score : 1);
       box.innerHTML = arr.length ? arr.map(function (r) {
         return '<div class="sc-row" style="--tc:' + r.color + '"><span class="sc-dot"></span>' +
@@ -1930,7 +1949,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     botTimer = setInterval(function () {
       if (S.phase !== "play") return;
       if (now() < S.startAt) return;
-      if (S.popOrder.length >= 20) return;
+      if (S.popOrder.length >= wallN()) return;
       var pool = demoBots;
       if (S.mode === "team") {
         var tPool = demoBots.filter(function (b2) { return num(b2.team) === S.turn; });
@@ -1944,10 +1963,11 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       if (!bot) return;
       if (S.mode === "team" && num(S.counts[bot.pid]) >= S.darts) return;
       var cells = [];
-      for (var i = 0; i < 20; i++) if (!S.popped[i]) cells.push(i);
+      var NN = wallN();
+      for (var i = 0; i < NN; i++) if (!S.popped[i]) cells.push(i);
       if (!cells.length) return;
       var cell = cells[Math.floor(Math.random() * cells.length)];
-      if (Math.random() < 0.16) cell = Math.floor(Math.random() * 20);   // 가끔 빈 칸/테두리
+      if (Math.random() < 0.16) cell = Math.floor(Math.random() * NN);   // 가끔 빈 칸/테두리
       S.hits[bot.pid] = num(S.hits[bot.pid]);
       S.counts[bot.pid] = num(S.counts[bot.pid]) + 1;
       var hit = cell >= 0 && !S.popped[cell];
@@ -1990,8 +2010,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function rollLucky(n) {
     var pool = [], out = [];
-    for (var i = 0; i < 20; i++) pool.push(i);
-    var cnt = n || (Math.random() < .55 ? 1 : 2);
+    var range = wallN();
+    for (var i = 0; i < range; i++) pool.push(i);
+    var cnt = n || (range > 20 ? 4 : (Math.random() < .55 ? 1 : 2));
     for (var k = 0; k < cnt; k++) {
       if (!pool.length) break;
       out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);

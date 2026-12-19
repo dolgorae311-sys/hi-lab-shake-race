@@ -234,7 +234,8 @@ h1, h2, h3, p { margin: 0; }
     matchId: -1, mode: "team", teams: [], limitMs: 15000,
     qIndex: -1, qPhase: "ask", question: null, askAt: 0, deadline: 0,
     myChoice: -1, myScore: 0, myCorrect: 0,
-    revealedFor: -1, revealed: null, lastRenderKey: "", wakeLock: null
+    revealedFor: -1, revealed: null, lastRenderKey: "", wakeLock: null,
+    survival: false, elimRound: 0, winners: []
   };
   window.QUIZDERBY_PLAY = { state: P };
 
@@ -312,6 +313,7 @@ h1, h2, h3, p { margin: 0; }
   /* ---------------- 게임 ---------------- */
   function startMatch(st) {
     P.matchId = num(st.matchId); P.mode = st.mode || "team"; P.limitMs = num(st.limitMs) || 15000; P.teams = st.teams || P.teams;
+    P.survival = !!st.survival; P.elimRound = 0; P.winners = [];
     P.qIndex = -1; P.myChoice = -1; P.myScore = 0; P.myCorrect = 0; P.revealedFor = -1; P.revealed = null; P.lastRenderKey = "";
     P.phase = "play"; view("play"); paintWho();
     $("#p-qtotal").textContent = String(num(st.qCount) || "-");
@@ -327,6 +329,11 @@ h1, h2, h3, p { margin: 0; }
     var qi = num(st.qIndex);
     if (qi !== P.qIndex) { P.qIndex = qi; P.myChoice = -1; P.lastRenderKey = ""; Sound.go(); }
     P.qPhase = st.qPhase || "ask"; P.question = st.question || P.question; P.askAt = num(st.askAt); P.deadline = num(st.deadline); P.limitMs = num(st.limitMs) || P.limitMs;
+    P.survival = !!st.survival;
+    if (st.survival) {
+      P.elimRound = (st.elim && st.elim[P.pid]) ? num(st.elim[P.pid]) : 0;
+      P.winners = st.winners || [];
+    } else { P.elimRound = 0; P.winners = []; }
     if (st.qPhase === "reveal" && st.revealed) {
       if (P.revealedFor !== qi) {
         P.revealedFor = qi; P.revealed = st.revealed;
@@ -361,7 +368,8 @@ h1, h2, h3, p { margin: 0; }
       var mark = "";
       if (P.qPhase === "reveal" && rev) { if (i === correctIdx) mark = '<span class="omark">⭕</span>'; else if (i === P.myChoice) mark = '<span class="omark">❌</span>'; }
       else if (P.myChoice === i) mark = '<span class="omark">✓</span>';
-      var disabled = (P.qPhase !== "ask" || P.myChoice >= 0 || now() > P.deadline) ? " disabled" : "";
+      var disabled = (P.qPhase !== "ask" || P.myChoice >= 0 || now() > P.deadline || (P.survival && P.elimRound > 0 && !(P.qPhase === "reveal" && P.revealedFor === P.qIndex))) ? " disabled" : "";
+      if (P.survival && P.elimRound > 0 && P.qPhase === "ask") { cls += " dim"; disabled = " disabled"; }
       html += '<button class="' + cls + '" style="--oc:' + sty.color + '" data-opt="' + i + '"' + disabled + '><span class="shape">' + sty.shape + '</span><span class="otxt">' + esc(opt) + '</span>' + mark + '</button>';
     });
     box.innerHTML = html;
@@ -376,7 +384,7 @@ h1, h2, h3, p { margin: 0; }
     $("#p-qtotal").textContent = String((P.meta && P.meta.qCount) || $("#p-qtotal").textContent);
     $("#p-score").textContent = String(P.myScore);
     var isOx = q.type === "ox";
-    var key = P.qIndex + "|" + P.qPhase + "|" + P.myChoice + "|" + (P.revealedFor === P.qIndex ? "r" : "a") + "|" + (q.text || "");
+    var key = P.qIndex + "|" + P.qPhase + "|" + P.myChoice + "|" + (P.revealedFor === P.qIndex ? "r" : "a") + "|" + (q.text || "") + "|" + P.elimRound + "|" + P.survival;
     if (key !== P.lastRenderKey) {
       P.lastRenderKey = key;
       $("#q-text").innerHTML = '<span class="q-badge">' + (isOx ? "OX 문제" : (q.options || []).length + "지선다") + '</span><br>' + esc(q.text || "");
@@ -393,25 +401,32 @@ h1, h2, h3, p { margin: 0; }
     /* 상태 칩 + 피드백 */
     var ph = $("#p-phase"), fb = $("#feedback");
     fb.className = "feedback";
+    if (P.survival && P.elimRound > 0) {
+      ph.textContent = "💀 탈락 (R" + P.elimRound + ")";
+      fb.className = "feedback bad";
+      fb.innerHTML = "💀 <b>탈락!</b> " + P.elimRound + "번 문제에서 탈락했어요. " + (P.winners && P.winners.indexOf(P.pid) >= 0 ? "🏆 <b>공동 우승!</b>" : "끝까지 생존자를 구경하며 응원해 주세요!");
+      return;
+    }
     if (P.qPhase === "ask") {
-      ph.textContent = "📖 문제 공개";
-      if (P.myChoice >= 0) { fb.innerHTML = "선택 완료! <b>정답 공개를 기다리는 중…</b>"; ph.textContent = "✍️ 답 선택"; }
+      ph.textContent = P.survival ? "💀 생존 도전 · 문제 공개" : "📖 문제 공개";
+      if (P.myChoice >= 0) { fb.innerHTML = "선택 완료! <b>정답 공개를 기다리는 중…</b>"; ph.textContent = P.survival ? "💀 생존 도전 · 답 선택" : "✍️ 답 선택"; }
       else if (now() > P.deadline) { fb.innerHTML = "⏰ 시간 종료! 정답이 곧 공개돼요"; }
-      else fb.innerHTML = "보기를 고르면 정답 공개를 기다려요! (제한시간 <b>" + Math.ceil(left / 1000) + "초</b>)";
+      else fb.innerHTML = (P.survival ? "💀 오답·미응답은 <b>탈락</b>! 정답을 골라야 살아남아요! (제한시간 <b>" : "보기를 고르면 정답 공개를 기다려요! (제한시간 <b>") + Math.ceil(left / 1000) + "초</b>)";
     } else if (P.qPhase === "locked") {
       ph.textContent = "⏰ 시간 종료";
-      fb.innerHTML = P.myChoice >= 0 ? "시간 종료! <b>정답 공개를 기다려요…</b>" : "시간 종료! 아쉽게도 답을 못 골랐어요…";
+      fb.innerHTML = P.myChoice >= 0 ? "시간 종료! <b>정답 공개를 기다려요…</b>" : ("시간 종료! 아쉽게도 답을 못 골랐어요…" + (P.survival ? " 💀 탈락 위기!" : ""));
     } else if (P.qPhase === "reveal") {
       ph.textContent = "✅ 정답 공개";
       var rev = P.revealed; var pp = rev && rev.players ? rev.players[P.pid] : null;
-      if (pp && pp.correct) { fb.className = "feedback ok"; fb.innerHTML = "⭕ 정답! <b>+" + pp.points + "점</b> (속도 보너스 " + Math.round(pp.points - 100) + "점) · 내 누적 <b>" + P.myScore + "점</b>"; }
-      else if (pp && pp.choice >= 0) { fb.className = "feedback bad"; fb.innerHTML = "❌ 아쉽다! 정답은 <b>" + (num(rev.correctIndex) + 1) + "번 " + esc((P.question.options || [])[num(rev.correctIndex)] || "") + "</b>"; }
-      else { fb.className = "feedback bad"; fb.innerHTML = "⏰ 시간 초과! 정답은 <b>" + (num(rev.correctIndex) + 1) + "번 " + esc((P.question.options || [])[num(rev.correctIndex)] || "") + "</b>"; }
+      if (pp && pp.correct) { fb.className = "feedback ok"; fb.innerHTML = "⭕ 정답! <b>+" + pp.points + "점</b>" + (P.survival ? " · 💀 <b>생존!</b>" : " (속도 보너스 " + Math.round(pp.points - 100) + "점) · 내 누적 <b>" + P.myScore + "점</b>"); }
+      else if (pp && pp.choice >= 0) { fb.className = "feedback bad"; fb.innerHTML = "❌ 아쉽다! 정답은 <b>" + (num(rev.correctIndex) + 1) + "번 " + esc((P.question.options || [])[num(rev.correctIndex)] || "") + "</b>" + (P.survival ? " · 💀 탈락" : ""); }
+      else { fb.className = "feedback bad"; fb.innerHTML = "⏰ 시간 초과! 정답은 <b>" + (num(rev.correctIndex) + 1) + "번 " + esc((P.question.options || [])[num(rev.correctIndex)] || "") + "</b>" + (P.survival ? " · 💀 탈락" : ""); }
     }
   }
 
   async function pickOption(i) {
     if (P.phase !== "play" || P.qPhase !== "ask" || P.myChoice >= 0) return;
+    if (P.survival && P.elimRound > 0) return;
     if (now() > P.deadline) { toast("시간이 끝났어요!"); paint(); return; }
     Sound.init(); Sound.pick(); vibrate(20);
     P.myChoice = i;
@@ -431,6 +446,15 @@ h1, h2, h3, p { margin: 0; }
     var myCorrect = me ? num(me.correct) : P.myCorrect;
     score.textContent = myScore + "점";
     var mvp = final.mvp;
+    if (final.survival) {
+      var won = (final.winners || []).indexOf(P.pid) >= 0;
+      em.textContent = won ? "🏆" : "💀";
+      title.textContent = won ? (final.allOut ? "🏆 공동 우승! (전원 탈락)" : (final.winners.length > 1 ? "🏆 공동 우승!" : "🏆 최후의 생존자 우승!")) : ("💀 탈락 · R" + (me && me.elimRound ? me.elimRound : (final.elim && final.elim[P.pid] ? final.elim[P.pid] : "-")) + " 탈락");
+      sub.textContent = "정답 " + myCorrect + "개 · " + myScore + "점" + (won ? " · 💀 끝까지 살아남았어요!" : " · 우승: " + (final.winnerLabel || "-"));
+      chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span><span class="mini-chip">' + esc(P.name) + '</span><span class="mini-chip">💀 서바이벌</span>';
+      Sound[won ? "win" : "wrong"]();
+      return;
+    }
     if (final.mode === "team") {
       var rank = 1; final.teams.forEach(function (t, i) { if (t.id === String(P.team)) rank = i + 1; });
       var won = rank === 1;

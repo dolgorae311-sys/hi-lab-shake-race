@@ -158,17 +158,9 @@ h1, h2, h3, p { margin: 0; }
 .hold-bar { flex: 1; height: .48rem; border-radius: 99px; background: rgba(255,255,255,.09); overflow: hidden; }
 .hold-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffd166, #ff6f9c); transition: width .06s linear; }
 
-/* 스와이프 대체 조작 */
-#swipe-pad { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: flex-end;
-  padding-bottom: 1rem; gap: .2rem; pointer-events: none; }
-#swipe-pad.on { display: flex; }
-#swipe-pad .sw-ico { font-size: 2.2rem; animation: swipeUp 1.4s ease-in-out infinite; }
-@keyframes swipeUp { 0%,100% { transform: translateY(8px); opacity: .5; } 50% { transform: translateY(-10px); opacity: 1; } }
-#swipe-pad .sw-txt { font-size: .82rem; font-weight: 850; color: var(--gold); }
-.swipe-trail { position: absolute; width: 3.5rem; height: 3.5rem; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255,255,255,.35), rgba(255,255,255,0) 70%); opacity: 0; }
-.swipe-trail.on { animation: trailUp .45s ease-out both; }
-@keyframes trailUp { 0% { opacity: .9; transform: translate(-50%, -50%) scale(.7); } 100% { opacity: 0; transform: translate(-50%, -180%) scale(1.3); } }
+/* 마이크 권한 안내 */
+.mic-guide { margin-top:.5rem; padding:.6rem .8rem; border-radius:.85rem; border:1px solid rgba(255,209,102,.42);
+  background:rgba(255,209,102,.1); font-size:.78rem; font-weight:750; line-height:1.5; color:#ffe7b0; text-align:center; }
 
 .finish-overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
   gap: .4rem; text-align: center; padding: 1rem; background: rgba(10,8,20,.82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 5; }
@@ -225,7 +217,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <div id="join-err"></div>
     <button class="btn-big" id="btn-join">🕯️ 촛불 끄기 참가하기</button>
-    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>마이크를 못 써도 위로 스와이프로 참여할 수 있어요!</p>
+    <p class="tiny">진행자가 방을 연 뒤에 들어올 수 있어요.<br>이 게임은 <b>마이크(바람)로만</b> 진행해요. 입장 후 마이크 사용을 허용해 주세요!</p>
   </section>
 
   <!-- 대기 · 센서 권한 -->
@@ -237,7 +229,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="who" id="wait-who"><i></i><span>나</span></div>
     <div class="perm-box" id="perm-box">
       <button class="btn-big" id="btn-mic">🎤 마이크 허용하고 촛불 불기</button>
-      <button class="btn-fallback" id="btn-swipe">👆 위로 스와이프로 촛불 끄기</button>
+      <div class="mic-guide">🎤 이 게임은 <b>바람(마이크)으로만</b> 촛불을 끌 수 있어요.<br>화면에 뜨는 마이크 권한 요청에서 <b>허용</b>을 눌러 주세요.</div>
       <div class="perm-status" id="perm-status"></div>
     </div>
     <div class="chip-line" id="wait-chips"></div>
@@ -276,11 +268,6 @@ h1, h2, h3, p { margin: 0; }
       <div class="wind-wrap" id="wind-wrap">
         <div class="wind"><div class="fill" id="wind-fill"></div></div>
         <div class="hold-row"><span>바람</span><div class="hold-bar"><i id="hold-fill"></i></div><b id="hold-txt">0.0초</b></div>
-      </div>
-
-      <div id="swipe-pad">
-        <div class="sw-ico">👆</div>
-        <div class="sw-txt">촛불 위로 쓱 올리세요!</div>
       </div>
 
       <div class="finish-overlay" id="finish-overlay">
@@ -334,7 +321,7 @@ h1, h2, h3, p { margin: 0; }
     vol: 0, holdMs: 0, out: 0, lastOutAt: 0, blownAnimUntil: 0,
     matchId: -1, theme: "birthday", startAt: 0, remaining: -1, total: 0, myRank: 0,
     rafId: 0, lastF: 0, lastSent: 0, wakeLock: null, cdLast: "",
-    swipe: null, flickUntil: 0, wasBlowing: false
+    flickUntil: 0, wasBlowing: false
   };
   window.CANDLES_PLAY = { state: P };
 
@@ -530,28 +517,20 @@ h1, h2, h3, p { margin: 0; }
     if (P.input === "mic") {
       $("#btn-mic").textContent = "✅ 마이크 준비 완료!";
       $("#btn-mic").disabled = true;
-      $("#btn-swipe").style.display = "none";
       st.className = "perm-status";
       st.textContent = "마이크로 참여합니다. 시작하면 길게 '후~' 불어요!";
       $("#wait-title").textContent = "준비 완료! 🎤";
       $("#wait-msg").innerHTML = "진행자가 시작하면 폰 마이크에 대고 <b>0.8초 이상 길게</b> 불어 주세요.";
-    } else if (P.input === "swipe") {
-      $("#btn-mic").style.display = "none";
-      $("#btn-swipe").textContent = "✅ 스와이프로 참여 준비 완료!";
-      $("#btn-swipe").disabled = true;
-      st.className = "perm-status";
-      st.textContent = "위로 스와이프 모드로 참여합니다. 촛불을 위로 쓱 올리세요!";
-      $("#wait-title").textContent = "준비 완료! 👆";
-      $("#wait-msg").innerHTML = "진행자가 시작하면 촛불을 <b>위로 쓸어 올려</b> 꺼 주세요!";
     } else {
       $("#btn-mic").style.display = "";
       $("#btn-mic").disabled = false;
       $("#btn-mic").textContent = "🎤 마이크 허용하고 촛불 불기";
-      $("#btn-swipe").style.display = "";
-      $("#btn-swipe").disabled = false;
-      $("#btn-swipe").textContent = "👆 위로 스와이프로 촛불 끄기";
-      st.textContent = "";
+      if (st.className.indexOf("warn") >= 0 || st.textContent) {
+        st.className = "perm-status warn";
+        st.textContent = "마이크 권한을 허용해야 촛불을 끌 수 있어요. 다시 눌러 주세요.";
+      } else st.textContent = "";
       $("#wait-title").textContent = "마이크를 켜고 준비하세요";
+      $("#wait-msg").innerHTML = "아래 버튼을 눌러 <b>마이크 사용을 허용</b>해 주세요.<br>이 게임은 바람(마이크)으로만 진행돼요.";
     }
   }
 
@@ -591,12 +570,16 @@ h1, h2, h3, p { margin: 0; }
       P.buf = new Uint8Array(P.analyser.fftSize);
       setInput("mic");
     } catch (e) {
-      P.stream = null; P.analyser = null;
-      toast("마이크를 쓸 수 없어요. 위로 스와이프로 참여할게요!");
-      setInput("swipe");
+      P.stream = null; P.analyser = null; P.input = "";
+      var st2 = $("#perm-status");
+      var why = (e && e.name === "NotAllowedError") ? "마이크 권한이 거부됐어요. 주소창의 🔒/🎤 표시에서 마이크를 '허용'으로 바꾸고 다시 눌러 주세요."
+        : (e && e.name === "NotFoundError") ? "이 기기에서 마이크를 찾지 못했어요. 마이크가 있는 기기인지 확인해 주세요."
+        : "마이크를 켤 수 없어요. 권한을 허용한 뒤 다시 눌러 주세요.";
+      toast("이 게임은 마이크(바람)로만 진행해요. 마이크 권한을 허용해 주세요!", 3200);
+      refreshPermUI();
+      st2.className = "perm-status warn"; st2.textContent = why;
     }
   }
-  function enableSwipe() { Sound.init(); setInput("swipe"); }
 
   /* ---------------- 바람 세기 ---------------- */
   function readVol() {
@@ -650,7 +633,7 @@ h1, h2, h3, p { margin: 0; }
     P.lastSent = t; sending = true;
     try {
       await SR.dbPatch(SR.roomPath(P.room, "live/" + P.pid), {
-        out: P.out, team: P.team, name: P.name, input: P.input || "swipe", at: Math.round(now())
+        out: P.out, team: P.team, name: P.name, input: "mic", at: Math.round(now())
       });
     } catch (e) {}
     sending = false;
@@ -671,11 +654,10 @@ h1, h2, h3, p { margin: 0; }
     st.classList.remove("blown", "flick", "wind");
     $("#hint-big").textContent = "후~ 불어서 촛불을 꺼요!";
     $("#hint-sub").textContent = "0.8초 이상 길게 불어야 꺼져요";
-    $("#wind-wrap").style.display = P.input === "mic" ? "" : "none";
-    $("#swipe-pad").classList.toggle("on", P.input === "swipe");
+    $("#wind-wrap").style.display = "";
     $("#p-msg").innerHTML = P.input === "mic"
       ? "마이크에 대고 <b>길게 후~</b> 불어요! 짧은 '후'는 흔들리기만 해요."
-      : "촛불을 <b>위로 쓱</b> 쓸어 올려 꺼요!";
+      : "🎤 마이크 권한이 필요해요. 마이크를 허용하면 촛불을 끌 수 있어요!";
     requestWakeLock();
     if (P.rafId) cancelAnimationFrame(P.rafId);
     P.lastF = now();
@@ -747,6 +729,7 @@ h1, h2, h3, p { margin: 0; }
     } else {
       $("#wind-fill").style.width = "0%";
       $("#hold-fill").style.width = "0%";
+      $("#p-msg").innerHTML = "🎤 마이크 권한을 허용해 주세요. 마이크로만 촛불을 끌 수 있어요!";
     }
 
     /* 연출 클래스 */
@@ -762,46 +745,6 @@ h1, h2, h3, p { margin: 0; }
       $("#hint-sub").textContent = "0.8초 이상 길게 불어야 꺼져요";
     }
     sendLive(false);
-  }
-
-  /* -------- 스와이프 대체 조작 -------- */
-  function bindSwipe() {
-    var stage = $("#candle-stage");
-    function pt(e) { return { x: (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX), y: (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY) }; }
-    stage.addEventListener("pointerdown", function (e) {
-      if (P.phase !== "play" || P.input !== "swipe") return;
-      P.swipe = { x: e.clientX, y: e.clientY, t: Date.now(), moved: 0 };
-      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
-    });
-    stage.addEventListener("pointermove", function (e) {
-      if (!P.swipe) return;
-      var dy = e.clientY - P.swipe.y;
-      P.swipe.moved = Math.min(P.swipe.moved, dy);
-      if (dy < -24) {
-        P.flickUntil = Date.now() + 160;
-        var tr = document.createElement("div");
-        tr.className = "swipe-trail on";
-        tr.style.left = e.clientX + "px"; tr.style.top = e.clientY + "px";
-        tr.style.position = "fixed"; tr.style.zIndex = "45";
-        document.body.appendChild(tr);
-        setTimeout(function () { if (tr.parentNode) tr.parentNode.removeChild(tr); }, 460);
-      }
-      if (dy < -110) {
-        /* 쓱 올리면 바로 꺼짐 */
-        P.swipe = null;
-        extinguish();
-      }
-    });
-    function endSwipe(e) {
-      if (!P.swipe) return;
-      var s = P.swipe; P.swipe = null;
-      var dy = (e.clientY || s.y) - s.y, dt = Date.now() - s.t;
-      if (dy <= -70 && dt < 1100) extinguish();
-    }
-    stage.addEventListener("pointerup", endSwipe);
-    stage.addEventListener("pointercancel", function () { P.swipe = null; });
-    /* 터치 스크롤 방지 */
-    stage.addEventListener("touchmove", function (e) { if (P.input === "swipe") e.preventDefault(); }, { passive: false });
   }
 
   function applyMeta(m) {
@@ -894,9 +837,6 @@ h1, h2, h3, p { margin: 0; }
     $("#inp-room").addEventListener("keydown", function (e) { if (e.key === "Enter") beginJoin(); });
     $("#btn-sound").addEventListener("click", function () { Sound.init(); Sound.setOn(!P.sound); });
     $("#btn-mic").addEventListener("click", enableMic);
-    $("#btn-swipe").addEventListener("click", enableSwipe);
-
-    bindSwipe();
 
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") {

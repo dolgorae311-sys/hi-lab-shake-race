@@ -1,13 +1,13 @@
 /* ============================================================================
-   HI lab 레크레이션 게임 20종 · 공용 게임 전환 바 (nav.js)
+   HI lab 레크레이션 게임 18종 · 공용 게임 전환 바 (nav.js)
    ----------------------------------------------------------------------------
    사용법
      <script src="nav.js"></script>                     → 아래쪽 작은 독(dock) 형태
      <script src="../nav.js" data-style="bar"></script>  → 위쪽 2줄 컴팩트 바 형태
 
    진행자(노트북) 화면에만 넣습니다. 참가자 휴대폰 화면에는 넣지 않습니다.
-   · 20종이 1280×720 · 1366×768 에서 가로 스크롤·잘림 없이 모두 보이도록
-     위쪽 바는 '10칸 × 2줄' 컴팩트 배치를 씁니다. (세로 높이 약 40px)
+   · 18종이 1280×720 · 1366×768 에서 가로 스크롤·잘림 없이 모두 보이도록
+     위쪽 바는 '9칸 × 2줄' 컴팩트 배치를 씁니다. (세로 높이 약 40px)
      (마우스를 올리면 전체 이름이 title 로 보입니다)
    · 화면이 더 좁으면 라벨을 숨기고 아이콘만 2줄로 보여 줍니다.
    · 경기가 진행 중(body[data-phase="play"] 등)이면 자동으로 숩니다.
@@ -22,7 +22,7 @@
     base = src.replace(/[^\/]*$/, "");           // nav.js 가 있는 폴더 = 사이트 루트
   } catch (e) {}
   if (!base) {
-    base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\/|\/dart\/|\/telepathy\/|\/minority\/|\/quiz\/|\/bomb\/|\/rocket-shout\/|\/candles\/|\/tray\/|\/mugunghwa\/|\/dalgona\/|\/nunchi\/|\/synchro\/|\/quiz-derby\/|\/yut\//.test(location.pathname) ? "../" : "";
+    base = /\/stopwatch\/|\/tug-of-war\/|\/balloon\/|\/territory\/|\/pinata\/|\/dart\/|\/telepathy\/|\/minority\/|\/quiz\/|\/bomb\/|\/rocket-shout\/|\/candles\/|\/tray\/|\/mugunghwa\/|\/dalgona\/|\/synchro\/|\/quiz-derby\//.test(location.pathname) ? "../" : "";
   }
 
   var style = (script && script.getAttribute("data-style")) || "dock";
@@ -45,10 +45,8 @@
     { key: "tray", ico: "🍽️", label: "쟁반배달", full: "쟁반 배달 레이스 (시즌2)", href: base + "tray/", match: /\/tray\/$/ },
     { key: "mugunghwa", ico: "🌺", label: "무궁화", full: "무궁화 꽃이 피었습니다 (시즌2)", href: base + "mugunghwa/", match: /\/mugunghwa\/$/ },
     { key: "dalgona", ico: "🍭", label: "달고나", full: "달고나 뽑기 (시즌2)", href: base + "dalgona/", match: /\/dalgona\/$/ },
-    { key: "nunchi", ico: "🫣", label: "눈치게임", full: "디지털 눈치게임 (시즌2)", href: base + "nunchi/", match: /\/nunchi\/$/ },
     { key: "synchro", ico: "⚡", label: "싱크로탭", full: "싱크로 탭 (시즌2)", href: base + "synchro/", match: /\/synchro\/$/ },
-    { key: "quiz-derby", ico: "🏇", label: "퀴즈경마", full: "퀴즈 경마 (시즌2)", href: base + "quiz-derby/", match: /\/quiz-derby\/$/ },
-    { key: "yut", ico: "🪵", label: "윷놀이", full: "폰 윷놀이 (시즌2)", href: base + "yut/", match: /\/yut\/$/ }
+    { key: "quiz-derby", ico: "🏇", label: "퀴즈경마", full: "퀴즈 경마 (시즌2)", href: base + "quiz-derby/", match: /\/quiz-derby\/$/ }
   ];
 
   var current = "race";
@@ -84,9 +82,9 @@
       "max-width:calc(100vw - 10px);overflow-x:auto;overflow-y:hidden;",
       "scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;flex-wrap:nowrap}",
       ".sr-nav::-webkit-scrollbar{display:none}",
-      /* 위쪽 바: 10칸 × 2줄 컴팩트 (높이 약 40px, 1280px 에서 잘림·스크롤 없음) */
+      /* 위쪽 바: 9칸 × 2줄 컴팩트 (높이 약 40px, 1280px 에서 잘림·스크롤 없음) */
       ".sr-nav-bar{top:5px;left:50%;transform:translateX(-50%);display:grid;",
-      "grid-template-columns:repeat(10,minmax(0,1fr));gap:1px 2px;width:min(1264px,calc(100vw - 12px));",
+      "grid-template-columns:repeat(9,minmax(0,1fr));gap:1px 2px;width:min(1264px,calc(100vw - 12px));",
       "max-width:none;padding:2px 5px;border-radius:14px;overflow:hidden;flex-wrap:nowrap;align-items:stretch}",
       ".sr-nav-bar .sr-nav-item{display:inline-flex;align-items:center;justify-content:center;gap:.2em;text-decoration:none;",
       "min-width:0;padding:1px 2px;border-radius:999px;font-size:9.5px;font-weight:750;line-height:1.2;color:#b6aac4;",

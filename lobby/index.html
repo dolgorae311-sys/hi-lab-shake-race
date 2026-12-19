@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0a1a">
-<title>HI lab 레크레이션 게임 20종 · 로비</title>
+<title>HI lab 레크레이션 게임 18종 · 로비</title>
 <style>
 /* ==========================================================================
-   HI lab 레크레이션 게임 20종 — 로비 (lobby/index.html)
+   HI lab 레크레이션 게임 18종 — 로비 (lobby/index.html)
    전체 · 폰 센서 · 생존형 · 팀빌딩 · 시즌2 카테고리 탭으로 골라 보는 카드 목록
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
@@ -84,7 +84,7 @@ h1.title b { color: #ffb020; }
 @media (max-width: 960px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1.title { font-size: 1.5rem; } }
 @media (max-width: 460px) { .grid { grid-template-columns: 1fr; } }
-/* 1280×720 — 한 화면에 20종이 모두 보이도록 */
+/* 1280×720 — 한 화면에 18종이 모두 보이도록 */
 @media (min-width: 1000px) and (max-height: 760px) {
   .wrap { padding-top: 10px; padding-bottom: 8px; gap: 6px; }
   h1.title { font-size: 1.55rem; }
@@ -103,8 +103,8 @@ h1.title b { color: #ffb020; }
   <header class="top">
     <div>
       <div class="brandmark">HI lab <span>· RECREATION GAMES LOBBY</span></div>
-      <h1 class="title">미니게임 <b>20종</b> 로비 🎪</h1>
-      <p class="sub">QR 하나로 <b>20종을 이어서</b> — 카드를 누르면 진행 화면이 열려요. <b>🔒 진행 화면은 강사 비밀번호</b>로 잠겨 있고, 참가자는 QR로 바로 입장!</p>
+      <h1 class="title">미니게임 <b>18종</b> 로비 🎪</h1>
+      <p class="sub">QR 하나로 <b>18종을 이어서</b> — 카드를 누르면 진행 화면이 열려요. <b>🔒 진행 화면은 강사 비밀번호</b>로 잠겨 있고, 참가자는 QR로 바로 입장!</p>
     </div>
     <div class="top-links">
       <a class="mini-link primary" href="../">🏁 흔들흔들 레이스 바로 열기</a>
@@ -118,7 +118,7 @@ h1.title b { color: #ffb020; }
     <button type="button" class="tab" data-cat="survival">💀 생존형 <i>5</i></button>
     <button type="button" class="tab" data-cat="team">🤝 팀빌딩 <i>14</i></button>
     <button type="button" class="tab" data-cat="season2">✨ 시즌2 <i>13</i></button>
-    <span class="tab-count" id="tab-count">20종 표시 중</span>
+    <span class="tab-count" id="tab-count">18종 표시 중</span>
   </nav>
 
   <main class="grid" id="grid" aria-live="polite"></main>
@@ -150,10 +150,8 @@ h1.title b { color: #ffb020; }
     { key: "tray", emoji: "🍽️", title: "쟁반 배달 레이스", hook: "폰을 기울여 물컵을 쏟지 않고 배달!", href: "../tray/", color: "#7fd6ff", cats: ["sensor", "team"], s2: true },
     { key: "mugunghwa", emoji: "🌺", title: "무궁화 꽃이 피었습니다", hook: "초록일 때만 흔들어 전진, 빨강이면 멈춰!", href: "../mugunghwa/", color: "#ff5f8f", cats: ["sensor", "survival"], s2: true },
     { key: "dalgona", emoji: "🍭", title: "달고나 뽑기", hook: "손가락으로 긁어 깨뜨리지 않고 모양 뽑기!", href: "../dalgona/", color: "#e8a33d", cats: ["survival"], s2: true },
-    { key: "nunchi", emoji: "🫣", title: "디지털 눈치게임", hook: "1부터 순서대로 — 동시에 누르면 함께 탈락!", href: "../nunchi/", color: "#9b8cff", cats: ["survival"], s2: true },
     { key: "synchro", emoji: "⚡", title: "싱크로 탭", hook: "말 없이 같은 순간에 탭! 0.1초면 PERFECT SYNC!", href: "../synchro/", color: "#a78bfa", cats: ["team"], s2: true },
-    { key: "quiz-derby", emoji: "🏇", title: "퀴즈 경마", hook: "정답률 + 속도 보너스만큼 말이 달린다!", href: "../quiz-derby/", color: "#ffb020", cats: ["team"], s2: true },
-    { key: "yut", emoji: "🪵", title: "폰 윷놀이", hook: "폰을 휘둘러 윷을 던지고, 먼저 다 들여보내면 우승!", href: "../yut/", color: "#ff5e5b", cats: ["sensor", "team"], s2: true }
+    { key: "quiz-derby", emoji: "🏇", title: "퀴즈 경마", hook: "정답률 + 속도 보너스만큼 말이 달린다!", href: "../quiz-derby/", color: "#ffb020", cats: ["team"], s2: true }
   ];
 
   var grid = document.getElementById("grid");

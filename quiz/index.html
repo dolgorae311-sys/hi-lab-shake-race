@@ -375,6 +375,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div class="card">
         <h2><b>1</b> 진행 방식</h2>
         <div id="hilab-team"></div>
+        <div class="row-line" id="survival-row" style="display:none">
+          <span class="lbl">개인전 규칙</span>
+          <button class="chip-btn on" data-survival="0">⚡ 스피드 퀴즈</button>
+          <button class="chip-btn" data-survival="1">💀 서바이벌 (오답·미응답 탈락)</button>
+        </div>
+        <p class="note" id="survival-note" style="display:none">서바이벌 — 오답하거나 시간 안에 답하지 못하면 <b>탈락</b>! <b>끝까지 살아남은 사람이 1등</b>입니다. (전원 동시 탈락 시 직전 라운드 생존자 공동 우승)</p>
         <p class="note" id="mode-note">팀전 — 조원 점수를 합친 뒤 <b>참여 인원 1인당 평균 점수</b>로 순위를 냅니다.</p>
       </div>
 
@@ -682,7 +688,30 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     { c: "sense", q: "빨간색과 파란색을 섞으면?", ch: ["초록색", "노란색", "보라색", "주황색"], a: 2, ex: "빨강 + 파랑 = 보라색!" },
     { c: "sense", q: "'여든'은 몇 살일까요?", ch: ["60살", "70살", "80살", "90살"], a: 2, ex: "여든은 80살! '세 살 버릇 여든까지'라는 말이 있죠." },
     { c: "sense", q: "동전을 세 번 던져 모두 앞면이 나왔다. 네 번째는?", ch: ["앞면이 더 잘 나온다", "뒷면이 더 잘 나온다", "반반이다", "뒷면만 나온다"], a: 2, ex: "동전은 기억이 없어요! 매번 반반입니다." },
-    { c: "sense", q: "다음 중 몸의 '발'이 아닌 것은?", ch: ["발목", "발바닥", "발음", "발가락"], a: 2, ex: "'발음'의 발은 소리를 낸다는 뜻이에요!" }
+    { c: "sense", q: "다음 중 몸의 '발'이 아닌 것은?", ch: ["발목", "발바닥", "발음", "발가락"], a: 2, ex: "'발음'의 발은 소리를 낸다는 뜻이에요!" },
+
+    /* ---------------- 난이도 중·상 추가 (과학·역사·상식·넌센스) ---------------- */
+    { c: "common", d: "중", q: "세계 4대 문명 중 황허강 유역에서 생겨난 문명은?", ch: ["이집트 문명", "메소포타미아 문명", "중국 문명", "인더스 문명"], a: 2, ex: "황허(황하)강 유역에서 중국 문명이 태어났어요." },
+    { c: "common", d: "상", q: "고려를 세운 인물은?", ch: ["왕건", "이성계", "견훤", "궁예"], a: 0, ex: "918년 왕건이 고려를 세웠습니다." },
+    { c: "common", d: "중", q: "임진왜란 때 거북선을 이끌고 싸운 장군은?", ch: ["강감찬", "이순신", "을지문덕", "김유신"], a: 1, ex: "충무공 이순신 장군이 거북선을 이끌었습니다." },
+    { c: "common", d: "상", q: "지구에서 가장 가까운 행성은?", ch: ["수성", "금성", "화성", "목성"], a: 1, ex: "금성이 약 0.28AU(약 4천만 km)로 가장 가까워요." },
+    { c: "common", d: "중", q: "식물이 광합성에서 흡수하는 기체는?", ch: ["산소", "질소", "이산화탄소", "수소"], a: 2, ex: "이산화탄소를 흡수하고 산소를 내보냅니다." },
+    { c: "common", d: "상", q: "다음 중 세포에 핵이 없는 생물은?", ch: ["버섯", "대장균", "효모", "고사리"], a: 1, ex: "세균(대장균)은 핵이 없는 원핵생물이에요." },
+    { c: "common", d: "중", q: "우리나라 최초의 한글 전용 신문은?", ch: ["독립신문", "한성순보", "대한매일신보", "조선일보"], a: 0, ex: "1896년 창간된 독립신문은 한글 전용 신문이었어요." },
+    { c: "common", d: "상", q: "수원 화성은 어느 왕 때 지었을까요?", ch: ["태종", "세종", "정조", "영조"], a: 2, ex: "정조가 아버지 사도세자를 기리며 수원 화성을 지었습니다." },
+    { c: "common", d: "중", q: "지구의 자전축이 기울어져 생기는 현상은?", ch: ["밤과 낮", "계절의 변화", "조수 간만", "일식"], a: 1, ex: "자전축이 약 23.5° 기울어져 계절이 생깁니다." },
+    { c: "common", d: "중", q: "세계에서 가장 긴 강은?", ch: ["아마존강", "나일강", "미시시피강", "양쯔강"], a: 1, ex: "나일강(약 6,650km)이 가장 긴 강으로 알려져 있어요." },
+    { c: "common", d: "상", q: "다음 중 피타고라스 정리가 성립하는 삼각형은?", ch: ["모든 삼각형", "이등변삼각형", "직각삼각형", "정삼각형"], a: 2, ex: "직각삼각형에서 빗변² = 다른 두 변²의 합!" },
+    { c: "common", d: "중", q: "1886년에 자동차를 처음 만든 사람은?", ch: ["칼 벤츠", "헨리 포드", "에디슨", "라이트 형제"], a: 0, ex: "칼 벤츠가 1886년 최초의 휘발유 자동차를 만들었어요." },
+    { c: "sense", d: "상", q: "1kg의 깃털과 1kg의 쇠, 더 무거운 것은?", ch: ["깃털", "쇠", "같다", "알 수 없다"], a: 2, ex: "둘 다 1kg! 무게는 같습니다." },
+    { c: "sense", d: "중", q: "시계의 시침은 1시간에 몇 도 움직일까요?", ch: ["15도", "30도", "60도", "90도"], a: 1, ex: "한 바퀴 360°를 12시간에 나누면 1시간에 30°!" },
+    { c: "sense", d: "중", q: "1부터 10까지 모두 더하면?", ch: ["45", "50", "55", "60"], a: 2, ex: "(1+10)×10÷2 = 55!" },
+    { c: "sense", d: "중", q: "'CT' 촬영의 뜻으로 맞는 것은?", ch: ["Computer Tomography", "Computed Tomography", "Central Therapy", "Cell Test"], a: 1, ex: "Computed Tomography(컴퓨터 단층촬영)의 약자예요." },
+    { c: "sense", d: "상", q: "거울에 비친 모습이 좌우가 바뀐 것처럼 보이는 이유는?", ch: ["거울이 좌우를 바꿔서", "앞뒤가 바뀌어 비치기 때문에", "눈이 착각해서", "빛이 꺾여서"], a: 1, ex: "거울은 앞뒤를 바꾸고, 우리가 그걸 좌우가 바뀐 것처럼 느끼는 거예요." },
+    { c: "sense", d: "중", q: "‘세 살 버릇 여든까지’에서 ‘여든’은 몇 살일까요?", ch: ["60살", "70살", "80살", "90살"], a: 2, ex: "여든은 80살을 뜻해요." },
+    { c: "choseong", d: "상", h: "ㅎㅇㅅ", q: "초성 'ㅎㅇㅅ' — 태양에서 가장 먼 행성은?", ch: ["해왕성", "화성", "혜성", "항성"], a: 0, ex: "해(ㅎ)·왕(ㅇ)·성(ㅅ) — 해왕성이 태양에서 가장 먼 행성이에요." },
+    { c: "choseong", d: "중", h: "ㅅㅌㅈㅍㄹ", q: "초성 'ㅅㅌㅈㅍㄹ' — 《어린 왕자》를 쓴 프랑스 작가는?", ch: ["생텍쥐페리", "셰익스피어", "스필버그", "쇼펜하우어"], a: 0, ex: "생(ㅅ)·텍(ㅌ)·쥐(ㅈ)·페(ㅍ)·리(ㄹ) — 《어린 왕자》의 작가는 생텍쥐페리!" },
+    { c: "choseong", d: "중", h: "ㅇㄱㅇㅅ", q: "초성 'ㅇㄱㅇㅅ' — 우주에서 지구 둘레를 도는 물체는?", ch: ["인공위성", "우주정거장", "망원경", "탐사선"], a: 0, ex: "인(ㅇ)·공(ㄱ)·위(ㅇ)·성(ㅅ) — 인공위성!" }
   ];
 
   function poolFor(cat) {
@@ -700,7 +729,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     roomAnswers: {}, demoAnswers: {},
     indScore: {}, indCorrect: {}, indPlayed: {},
     history: [], reveal: null, revealTimers: [],
-    botSkill: {}
+    botSkill: {},
+    survival: false, alive: {}, elim: {}, survWinners: [], survDone: false, survAllOut: false
   };
   window.QUIZ_HOST = { state: S };
 
@@ -851,13 +881,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $$("[data-dur]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-dur")) === S.duration); });
     var pc = poolCount(S.cat);
     var cat = CATS[S.cat] || CATS.all;
+    $$("[data-survival]").forEach(function (b) { b.classList.toggle("on", (b.getAttribute("data-survival") === "1") === !!S.survival); });
+    var svRow = $("#survival-row"); if (svRow) svRow.style.display = S.mode === "solo" ? "" : "none";
+    var svNote = $("#survival-note"); if (svNote) svNote.style.display = (S.mode === "solo" && S.survival) ? "" : "none";
     $("#mode-note").innerHTML = S.mode === "team"
       ? "팀전 — 조원 점수를 합친 뒤 <b>참여 인원 1인당 평균 점수</b>로 순위를 냅니다."
-      : "개인전 — 조 없이 개인 점수로 순위를 내고, 결과 화면에 <b>개인 퀴즈왕 MVP</b>를 뽑습니다.";
+      : (S.survival
+        ? "개인전 <b>💀 서바이벌</b> — 매 문제 오답·미응답자는 <b>탈락</b>, 끝까지 살아남은 사람이 1등! (전원 동시 탈락 시 직전 라운드 생존자 공동 우승)"
+        : "개인전 — 조 없이 개인 점수로 순위를 내고, 결과 화면에 <b>개인 퀴즈왕 MVP</b>를 뽑습니다.");
     var effective = Math.min(S.count, pc);
+    var dMed = QUESTIONS.filter(function (x) { return x.d === "중" || x.d === "상"; }).length;
     $("#opt-note").innerHTML = "이번 판: <b>" + cat.ico + " " + cat.label + " · " + effective + "문제 · " + S.duration + "초</b> · " +
-      (pc < S.count ? "이 카테고리는 " + pc + "문항이라 <b>" + pc + "문제</b>로 진행해요 · " : "") + "총 <b>" + QUESTIONS.length + "문항</b> 내장";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + cat.label + " " + effective + "문제";
+      (pc < S.count ? "이 카테고리는 " + pc + "문항이라 <b>" + pc + "문제</b>로 진행해요 · " : "") + "총 <b>" + QUESTIONS.length + "문항</b> 내장 (중·상 난이도 <b>" + dMed + "문항</b>)";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + cat.label + " " + effective + "문제" + (S.mode === "solo" && S.survival ? " · 💀서바이벌" : "");
     if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
     var qq = QUESTIONS[0];
     $("#mq-hint").style.display = qq.h ? "" : "none";
@@ -931,7 +967,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     try {
       await SR.dbPut(SR.roomPath(S.room, "meta"), {
         game: "quiz", phase: "lobby", mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, count: S.count, cat: S.cat, duration: S.duration, matchId: 0, createdAt: Date.now()
+        teamCount: S.teamCount, count: S.count, cat: S.cat, duration: S.duration, matchId: 0,
+        survival: !!(S.mode === "solo" && S.survival), createdAt: Date.now()
       });
       await SR.dbDelete(SR.roomPath(S.room, "players")).catch(function () {});
       await SR.dbDelete(SR.roomPath(S.room, "answers")).catch(function () {});
@@ -1048,9 +1085,15 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
   function publicReveal(rev) {
     var q = QUESTIONS[rev.qIndex];
-    return { roundId: rev.roundId, round: rev.round, qIndex: rev.qIndex, answer: q.a, explain: q.ex,
+    var out = { roundId: rev.roundId, round: rev.round, qIndex: rev.qIndex, answer: q.a, explain: q.ex,
       counts: rev.counts.slice(), total: rev.total, correctCount: rev.correctCount,
-      fastest: rev.fastest ? { name: rev.fastest.name, ms: rev.fastest.ms } : null };
+      fastest: rev.fastest ? { name: rev.fastest.name, ms: rev.fastest.ms } : null,
+      survival: !!rev.survival };
+    if (rev.survival) {
+      out.survOut = rev.survival.out.slice(); out.survAfter = rev.survival.after.slice();
+      out.survDone = !!S.survDone; out.survWinners = (S.survWinners || []).slice(); out.survAllOut = !!S.survAllOut;
+    }
+    return out;
   }
   function applyReveal(rev) {
     Object.keys(rev.entries).forEach(function (pid) {
@@ -1066,7 +1109,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     Object.keys(S.players).forEach(function (pid) {
       out[pid] = {
         score: num(S.indScore[pid]), correct: num(S.indCorrect[pid]), played: num(S.indPlayed[pid]),
-        last: rev && rev.entries[pid] ? rev.entries[pid].pts : 0
+        last: rev && rev.entries[pid] ? rev.entries[pid].pts : 0,
+        alive: S.alive[pid] !== false, elim: num(S.elim[pid]) || 0
       };
     });
     SR.dbPut(SR.roomPath(S.room, "scores"), out).catch(function () {});
@@ -1112,13 +1156,20 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           '<span class="bar"><i style="width:' + Math.round(r.avg / top * 100) + '%"></i></span></div>';
       }).join("");
     } else {
-      $("#scores-title").textContent = "개인 순위 · 점수";
+      $("#scores-title").textContent = S.survival ? "💀 생존 현황 · 점수" : "개인 순위 · 점수";
       var list = indRank();
+      if (S.survival) {
+        list.sort(function (a, b) { var ad = S.alive[a.key] === false, bd = S.alive[b.key] === false; if (ad !== bd) return ad ? 1 : -1; return b.score - a.score || a.name.localeCompare(b.name, "ko"); });
+      }
       var topP = Math.max(1, list[0] ? list[0].score : 1);
       box.innerHTML = list.map(function (r, idx) {
-        return '<div class="sc-row" style="--tc:' + r.color + '">' +
+        var dead = S.survival && S.alive[r.key] === false;
+        var won = S.survival && S.survWinners && S.survWinners.indexOf(r.key) >= 0 && S.survDone;
+        return '<div class="sc-row" style="--tc:' + r.color + (dead ? ';opacity:.45' : '') + '">' +
           '<span class="sc-dot"></span>' +
-          '<span class="sc-name">' + (idx + 1) + '. ' + SR.esc(r.name) + '<span class="sc-sub">정답 ' + r.correct + ' / ' + r.played + '</span></span>' +
+          '<span class="sc-name">' + (idx + 1) + '. ' + SR.esc(r.name) + '<span class="sc-sub">' +
+          (S.survival ? (won ? "🏆 우승!" : (dead ? "💀 R" + (S.elim[r.key] || "-") + " 탈락" : "💀 생존")) + " · " : "") +
+          '정답 ' + r.correct + ' / ' + r.played + '</span></span>' +
           '<span class="sc-val">' + r.score + '점</span>' +
           '<span class="bar"><i style="width:' + Math.round(r.score / topP * 100) + '%"></i></span></div>';
       }).join("") || '<div class="round-note">참가자를 기다리는 중…</div>';
@@ -1129,7 +1180,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var q = S.q;
     var cat = CATS[q.c] || CATS.all;
     $("#play-title").innerHTML = "문제 " + S.round + " / " + S.totalRounds + ' <span style="font-size:.62em;font-weight:750;color:var(--dim)">— 빠를수록 높은 점수!</span>';
-    $("#q-tag").textContent = "문제 " + S.round + " · " + cat.ico + " " + cat.label;
+    $("#q-tag").textContent = "문제 " + S.round + " · " + cat.ico + " " + cat.label + " · 난이도 " + (q.d || "쉬움");
     $("#q-hint").style.display = q.h ? "" : "none";
     $("#q-hint").textContent = q.h || "";
     $("#q-text").textContent = q.q;
@@ -1145,7 +1196,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     ex.innerHTML = "보기를 누르면 바로 제출! <b>빠를수록 속도 보너스</b>가 커져요 ⚡";
     $("#ans-count").textContent = "0";
     $("#p-count").textContent = String(Object.keys(S.players).length);
-    $("#round-note").innerHTML = "제한시간 안에 정답을 고르세요! 정답 = <b>100점 + 속도 보너스</b>";
+    $("#round-note").innerHTML = S.survival
+      ? "💀 <b>서바벌</b> — 오답·미응답은 탈락! 생존 <b>" + Object.keys(S.players).filter(function (pid) { return S.alive[pid] !== false; }).length + "명</b> · 제한시간 안에 정답을 고르세요!"
+      : "제한시간 안에 정답을 고르세요! 정답 = <b>100점 + 속도 보너스</b>";
     $("#btn-next-round").style.display = "none";
     renderScores();
     updateTimerUI();
@@ -1185,6 +1238,22 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var ans = currentAnswers();
     var rev = computeReveal(S.roundId, ans, S.qIndex);
     applyReveal(rev);
+    /* 개인전 서바이벌: 오답·미응답 탈락 */
+    if (S.mode === "solo" && S.survival) {
+      var before = Object.keys(S.players).filter(function (pid) { return S.alive[pid] !== false; });
+      var after = before.filter(function (pid) { return rev.entries[pid] && rev.entries[pid].correct; });
+      var outNow = before.filter(function (pid) { return after.indexOf(pid) < 0; });
+      outNow.forEach(function (pid) { S.alive[pid] = false; S.elim[pid] = S.round; });
+      rev.survival = { before: before.slice(), after: after.slice(), out: outNow.slice() };
+      if (after.length === 0) {
+        /* 전원 동시 탈락 → 직전 라운드 생존자(이번 라운드 시작 시 생존자) 공동 우승 */
+        S.survWinners = before.slice(); S.survAllOut = true; S.survDone = true;
+      } else if (after.length === 1) {
+        S.survWinners = after.slice(); S.survDone = true;
+      } else if (S.round >= S.totalRounds) {
+        S.survWinners = after.slice(); S.survDone = true;    /* 마지막 문제까지 둘 이상 생존 → 공동 우승 */
+      }
+    }
     S.reveal = rev;
     S.history.push(rev);
     renderReveal(rev);
@@ -1222,15 +1291,29 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       '<span style="margin-left:auto;font-size:.74rem;color:var(--dim)">정답 ' + rev.correctCount + " / " + total + "명</span>";
     $("#round-note").innerHTML = "정답 <b>" + LETTERS[q.a] + "</b> · 정답자 <b>" + rev.correctCount + "명</b> / 응답 " + total + "명" +
       (rev.fastest ? " · ⚡ " + SR.esc(rev.fastest.name) + " " + (rev.fastest.ms / 1000).toFixed(1) + "초" : "");
+    if (S.survival && rev.survival) {
+      var sv = rev.survival;
+      var svTxt;
+      if (S.survDone) {
+        if (S.survAllOut) svTxt = "💀 <b>전원 탈락!</b> 직전 라운드 생존자 <b>" + S.survWinners.length + "명 공동 우승</b> — " + S.survWinners.map(playerName).join(", ");
+        else if (S.survWinners.length === 1) svTxt = "🏆 <b>최후의 생존자 " + SR.esc(playerName(S.survWinners[0])) + " 우승!</b>";
+        else svTxt = "🏆 <b>" + S.survWinners.length + "명 공동 우승!</b> — " + S.survWinners.map(playerName).join(", ");
+      } else {
+        svTxt = "💀 <b>" + sv.out.length + "명 탈락</b>" + (sv.out.length ? " (" + sv.out.map(playerName).slice(0, 6).join(", ") + (sv.out.length > 6 ? " 외" : "") + ")" : "") + " · <b>생존 " + sv.after.length + "명</b>";
+      }
+      $("#round-note").innerHTML += "<br>" + svTxt;
+    }
     var btn = $("#btn-next-round");
     btn.style.display = "";
-    btn.textContent = S.round < S.totalRounds ? "▶ 다음 문제 (" + (S.round + 1) + "/" + S.totalRounds + ")" : "🏆 최종 결과 보기";
+    var sd = S.survival ? (S.survDone || S.round >= S.totalRounds) : (S.round >= S.totalRounds);
+    btn.textContent = sd ? "🏆 최종 결과 보기" : "▶ 다음 문제 (" + (S.round + 1) + "/" + S.totalRounds + ")";
     renderScores();
   }
 
   function nextRound() {
     if (S.phase !== "play") return;
     if (!S.closed) { finishRound(); return; }
+    if (S.survival && S.survDone) { finishMatch(); return; }
     if (S.round >= S.totalRounds) { finishMatch(); return; }
     beginRound();
   }
@@ -1274,7 +1357,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       SR.dbPatch(SR.roomPath(S.room, "meta"), {
         phase: "round", matchId: S.matchId, round: S.round, totalRounds: S.totalRounds,
         roundId: S.roundId, qIndex: S.qIndex,
-        q: { q: S.q.q, ch: S.q.ch.slice(), c: S.q.c, h: S.q.h || "" },
+        q: { q: S.q.q, ch: S.q.ch.slice(), c: S.q.c, h: S.q.h || "", d: S.q.d || "쉬움" },
         startAt: Math.round(S.startAt), endAt: Math.round(S.endAt), duration: S.duration,
         mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount, reveal: null
       }).catch(function (e) { showErr(SR.errorText(e)); });
@@ -1292,12 +1375,16 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var mid = S.matchId;
     resetMatchState();
     S.matchId = mid;
+    S.survival = S.mode === "solo" && !!S.survival;
+    S.alive = {}; S.elim = {}; S.survWinners = []; S.survDone = false; S.survAllOut = false;
+    if (S.survival) Object.keys(S.players).forEach(function (pid) { S.alive[pid] = true; });
     if (!S.live) S.offset = 0;
     go("play"); S.phase = "play";
     if (S.live) {
       SR.dbPatch(SR.roomPath(S.room, "meta"), {
         phase: "play", matchId: S.matchId, mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, count: S.count, cat: S.cat, duration: S.duration, reveal: null
+        teamCount: S.teamCount, count: S.count, cat: S.cat, duration: S.duration, reveal: null,
+        survival: !!S.survival, alive: S.alive, elim: S.elim
       }).catch(function () {});
     }
     startPoll();
@@ -1352,7 +1439,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#qr-url").textContent = "";
     $("#lobby-hint").textContent = "데모 모드 · 가상 참가자 " + n + "명이 들어와 있어요.";
     var cat = CATS[S.cat] || CATS.all;
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + cat.label + " " + Math.min(S.count, poolCount(S.cat)) + "문제";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + cat.label + " " + Math.min(S.count, poolCount(S.cat)) + "문제" + (S.mode === "solo" && S.survival ? " · 💀서바이벌" : "");
     rosterKey = ""; renderRoster(S.list); bumpJoin(n);
     $("#btn-start").textContent = "⚡ 퀴즈 시작 (" + n + "명)";
     $("#btn-start").disabled = false;
@@ -1399,7 +1486,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       playersOut[pid] = { name: playerName(pid), team: num(S.players[pid].team), score: num(S.indScore[pid]),
         correct: num(S.indCorrect[pid]), played: num(S.indPlayed[pid]) };
     });
-    var final = { mode: S.mode, rounds: S.history.length, players: playersOut };
+    var final = { mode: S.mode, rounds: S.history.length, players: playersOut,
+      survival: !!(S.mode === "solo" && S.survival), winners: (S.survWinners || []).slice(), allOut: !!S.survAllOut,
+      elim: Object.assign({}, S.elim), alive: Object.assign({}, S.alive) };
     var mvpRow = indRank()[0];
     final.mvp = mvpRow ? { name: mvpRow.name, score: mvpRow.score, correct: mvpRow.correct } : null;
     if (S.mode === "team") {
@@ -1407,6 +1496,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         return { i: r.key, name: r.name, total: r.total, avg: Math.round(r.avg * 10) / 10, participants: r.participants, members: r.members, correct: r.correct };
       });
       final.top = final.teams[0] ? { name: final.teams[0].name, avg: final.teams[0].avg, total: final.teams[0].total } : null;
+    } else if (S.survival) {
+      var wset = {}; (S.survWinners || []).forEach(function (pid) { wset[pid] = 1; });
+      var rows2 = indRank().map(function (r) { r.won = !!wset[r.key]; r.alive = S.alive[r.key] !== false; r.elimRound = num(S.elim[r.key]) || 0; return r; });
+      rows2.sort(function (a, b) { return (b.won ? 1 : 0) - (a.won ? 1 : 0) || (a.elimRound || 99) - (b.elimRound || 99) || b.score - a.score || a.name.localeCompare(b.name, "ko"); });
+      final.ranking = rows2.slice(0, 60).map(function (r) { return { pid: r.key, name: r.name, score: r.score, correct: r.correct, played: r.played, won: r.won, elimRound: r.elimRound }; });
+      final.winners = (S.survWinners || []).slice();
+      final.top = final.winners.length ? (function () { var w = rows2.filter(function (r) { return r.won; })[0]; return w ? { name: w.name, score: w.score, correct: w.correct } : null; })() : null;
     } else {
       var rows = indRank();
       final.ranking = rows.slice(0, 60).map(function (r) { return { pid: r.key, name: r.name, score: r.score, correct: r.correct, played: r.played }; });
@@ -1424,20 +1520,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (S.mode === "team") {
       title = "조별 기록 · 1인당 평균 점수 순";
       rows = teamRank().map(function (r) { return Object.assign({ isTeam: true, score: r.total, avg: r.avg, hits: r.correct, played: r.participants }, r); });
+    } else if (S.survival) {
+      var wset = {}; (S.survWinners || []).forEach(function (pid) { wset[pid] = 1; });
+      title = "💀 서바이벌 생존 기록 · 우승자 먼저";
+      rows = indRank().map(function (r) { return Object.assign({ isTeam: false, avg: 0, won: !!wset[r.key], elimRound: num(S.elim[r.key]) || 0, alive: S.alive[r.key] !== false }, r); });
+      rows.sort(function (a, b) { return (b.won ? 1 : 0) - (a.won ? 1 : 0) || (a.elimRound || 99) - (b.elimRound || 99) || b.score - a.score || a.name.localeCompare(b.name, "ko"); });
     } else {
       title = "개인 기록 · 점수 순";
       rows = indRank().map(function (r) { return Object.assign({ isTeam: false, avg: 0 }, r); });
     }
     if (!rows.length) rows = [{ name: "-", score: 0, avg: 0, total: 0, hits: 0, played: 0, isTeam: S.mode === "team", color: "#7f758c", key: null, members: 0, participants: 0 }];
-    $("#result-title").textContent = "초성·상식 스피드 퀴즈 결과 — " + (S.mode === "team" ? "조별 대결" : "개인전");
+    $("#result-title").textContent = "초성·상식 스피드 퀴즈 결과 — " + (S.mode === "team" ? "조별 대결" : (S.survival ? "개인전 💀 서바이벌" : "개인전"));
     $("#board-title").textContent = title;
 
     podium.innerHTML = rows.slice(0, 4).map(function (r, i) {
       var cls = i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : "p4";
       var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🎊";
-      var hitsTxt = r.isTeam ? "1인당 평균 " + fmt1(r.avg) + "점" : r.score + "점";
+      var hitsTxt = r.isTeam ? "1인당 평균 " + fmt1(r.avg) + "점" : (S.survival ? (r.won ? "🏆 우승!" : "💀 R" + (r.elimRound || "-") + " 탈락") : r.score + "점");
       var subTxt = r.isTeam ? '<div class="pod-sub">총 ' + r.total + "점 · 참여 " + r.participants + "명</div>"
-                            : '<div class="pod-sub">정답 ' + r.correct + " / " + r.played + "</div>";
+                            : '<div class="pod-sub">' + (S.survival ? r.score + "점 · " : "") + "정답 " + r.correct + " / " + r.played + "</div>";
       return '<div class="pod ' + cls + '" style="--tc:' + r.color + '"><div class="who">' + SR.esc(r.name) + '</div>' +
         '<div class="hits">' + hitsTxt + '</div>' + subTxt + '<div class="col">' + medal + '</div></div>';
     }).join("");
@@ -1445,6 +1546,11 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var top = rows[0];
     if (S.mode === "team") {
       $("#podium-sub").innerHTML = "🏆 우승 <b style='color:var(--gold)'>" + SR.esc(top.name) + "</b> · 1인당 평균 " + fmt1(top.avg) + "점 (총 " + top.total + "점 · 참여 " + top.participants + "명)";
+    } else if (S.survival) {
+      var wnames = (S.survWinners || []).map(function (pid) { return playerName(pid); });
+      $("#podium-sub").innerHTML = (S.survAllOut ? "💀 전원 탈락 — 직전 라운드 생존자 <b style='color:var(--gold)'>" : (wnames.length > 1 ? "🏆 공동 우승 <b style='color:var(--gold)'>" : "🏆 최후의 생존자 <b style='color:var(--gold)'>")) +
+        SR.esc(wnames.join(" · ") || "-") + "</b>" + (S.survAllOut ? " 공동 우승" : (wnames.length > 1 ? " (공동 우승)" : " 우승!")) +
+        " · " + S.history.length + "문제 진행 · 정답 " + (top ? top.correct + "/" + top.played : "-");
     } else {
       $("#podium-sub").innerHTML = "🏆 우승 <b style='color:var(--gold)'>" + SR.esc(top.name) + "</b> · " + top.score + "점 · 정답 " + top.correct + "/" + top.played;
     }
@@ -1472,13 +1578,20 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           '<span class="pt">' + fmt1(r.avg) + '점<small>1인당 평균</small></span>' +
           '<span class="pz">총 ' + r.total + '점</span></div>';
       }
+      if (S.survival) {
+        return '<div class="rk-row' + (i === 0 && r.won ? " top" : "") + '"' + (r.won ? "" : ' style="opacity:.72"') + '>' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<span class="nm">' + SR.esc(r.name) + '<small>' + (r.won ? ("🏆 우승! " + (S.survAllOut ? "(전원 탈락 → 직전 라운드 생존자)" : (S.survWinners.length > 1 ? "(공동 우승)" : "최후의 생존자"))) : ("💀 R" + (r.elimRound || "-") + " 탈락")) + ' · 정답 ' + r.correct + ' / ' + r.played + '문제</small></span>' +
+          '<span class="pt">' + r.score + '점<small>총 점수</small></span>' +
+          '<span class="pz">' + (r.won ? "🏆 생존!" : "💀 탈락") + '</span></div>';
+      }
       return '<div class="rk-row' + (i === 0 && r.score > 0 ? " top" : "") + '">' +
         '<span class="no">' + (i + 1) + '</span>' +
         '<span class="nm">' + SR.esc(r.name) + '<small>정답 ' + r.correct + ' / ' + r.played + '문제</small></span>' +
         '<span class="pt">' + r.score + '점<small>총 점수</small></span>' +
         '<span class="pz">' + (r.played ? "정답률 " + Math.round(r.correct / Math.max(1, r.played) * 100) + "%" : "다음엔 꼭!") + '</span></div>';
     }).join("");
-    $("#res-note").textContent = S.history.length + "문제 · 참여 " + totalPlayers + "명 · 총 정답 " + totalCorrect + " / " + totalPlayed +
+    $("#res-note").textContent = (S.survival ? "💀 서바이벌 · 오답·미응답 탈락 · " : "") + S.history.length + "문제 · 참여 " + totalPlayers + "명 · 총 정답 " + totalCorrect + " / " + totalPlayed +
       (S.history.some(function (h) { return h.fastest; }) ? " · ⚡ 최속 " + (function () {
         var f = S.history.filter(function (h) { return h.fastest; }).sort(function (a, b) { return a.fastest.ms - b.fastest.ms; })[0];
         return SR.esc(f.fastest.name) + " " + (f.fastest.ms / 1000).toFixed(2) + "초";
@@ -1679,6 +1792,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
     $$("[data-dur]").forEach(function (b) {
       b.addEventListener("click", function () { S.duration = num(b.getAttribute("data-dur")); Sound.init(); Sound.click(); renderSetup(); });
+    });
+    $$("[data-survival]").forEach(function (b) {
+      b.addEventListener("click", function () { S.survival = b.getAttribute("data-survival") === "1"; Sound.init(); Sound.click(); renderSetup(); });
     });
     $("#btn-copy").addEventListener("click", copyLink);
     $("#btn-back-setup").addEventListener("click", function () { S.phase = "setup"; go("setup"); });

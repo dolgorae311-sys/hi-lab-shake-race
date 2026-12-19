@@ -364,7 +364,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div>
         <div class="brandmark">HI lab <span>· ROUND 09 · BLOW THE CANDLES</span></div>
         <h1>후~ <b>촛불 끄기</b></h1>
-        <p class="sub">폰 마이크에 <b>바람을 길게</b> 불어 우리 조 케이크의 촛불을 가장 먼저 모두 끄세요 🕯️ <b style="color:var(--hot)">0.8초 넘게</b> 이어 불어야 꺼지고, 짧게 '후' 하면 흔들리기만 해요. 마이크를 못 쓰는 참가자는 <b>위로 스와이프</b>로 참여! 한 조가 다 끄면 <b>🎉 HAPPY!</b> 폭죽과 순위가 확정됩니다.</p>
+        <p class="sub">폰 마이크에 <b>바람을 길게</b> 불어 우리 조 케이크의 촛불을 가장 먼저 모두 끄세요 🕯️ <b style="color:var(--hot)">0.8초 넘게</b> 이어 불어야 꺼지고, 짧게 '후' 하면 흔들리기만 해요. <b>이 게임은 바람(마이크)으로만 진행해요</b> — 참가자는 입장 후 마이크 권한을 허용해야 촛불을 끌 수 있습니다. 한 조가 다 끄면 <b>🎉 HAPPY!</b> 폭죽과 순위가 확정됩니다.</p>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
         <span class="conn-chip" id="conn-chip"><i></i><span id="conn-txt">Firebase 확인 중…</span></span>
@@ -415,7 +415,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div class="card">
         <h2><b>3</b> 규칙 · 점수</h2>
         <div class="rules">
-          <div><i>①</i><span>참가자는 QR로 접속해 이름·조를 고르고 <b>마이크 허용</b>(또는 위로 스와이프)으로 준비!</span></div>
+          <div><i>①</i><span>참가자는 QR로 접속해 이름·조를 고르고 <b>마이크 권한을 허용</b>해 준비! (바람·마이크로만 진행)</span></div>
           <div><i>②</i><span>시작하면 폰에 대고 <b>0.8초 넘게 길게 후~</b> 불어 내 촛불을 끕니다.</span></div>
           <div><i>③</i><span>짧게 '후' 하면 불꽃이 <b>흔들리기만</b> 하고 꺼지지 않아요.</span></div>
           <div><i>④</i><span>촛불이 꺼지면 연기가 피어오르고 <b>다음 촛불</b>이 켜져요.</span></div>
@@ -523,11 +523,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div class="solo-stage" id="solo-stage">
         <div id="solo-cakes"></div>
         <div class="solo-ctrl">
-          <button class="solo-shout" id="solo-blow">💨 후~ 불기! (누르고 있기 / Space)</button>
+          <button class="solo-shout" id="solo-mic">🎤 마이크 허용하고 1인 체험 시작</button>
           <div class="solo-meter">
             <div class="bar"><i id="solo-bar"></i></div>
-            <span><span>길게 부는 중</span><b id="solo-hold">0.0초</b></span>
+            <span><span>바람 세기 · 길게 부는 중</span><b id="solo-hold">0.0초</b></span>
           </div>
+          <div class="round-note" id="solo-mic-status" style="text-align:center">🎤 이 컴퓨터의 마이크에 대고 <b>0.8초 넘게 길게 후~</b> 불어 촛불을 끄세요. 마이크 권한이 필요해요!</div>
         </div>
         <div class="solo-result" id="solo-result">
           <div class="box">
@@ -549,7 +550,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         </div>
         <div class="side-card">
           <h4>이렇게 해요</h4>
-          <div class="round-note">버튼을 <b>0.8초 넘게 꾹 누르고 있으면</b> 촛불 하나가 꺼져요.<br>짧게 누르면 흔들리기만 해요. 실제 수업에서는 참가자 폰 마이크로 잽니다.</div>
+          <div class="round-note">이 컴퓨터의 <b>마이크</b>에 대고 <b>0.8초 넘게 길게 후~</b> 불면 촛불 하나가 꺼져요.<br>짧게 부는 '후'는 흔들리기만 해요. 실제 수업에서는 참가자 폰 마이크로 똑같이 잽니다.</div>
         </div>
       </div>
     </div>
@@ -895,7 +896,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }
     if (S.mode !== "team") {
       box.innerHTML = '<div class="members">' + list.map(function (p) {
-        return '<span class="chip">' + SR.esc(p.name) + (p.input ? " · " + (p.input === "mic" ? "🎤" : "👆") : "") + '</span>';
+        return '<span class="chip">' + SR.esc(p.name) + (p.input ? " · 🎤" : " · 마이크 대기") + '</span>';
       }).join("") + '</div>';
       return;
     }
@@ -904,7 +905,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       var members = list.filter(function (p) { return num(p.team) === i; });
       cols += '<div class="team-col"><h3 style="color:' + colorOf(i) + '">' + SR.esc(teamName(i)) +
         ' <i>' + members.length + '명 · 촛불 ' + (S.candleMode === "auto" ? (members.length * 2) : S.manualCount) + '개</i></h3><div class="members">' +
-        members.map(function (p) { return '<span class="chip">' + SR.esc(p.name) + (p.input ? " " + (p.input === "mic" ? "🎤" : "👆") : "") + '</span>'; }).join("") +
+        members.map(function (p) { return '<span class="chip">' + SR.esc(p.name) + (p.input ? " 🎤" : " · 마이크 대기") + '</span>'; }).join("") +
         '</div></div>';
     }
     box.innerHTML = '<div class="roster-teams">' + cols + '</div>';
@@ -930,7 +931,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         $("#btn-start").textContent = list.length ? "🕯️ 촛불 끄기 시작 (" + list.length + "명)" : "🕯️ 촛불 끄기 시작";
         $("#btn-start").disabled = list.length === 0;
         $("#lobby-hint").textContent = list.length
-          ? ("참가자 " + list.length + "명 · 마이크 준비 " + ready + "명 · 스와이프 " + list.filter(function (p) { return p.input === "swipe"; }).length + "명")
+          ? ("참가자 " + list.length + "명 · 마이크 준비 " + ready + "명" + (ready < list.length ? (" · 아직 마이크를 허용하지 않은 사람 " + (list.length - ready) + "명") : ""))
           : "참가자가 조를 고르면 조별로 모아 보여 드려요.";
       } catch (e) {}
       lobbyTimer = setTimeout(loop, 800);
@@ -1370,11 +1371,11 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   }
 
   /* ---------- 1인 체험 ---------- */
-  var SOLO = { active: false, phase: "idle", lanes: [], startAt: 0, held: false, holdMs: 0, needRelease: false, raf: 0, lastF: 0, doneAt: 0, log: [] };
+  var SOLO = { active: false, phase: "idle", lanes: [], startAt: 0, holdMs: 0, vol: 0, stream: null, actx: null, analyser: null, buf: null, micOn: false, micTried: false, raf: 0, lastF: 0, doneAt: 0, log: [] };
   window.CANDLES_HOST.solo = SOLO;
   function soloBuild() {
     SOLO.startAt = Date.now() + 3400;
-    SOLO.held = false; SOLO.holdMs = 0; SOLO.needRelease = false; SOLO.doneAt = 0; SOLO.log = [];
+    SOLO.holdMs = 0; SOLO.vol = 0; SOLO.doneAt = 0; SOLO.log = [];
     var names = BOT_NAMES.slice().sort(function () { return Math.random() - .5; });
     SOLO.lanes = [
       { key: "me", name: "나", color: "#ff7a30", me: true, total: 4, out: 0, rank: 0, next: 0 },
@@ -1407,6 +1408,46 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       } else ov.style.display = "none";
     });
   }
+  function soloReadVol() {
+    if (!SOLO.analyser || !SOLO.buf) return 0;
+    SOLO.analyser.getByteTimeDomainData(SOLO.buf);
+    var sum = 0;
+    for (var i = 0; i < SOLO.buf.length; i++) { var x = (SOLO.buf[i] - 128) / 128; sum += x * x; }
+    var rms = Math.sqrt(sum / SOLO.buf.length);
+    var v = (rms - 0.03) / 0.24;
+    return clamp(v, 0, 1);
+  }
+  async function soloEnableMic() {
+    var st = $("#solo-mic-status"), btn = $("#solo-mic");
+    SOLO.micTried = true;
+    if (st) st.innerHTML = "🎤 마이크 권한을 묻는 중… <b>허용</b>을 눌러 주세요.";
+    if (btn) { btn.disabled = true; btn.textContent = "🎤 마이크 권한 확인 중…"; }
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no media");
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      SOLO.stream = stream;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("no audio");
+      SOLO.actx = new AC();
+      if (SOLO.actx.state === "suspended") { try { await SOLO.actx.resume(); } catch (e) {} }
+      var src = SOLO.actx.createMediaStreamSource(stream);
+      SOLO.analyser = SOLO.actx.createAnalyser();
+      SOLO.analyser.fftSize = 1024; SOLO.analyser.smoothingTimeConstant = 0.3;
+      src.connect(SOLO.analyser);
+      SOLO.buf = new Uint8Array(SOLO.analyser.fftSize);
+      SOLO.micOn = true;
+      if (btn) { btn.textContent = "✅ 마이크 준비 완료!"; btn.disabled = true; btn.classList.add("on"); }
+      if (st) st.innerHTML = "🎤 마이크 준비 완료! 이 컴퓨터의 마이크에 대고 <b>0.8초 넘게 길게 후~</b> 불어 촛불을 끄세요.";
+      Sound.init();
+    } catch (e) {
+      SOLO.micOn = false; SOLO.analyser = null;
+      var why = (e && e.name === "NotAllowedError") ? "마이크 권한이 거부됐어요. 주소창의 🔒/🎤 표시에서 마이크를 '허용'으로 바꾸고 다시 눌러 주세요."
+        : (e && e.name === "NotFoundError") ? "이 컴퓨터에서 마이크를 찾지 못했어요. 마이크가 연결돼 있는지 확인해 주세요."
+        : "마이크를 켤 수 없어요. 권한을 허용한 뒤 다시 눌러 주세요.";
+      if (btn) { btn.disabled = false; btn.textContent = "🎤 마이크 허용하고 1인 체험 시작"; }
+      if (st) st.innerHTML = "⚠️ " + why + "<br>이 게임은 <b>바람(마이크)으로만</b> 진행해요.";
+    }
+  }
   function soloStart() {
     Sound.init(); Sound.click();
     SOLO.active = true; SOLO.phase = "play";
@@ -1414,6 +1455,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     document.body.setAttribute("data-phase", "solo");
     go("solo");
     soloBuild();
+    if (!SOLO.micOn) { SOLO.micTried = false; var mb = $("#solo-mic"); if (mb) { mb.disabled = false; mb.classList.remove("on"); mb.textContent = "🎤 마이크 허용하고 1인 체험 시작"; } soloEnableMic(); }
     SOLO.lastF = Date.now();
     cancelAnimationFrame(SOLO.raf);
     (function loop() {
@@ -1428,25 +1470,32 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         $("#solo-stats").innerHTML = "곧 시작합니다… <b>" + Math.max(1, Math.ceil((SOLO.startAt - t) / 1000)) + "</b>초";
         return;
       }
-      /* 내 꾹 누르기 */
-      if (SOLO.held && !SOLO.needRelease) {
-        SOLO.holdMs += dt * 1000;
-        if (SOLO.holdMs >= 800) {
-          SOLO.holdMs = 0; SOLO.needRelease = true;
-          var me = SOLO.lanes[0];
-          if (me.out < me.total) {
-            me.out++;
-            Sound.puff();
-            if (me.out >= me.total && !me.rank) {
-              me.rank = SOLO.lanes.filter(function (x) { return x.rank > 0; }).length + 1;
-              Sound.happy();
-              confetti(window.innerWidth / 2, window.innerHeight * .4, 100);
+      /* 내 마이크 바람 */
+      if (SOLO.micOn) {
+        var raw = soloReadVol();
+        SOLO.vol += (raw - SOLO.vol) * Math.min(1, dt * 16);
+        if (SOLO.vol >= 0.18) {
+          SOLO.holdMs += dt * 1000;
+          if (SOLO.holdMs >= 800) {
+            SOLO.holdMs = 0;
+            var me = SOLO.lanes[0];
+            if (me.out < me.total) {
+              me.out++;
+              Sound.puff();
+              if (me.out >= me.total && !me.rank) {
+                me.rank = SOLO.lanes.filter(function (x) { return x.rank > 0; }).length + 1;
+                Sound.happy();
+                confetti(window.innerWidth / 2, window.innerHeight * .4, 100);
+              }
+              soloPaint();
             }
-            soloPaint();
           }
+        } else {
+          SOLO.holdMs = Math.max(0, SOLO.holdMs - dt * 1500);
         }
-      } else if (!SOLO.held) {
-        SOLO.holdMs = Math.max(0, SOLO.holdMs - dt * 1800);
+      } else {
+        SOLO.holdMs = Math.max(0, SOLO.holdMs - dt * 1500);
+        SOLO.vol = 0;
       }
       /* 봇들 */
       SOLO.lanes.forEach(function (l) {
@@ -1466,7 +1515,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         }
       });
       var pct = Math.round(clamp(SOLO.holdMs / 800, 0, 1) * 100);
-      $("#solo-bar").style.width = pct + "%";
+      $("#solo-bar").style.width = (SOLO.micOn ? Math.round(SOLO.vol * 100) : pct) + "%";
       $("#solo-hold").textContent = (SOLO.holdMs / 1000).toFixed(1) + "초";
       var meL = SOLO.lanes[0];
       $("#solo-stats").innerHTML = "내가 끈 촛불 <b>" + meL.out + " / " + meL.total + "개</b> · 완주 " + SOLO.lanes.filter(function (x) { return x.rank; }).length + " / " + SOLO.lanes.length + "조";
@@ -1475,14 +1524,14 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     })();
   }
   function soloFinish() {
-    SOLO.phase = "done"; SOLO.held = false;
+    SOLO.phase = "done"; SOLO.micOn = false;
     if (SOLO.raf) cancelAnimationFrame(SOLO.raf);
     var rows = SOLO.lanes.slice().sort(function (a, b) { return a.rank - b.rank; });
     var meRank = SOLO.lanes[0].rank || rows.findIndex(function (r) { return r.me; }) + 1;
     var myOut = SOLO.lanes[0].out;
     $("#solo-res-trophy").textContent = meRank === 1 ? "🏆" : "🕯️";
     $("#solo-res-title").textContent = meRank === 1 ? "1위! 촛불을 다 껐어요!" : meRank + "위 · 촛불 " + myOut + "개 끔";
-    $("#solo-res-sub").textContent = "3조 중 " + meRank + "위 · 버튼을 0.8초 넘게 꾹 눌러 촛불을 껐어요.";
+    $("#solo-res-sub").textContent = "3조 중 " + meRank + "위 · 마이크에 대고 0.8초 넘게 길게 불어 촛불을 껐어요.";
     $("#solo-res-stats").innerHTML = rows.map(function (r) {
       return '<div class="stat"><b>' + (r.rank || "-") + '위</b><span>' + SR.esc(r.me ? "나" : r.name) + ' · ' + r.out + '개</span></div>';
     }).join("");
@@ -1491,7 +1540,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     confetti(window.innerWidth / 2, window.innerHeight * .34, 110);
   }
   function soloExit() {
-    SOLO.active = false; SOLO.phase = "idle"; SOLO.held = false;
+    SOLO.active = false; SOLO.phase = "idle"; SOLO.micOn = false;
     if (SOLO.raf) cancelAnimationFrame(SOLO.raf);
     $("#solo-result").classList.remove("on");
     document.body.setAttribute("data-phase", "setup");
@@ -1583,23 +1632,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       var b = $(sel); if (b) b.addEventListener("click", function () { Sound.init(); Sound.setOn(!S.sound); });
     });
 
-    /* 1인 체험: 꾹 누르기 */
-    var blow = $("#solo-blow");
-    function down(e) {
-      if (e) e.preventDefault();
-      if (!SOLO.active || SOLO.phase !== "play") return;
-      if (SOLO.needRelease) return;
-      SOLO.held = true; blow.classList.add("on"); Sound.init();
-    }
-    function up() { SOLO.held = false; SOLO.needRelease = false; blow.classList.remove("on"); }
-    blow.addEventListener("pointerdown", down);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    /* 1인 체험: 마이크 권한 */
+    var micBtn = $("#solo-mic");
+    if (micBtn) micBtn.addEventListener("click", function () { if (!SOLO.micOn) soloEnableMic(); });
 
     document.addEventListener("keydown", function (e) {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
       if (SOLO.active) {
-        if (e.code === "Space" || e.key === " ") { e.preventDefault(); if (!e.repeat) down(); }
         if (e.key === "Escape") soloExit();
         return;
       }
@@ -1615,9 +1654,6 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
         else document.exitFullscreen && document.exitFullscreen();
       } else if (e.key === "Escape") hideErr();
-    });
-    document.addEventListener("keyup", function (e) {
-      if (SOLO.active && (e.code === "Space" || e.key === " ")) { e.preventDefault(); up(); }
     });
   }
 

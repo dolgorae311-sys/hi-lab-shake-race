@@ -121,6 +121,18 @@ h1, h2, h3, p { margin: 0; }
 .cubby { position: relative; overflow: hidden; border-right: 1px solid rgba(188,214,255,.22); border-bottom: 1px solid rgba(188,214,255,.22); }
 .cubby:nth-child(5n) { border-right: 0; }
 .cubby:nth-child(n+17) { border-bottom: 0; }
+/* 개인전 100개 풍선 모드 (10×10) */
+.cubs.many { grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); }
+.cubs.many .cubby { border-right: 1px solid rgba(188,214,255,.16); border-bottom: 1px solid rgba(188,214,255,.16); }
+.cubs.many .cubby:nth-child(5n) { border-right: 1px solid rgba(188,214,255,.16); }
+.cubs.many .cubby:nth-child(10n) { border-right: 0; }
+.cubs.many .cubby:nth-child(n+17) { border-bottom: 1px solid rgba(188,214,255,.16); }
+.cubs.many .cubby:nth-child(n+91) { border-bottom: 0; }
+.cubs.many .bal { left: 11%; top: 6%; width: 78%; height: 78%; }
+.cubs.many .vault-badge .gem { font-size: .7rem; }
+.cubs.many .vault-badge .lab { display: none; }
+.cubs.many .float-txt { font-size: .56rem; }
+.cubs.many .stuck { width: .8rem; height: .8rem; margin: -.4rem 0 0 -.4rem; }
 .cubby::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease;
   background: radial-gradient(80% 80% at 50% 50%, rgba(0,0,0,.5), transparent 72%); }
 .cubby.pop::before { opacity: 1; }
@@ -397,7 +409,7 @@ h1, h2, h3, p { margin: 0; }
     meta: null, matchId: -1, phase: "join", started: false,
     thrown: 0, hits: 0, seq: 0, pending: {}, popped: {}, localPop: {},
     lucky: {}, vaults: 0, bonus: 0, vaultSeen: {}, sound: true,
-    offset: 0, joined: false, doneShown: false, counting: false
+    offset: 0, joined: false, doneShown: false, counting: false, balloons: 0, cubsN: 0
   };
   window.DART_PLAY = { state: P };
 
@@ -581,6 +593,8 @@ h1, h2, h3, p { margin: 0; }
         P.doneShown = false;
         var ph = $("#pad-hint"); if (ph) ph.classList.remove("gone");
       }
+      if (m.balloons) P.balloons = num(m.balloons);
+      ensureCubs();
       P.lucky = {};
       (m.lucky || []).forEach(function (c) { P.lucky[num(c)] = 1; });
       P.popped = {};
@@ -672,18 +686,27 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* ------------------------------------------------------------ 벽 그리기 */
+  function balloonN() { return (P.meta && num(P.meta.balloons)) || P.cubsN || 20; }
+  function gridCols() { return balloonN() > 20 ? 10 : 5; }
+  function gridRows() { return balloonN() > 20 ? 10 : 4; }
   function buildCubs() {
     var box = $("#cubs");
+    var N = balloonN();
+    P.cubsN = N;
+    box.className = "cubs" + (N > 20 ? " many" : "");
     var html = "";
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < N; i++) {
       var b = BAL[(i * 7 + 3) % 8];
       html += '<div class="cubby" data-i="' + i + '"><div class="bal" style="--c1:' + b.c1 + ';--c2:' + b.c2 + ';animation-delay:-' + ((i % 9) * .5).toFixed(1) + 's"></div></div>';
     }
     box.innerHTML = html;
   }
+  function ensureCubs() { if (P.cubsN !== balloonN()) buildCubs(); }
   function cub(i) { return $("#cubs").children[i]; }
   function paint() {
-    for (var i = 0; i < 20; i++) {
+    ensureCubs();
+    var N = balloonN();
+    for (var i = 0; i < N; i++) {
       var c = cub(i); if (!c) continue;
       var isPop = !!P.popped[i];
       var isVault = isPop && !!P.lucky[i];
@@ -706,8 +729,9 @@ h1, h2, h3, p { margin: 0; }
   function sizeWall() {
     var wrap = $(".board-wrap").getBoundingClientRect();
     if (!wrap.width || !wrap.height) return;      /* 화면이 아직 안 보일 때는 건너뜁니다 */
-    var w = Math.min(wrap.width, wrap.height * 1.30, 460);
-    var h = w / 1.30;
+    var AR = balloonN() > 20 ? 1.0 : 1.30;
+    var w = Math.min(wrap.width, wrap.height * AR, 460);
+    var h = w / AR;
     var inner = $("#pwall-inner");
     inner.style.width = Math.round(w) + "px";
     inner.style.height = Math.round(h) + "px";
@@ -728,10 +752,11 @@ h1, h2, h3, p { margin: 0; }
   }
   function fractionPoint(fx, fy) {
     var inner = $("#pwall-inner").getBoundingClientRect(), fr = $("#fxlayer").getBoundingClientRect();
+    var cols = gridCols(), rows = gridRows();
     return {
-      x: inner.left - fr.left + inner.width * (fx / 5),
-      y: inner.top - fr.top + inner.height * (fy / 4),
-      w: inner.width / 5, h: inner.height / 4
+      x: inner.left - fr.left + inner.width * (fx / cols),
+      y: inner.top - fr.top + inner.height * (fy / rows),
+      w: inner.width / cols, h: inner.height / rows
     };
   }
   function updateStats() {
@@ -999,12 +1024,13 @@ h1, h2, h3, p { margin: 0; }
 
     power = clamp(num(power), 0, 1);
     angle = clamp(num(angle), -1, 1);
-    /* 각도(-1..+1) -> 가로칸(0.2~4.8), 세기(0..1) -> 세로칸(3.8~0.2) + 손떨림 */
-    var fx = clamp(2.5 + angle * 2.3 + (Math.random() * 2 - 1) * 0.18, 0.02, 4.98);
-    var fy = clamp(3.8 - power * 3.6 + (Math.random() * 2 - 1) * 0.18, 0.02, 3.98);
+    /* 각도(-1..+1) -> 가로칸(0..cols), 세기(0..1) -> 세로칸(rows..0) + 손떨림 (팀전 5×4 · 개인전 10×10) */
+    var COLS = gridCols(), ROWS = gridRows();
+    var fx = clamp(COLS / 2 + angle * (COLS / 2 - 0.2) + (Math.random() * 2 - 1) * 0.18, 0.02, COLS - 0.02);
+    var fy = clamp((ROWS - 0.2) - power * (ROWS - 0.4) + (Math.random() * 2 - 1) * 0.18, 0.02, ROWS - 0.02);
     var ci = Math.floor(fx), ri = Math.floor(fy);
     var lx = fx - ci, ly = fy - ri;
-    var cell = ri * 5 + ci;
+    var cell = ri * COLS + ci;
     var miss = (lx < .10 || lx > .90 || ly < .10 || ly > .90);   /* 아크릴 칸막이에 맞음 */
     if (!miss && P.popped[cell]) miss = true;                   /* 이미 터진 칸 = 빈 아크릴 */
 

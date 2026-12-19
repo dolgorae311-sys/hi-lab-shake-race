@@ -246,6 +246,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 /* 1인 체험 */
 #scr-solo { gap: .5rem; }
 .solo-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.level-road { display: flex; flex-wrap: wrap; gap: .4rem; margin: .15rem 0 .45rem; }
+.lvstep { display: flex; align-items: center; gap: .4rem; padding: .42rem .7rem; border-radius: .75rem; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); font-size: .78rem; font-weight: 800; color: var(--muted); }
+.lvstep b { color: var(--accent-2); font-size: .72rem; letter-spacing: .02em; }
+.lvstep.on { border-color: rgba(255,209,102,.55); background: rgba(255,209,102,.12); color: var(--ink); }
+.lvstep:nth-child(1) { border-color: rgba(255,209,102,.45); }
 .solo-head h2 { font-size: 1.2rem; font-weight: 900; }
 .solo-body { flex: 1; min-height: 0; display: flex; gap: clamp(10px,1.4vw,20px); }
 .solo-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .6rem; min-height: 0; position: relative;
@@ -350,7 +356,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div>
         <div class="brandmark">HI lab <span>· ROUND 12 · DALGONA</span></div>
         <h1>달고나 <b>뽑기</b></h1>
-        <p class="sub">추억의 문방구 달고나! 손가락으로 <b style="color:var(--gold)">점선 모양</b>을 따라 긁어 깨뜨리지 않고 뽑아내세요 🍭 선을 벗어나면 <b>금</b>이 가고(진동), 3번 벗어나거나 너무 빠르게 그으면 <b>'쩍!'</b> 깨져요. 100%를 채우면 모양이 쏙 떨어지는 성공 연출!</p>
+        <p class="sub">추억의 문방구 달고나! <b style="color:var(--gold)">Lv.1 우산</b>부터 시작해 점점 어려워지는 모양을 깨뜨리지 않고 뽑아내며 <b>레벨을 올려 도전</b>하세요 🍭 선을 벗어나면 <b>금</b>이 가고(진동), 3번 벗어나거나 너무 빠르게 그으면 <b>'쩍!'</b> — 금 간 순간 <b>탈락·기록 확정</b>! 100%를 채우면 성공 연출과 함께 <b>다음 레벨</b>이 열립니다. <b>최고 도달 레벨 · 클리어 시간</b>으로 순위!</p>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
         <span class="conn-chip" id="conn-chip"><i></i><span id="conn-txt">Firebase 확인 중…</span></span>
@@ -371,25 +377,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       </div>
 
       <div class="card">
-        <h2><b>2</b> 달고나 모양 · 시간</h2>
-        <div class="row-line">
-          <span class="lbl">모양</span>
-          <button class="chip-btn" data-shape="circle">⭕ 동그라미</button>
-          <button class="chip-btn" data-shape="triangle">🔺 세모</button>
-          <button class="chip-btn" data-shape="star">⭐ 별</button>
-          <button class="chip-btn" data-shape="umbrella">☂️ 우산</button>
-          <button class="chip-btn" data-shape="heart">❤️ 하트</button>
-          <button class="chip-btn on" data-shape="random">🎲 랜덤 배정</button>
+        <h2><b>2</b> 레벨 도전 5단계 · 시간</h2>
+        <div class="level-road">
+          <div class="lvstep on"><b>Lv.1</b><span>☂️ 우산</span></div>
+          <div class="lvstep"><b>Lv.2</b><span>⭐🦋 별·나비</span></div>
+          <div class="lvstep"><b>Lv.3</b><span>🌸🍁 꽃·단풍</span></div>
+          <div class="lvstep"><b>Lv.4</b><span>🌀✴️ 만다라·별다각형</span></div>
+          <div class="lvstep"><b>Lv.5</b><span>❄️🌪️ 눈꽃·나선</span></div>
         </div>
         <div class="row-line">
-          <span class="lbl">제한시간</span>
-          <button class="chip-btn on" data-dur="60">60초</button>
-          <button class="chip-btn" data-dur="90">90초</button>
-        </div>
-        <div class="row-line">
-          <span class="lbl">재도전</span>
-          <button class="chip-btn" data-retry="0">없음 (0회)</button>
-          <button class="chip-btn on" data-retry="1">1회</button>
+          <span class="lbl">전체 제한시간</span>
+          <button class="chip-btn" data-dur="60">60초</button>
+          <button class="chip-btn on" data-dur="90">90초</button>
+          <button class="chip-btn" data-dur="120">120초</button>
         </div>
         <p class="note" id="opt-note"></p>
         <div class="preview-box">
@@ -405,13 +405,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div class="card">
         <h2><b>3</b> 규칙 · 점수</h2>
         <div class="rules">
-          <div><i>①</i><span>참가자는 QR로 접속해 이름·조를 고르고, 달고나 판에서 <b>시작점(⦿)</b>을 누른 뒤 선을 따라 그려요.</span></div>
-          <div><i>②</i><span>손가락이 선을 <b>일정 거리 이상 벗어나면 금</b>이 가고 <b>진동</b>! 3번 벗어나면 <b>쩍!</b></span></div>
-          <div><i>③</i><span><b>너무 빠르게</b> 그어도 <b>쩍!</b> 깨져요. 천천히, 조심조심!</span></div>
-          <div><i>④</i><span>100% 도달하면 모양이 <b>쏙 떨어져 성공</b>! (재도전 1회면 한 번 더 기회)</span></div>
-          <div><i>⑤</i><span>결과: 조별 <b>성공률</b> 순위 · 가장 빨리 성공한 <b>오늘의 달고나 장인</b> MVP!</span></div>
+          <div><i>①</i><span>참가자는 QR로 접속해 이름·조를 고르고, <b>Lv.1 우산</b> 달고나 판에서 <b>시작점(⦿)</b>을 누른 뒤 선을 따라 그려요.</span></div>
+          <div><i>②</i><span>손가락이 선을 <b>일정 거리 이상 벗어나면 금</b>이 가고 <b>진동</b>! 3번 벗어나거나 <b>너무 빠르게</b> 그으면 <b>쩍! 탈락</b> — 기록이 확정됩니다.</span></div>
+          <div><i>③</i><span>100% 채우면 <b>Lv.클리어!</b> 시간은 계속 흐르고, 곧바로 <b>다음 레벨</b>(⭐🦋 → 🌸🍁 → 🌀✴️ → ❄️🌪️) 도전!</span></div>
+          <div><i>④</i><span>전체 제한시간(60/90/120초) 안에 <b>Lv.5까지 올클리어</b>하면 최고 기록! 시간이 다 되면 그때까지의 기록으로 확정.</span></div>
+          <div><i>⑤</i><span>순위: <b>최고 도달 레벨</b> → 같은 레벨이면 <b>클리어 시간</b>이 빠른 순 (개인전·조별전 모두 동일 기준).</span></div>
         </div>
-        <p class="note">드라마 이미지 없이 추억의 문방구 달고나 느낌으로 직접 만들었어요.</p>
+        <p class="note">모양은 참가자마다 레벨별로 무작위 배정돼요(같은 레벨끼리 공평하게). 드라마 이미지 없이 추억의 문방구 달고나 느낌으로 직접 만들었어요.</p>
       </div>
     </div>
 
@@ -476,9 +476,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       </div>
       <div class="play-mid">
         <span class="tchip timer" id="timer-chip">⏱ 남은 시간 <b id="play-timer">60</b>초</span>
-        <span class="tchip" id="play-mode">🎲 랜덤 · 재도전 1회</span>
+        <span class="tchip" id="play-mode">🪜 레벨 도전 5단계</span>
         <span class="tchip" id="play-join">🙋 <b id="p-count">0</b>명</span>
-        <span class="tchip ok">✨ 성공 <b id="ok-n">0</b></span>
+        <span class="tchip ok">🏆 올클리어 <b id="ok-n">0</b></span>
         <span class="tchip bad">💥 쩍 <b id="broke-n">0</b></span>
       </div>
       <div style="display:flex;gap:.5rem;align-items:center">
@@ -489,21 +489,21 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
     <div class="play-body">
       <div class="stage">
-        <div class="sect-title">조별 현황 · 성공 인원 · 평균 진행률</div>
+        <div class="sect-title">조별 현황 · 평균 도달 레벨 · 클리어 수</div>
         <div id="team-grid"></div>
         <div class="live-wrap">
-          <div class="sect-title">실시간 참가자 · 진행률</div>
+          <div class="sect-title">실시간 참가자 · 레벨 · 진행률</div>
           <div id="live-list"></div>
         </div>
       </div>
       <div class="side">
         <div class="side-card">
           <h4>오늘의 달고나 현황</h4>
-          <div class="big-stat" id="avg-big">0%<small>평균 진행률</small></div>
-          <div class="stat-line"><span>✨ 성공</span><b id="side-ok">0명</b></div>
-          <div class="stat-line"><span>💥 쩍!</span><b id="side-broke">0명</b></div>
-          <div class="stat-line"><span>🍭 성공률</span><b id="side-rate">0%</b></div>
-          <div class="stat-line"><span>⏱ 가장 빠른 성공</span><b id="side-fast">—</b></div>
+          <div class="big-stat" id="avg-big">0.0<small>평균 도달 레벨</small></div>
+          <div class="stat-line"><span>🏆 올클리어</span><b id="side-ok">0명</b></div>
+          <div class="stat-line"><span>💥 쩍! 탈락</span><b id="side-broke">0명</b></div>
+          <div class="stat-line"><span>🪜 최고 레벨</span><b id="side-rate">—</b></div>
+          <div class="stat-line"><span>⏱ 최단 클리어</span><b id="side-fast">—</b></div>
         </div>
         <div class="side-card grow">
           <h4>최근 소식</h4>
@@ -610,15 +610,21 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   var TEAM_COLORS = ["#ff7a30", "#4bb8ff", "#5fe3a1", "#c58cff", "#ffd166", "#ff6f9c", "#7ee0e8", "#b6f06b", "#f2a2ff", "#ffb27a"];
   var BOT_NAMES = ["민준", "서준", "도윤", "예준", "시우", "하준", "지호", "준우", "건우", "현우", "지후", "선우",
     "연우", "유준", "정우", "승우", "지훈", "도현", "태윤", "은우", "지아", "서윤", "하은", "민서", "지유", "윤서", "채원", "수아", "다은", "예린"];
-  var SHAPES = ["circle", "triangle", "star", "umbrella", "heart"];
-  var SHAPE_NAMES = { circle: "동그라미", triangle: "세모", star: "별", umbrella: "우산", heart: "하트" };
-  var SHAPE_EMOJI = { circle: "⭕", triangle: "🔺", star: "⭐", umbrella: "☂️", heart: "❤️" };
+  var SHAPES = ["umbrella", "star", "butterfly", "flower", "maple", "mandala", "polygonstar", "snowflake", "spiral"];
+  var SHAPE_NAMES = { circle: "동그라미", triangle: "세모", heart: "하트", umbrella: "우산", star: "별", butterfly: "나비", flower: "꽃", maple: "단풍", mandala: "만다라", polygonstar: "별다각형", snowflake: "눈꽃", spiral: "나선" };
+  var SHAPE_EMOJI = { circle: "⭕", triangle: "🔺", heart: "❤️", umbrella: "☂️", star: "⭐", butterfly: "🦋", flower: "🌸", maple: "🍁", mandala: "🌀", polygonstar: "✴️", snowflake: "❄️", spiral: "🌪️" };
+  /* 레벨 도전 5단계 — Lv.1 우산 → Lv.2 별·나비 → Lv.3 꽃·단풍 → Lv.4 만다라·별다각형 → Lv.5 눈꽃·나선 */
+  var LEVEL_SHAPES = [["umbrella"], ["star", "butterfly"], ["flower", "maple"], ["mandala", "polygonstar"], ["snowflake", "spiral"]];
+  var LEVEL_NAMES = ["우산", "별·나비", "꽃·단풍", "만다라·별다각형", "눈꽃·나선"];
+  var LEVEL_SUB = ["Lv.1 우산", "Lv.2 별·나비", "Lv.3 꽃·단풍", "Lv.4 만다라·별다각형", "Lv.5 눈꽃·나선"];
+  var LEVEL_EMOJI = ["☂️", "⭐🦋", "🌸🍁", "🌀✴️", "❄️🌪️"];
+  var LEVEL_COUNT = 5;
   var N_PTS = 200;
   var SOLO_TIME = 30;
 
   var S = {
     mode: "team", teamCount: 4, teamNames: (window.HILAB ? HILAB.defaultNames(10) : ["1조", "2조", "3조", "4조", "5조", "6조", "7조", "8조", "9조", "10조"]),
-    scoring: "avg", shape: "random", duration: 60, retry: 1,
+    scoring: "avg", shape: "levels", duration: 90, retry: 0, levelCount: 5,
     room: "", phase: "setup", live: false, demo: false,
     players: {}, list: [], matchId: 0, offset: 0, sound: true,
     startAt: 0, endAt: 0, liveData: {}, bots: {}, lanes: [], final: null, finishing: false,
@@ -634,12 +640,15 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   function teamMembers(i) { var out = []; for (var k in S.players) if (num(S.players[k].team) === i) out.push(k); return out; }
   function playerName(pid) { var p = S.players[pid]; return p && p.name ? p.name : (pid || "?"); }
   function fmt1(n) { return (Math.round(num(n) * 10) / 10).toFixed(1); }
-  function shapeForPid(pid, matchId) {
-    if (S.shape !== "random") return S.shape;
-    var h = 0;
-    var s = String(pid) + "|" + String(matchId);
+  function hashStr(str) {
+    var h = 0, s = String(str);
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    return SHAPES[h % SHAPES.length];
+    return h;
+  }
+  /* 레벨별 모양: pid+matchId+레벨로 결정적 배정(호스트·참가자 동일 규칙) */
+  function shapeForLevel(pid, matchId, lvl) {
+    var arr = LEVEL_SHAPES[clamp(num(lvl) || 1, 1, LEVEL_COUNT) - 1];
+    return arr[hashStr(String(pid) + "|" + String(matchId) + "|L" + String(lvl)) % arr.length];
   }
   function toast(msg, ms) {
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
@@ -777,19 +786,19 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       }
     });
   }
+  function pillText() {
+    return (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.duration + "초 · 🪜 레벨 도전 5단계";
+  }
   function renderSetup() {
-    $$("[data-shape]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-shape") === S.shape); });
     $$("[data-dur]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-dur")) === S.duration); });
-    $$("[data-retry]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-retry")) === S.retry); });
     $$("[data-scoring]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-scoring") === S.scoring); });
     var scRow = $("#scoring-row");
     if (scRow) scRow.style.display = S.mode === "solo" ? "none" : "";
     $("#mode-note").innerHTML = S.mode === "team"
-      ? "팀전 — 조별 <b>성공률</b>과 평균 진행률로 순위를 내요. '조 합계'는 맞힌 인원수로 겨룹니다."
-      : "개인전 — 각자 달고나를 뽑아 성공 여부와 성공 시간으로 순위를 냅니다.";
-    var shTxt = S.shape === "random" ? "🎲 랜덤 배정" : (SHAPE_EMOJI[S.shape] + " " + SHAPE_NAMES[S.shape]);
-    $("#opt-note").innerHTML = "이번 판: <b>" + shTxt + "</b> · <b>" + S.duration + "초</b> · 재도전 <b>" + (S.retry ? "1회" : "없음") + "</b>";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.duration + "초 · " + (S.shape === "random" ? "랜덤" : SHAPE_NAMES[S.shape]);
+      ? "팀전 — 조원들의 <b>평균 도달 레벨</b>이 높은 조가 1위! 같으면 <b>클리어 시간</b>이 빠른 조. '조 합계'는 총 클리어 레벨 합으로 겨룹니다."
+      : "개인전 — 각자 <b>Lv.1 우산</b>부터 시작해 레벨을 올립니다. <b>최고 도달 레벨</b> → 같으면 <b>클리어 시간</b>이 빠른 순!";
+    $("#opt-note").innerHTML = "이번 판: <b>🪜 레벨 도전 5단계</b> (Lv.1 우산 → Lv.5 눈꽃·나선) · 전체 제한시간 <b>" + S.duration + "초</b> · 실패(쩍) 시 <b>즉시 기록 확정</b>";
+    $("#lobby-mode-pill").textContent = pillText();
     if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
   }
 
@@ -838,7 +847,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   function resetMatchState() {
     S.liveData = {}; S.bots = {}; S.lanes = []; S.final = null; S.finishing = false; S.startAt = 0; S.endAt = 0;
-    S.feed = []; S.recent = []; S.seenOk = {}; S.seenBroke = {}; S.seenRt = {}; S.feedKey = "";
+    S.feed = []; S.recent = []; S.seenOk = {}; S.seenCl = {}; S.seenBroke = {}; S.seenRt = {}; S.feedKey = "";
   }
 
   async function openLive() {
@@ -853,7 +862,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     try {
       await SR.dbPut(SR.roomPath(S.room, "meta"), {
         game: "dalgona", phase: "lobby", mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, scoring: S.scoring, shape: S.shape, duration: S.duration, retry: S.retry,
+        teamCount: S.teamCount, scoring: S.scoring, shape: "levels", duration: S.duration, retry: 0, levelCount: LEVEL_COUNT,
         matchId: 0, createdAt: Date.now()
       });
       await SR.dbDelete(SR.roomPath(S.room, "players")).catch(function () {});
@@ -861,7 +870,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       await syncClock();
     } catch (e) { showErr(SR.errorText(e)); return; }
     $("#room-code").textContent = S.room;
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.duration + "초 · " + (S.shape === "random" ? "랜덤" : SHAPE_NAMES[S.shape]);
+    $("#lobby-mode-pill").textContent = pillText();
     $("#lobby-hint").textContent = "참가자가 조를 고르면 조별로 모아 보여 드려요.";
     renderQR();
     rosterKey = "";
@@ -927,14 +936,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   function liveOf(pid) {
     var l = S.liveData[pid] || {};
     var b = S.bots[pid] || {};
+    var cl = clamp(Math.max(num(l.cl), num(b.cl)), 0, LEVEL_COUNT);
+    var st = l.st || b.st || "draw";
+    if (cl >= LEVEL_COUNT) st = "clear";
     return {
       p: clamp(Math.max(num(l.p), num(b.p)), 0, 100),
-      st: l.st || b.st || "draw",
+      st: st,
       tm: num(l.tm) || num(b.tm) || 0,
       rt: Math.max(num(l.rt), num(b.rt) || 0),
+      cl: cl,
       name: l.name || b.name || playerName(pid),
       team: l.team != null ? num(l.team) : num(S.players[pid] && S.players[pid].team)
     };
+  }
+  function partialOf(x) { return (x.st === "draw" || x.st === "out") ? clamp(x.p, 0, 100) / 100 : 0; }
+  /* 정렬 비교: 클리어 레벨 높은 순 → 같은 레벨이면 클리어 시간 빠른 순 → 현재 진행률 */
+  function cmpLevel(a, b) {
+    if (b.cl !== a.cl) return b.cl - a.cl;
+    if (a.cl > 0) { var d = (a.tm || 1e15) - (b.tm || 1e15); if (d) return d; }
+    return b.p - a.p || String(a.name).localeCompare(String(b.name), "ko");
   }
 
   function computeLanes() {
@@ -943,31 +963,35 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       for (var i = 0; i < S.teamCount; i++) {
         var pids = teamMembers(i);
         if (!pids.length) continue;
-        var ok = 0, broke = 0, sum = 0, fast = 0;
+        var cleared = 0, progSum = 0, broke = 0, fast = 0, fastCl = 0, timeSum = 0, timeN = 0, maxLv = 0, allClear = 0;
         pids.forEach(function (pid) {
           var x = liveOf(pid);
-          if (x.st === "ok") { ok++; if (!fast || (x.tm && x.tm < fast)) fast = x.tm; sum += 100; }
-          else { sum += x.p; if (x.st === "broke") broke++; }
+          cleared += x.cl;
+          progSum += x.cl + partialOf(x);
+          if (x.st === "clear") allClear++;
+          if (x.st === "broke") broke++;
+          if (x.cl > maxLv) maxLv = x.cl;
+          if (x.cl > 0 && x.tm > 0) { timeSum += x.tm; timeN++; if (!fast || x.tm < fast) { fast = x.tm; fastCl = x.cl; } }
         });
         var total = pids.length;
-        rows.push({ i: i, key: String(i), name: teamName(i), color: colorOf(i), total: total, ok: ok, broke: broke,
-          avg: sum / total, rate: ok / total, fast: fast, members: pids });
+        var avgLv = progSum / total;
+        rows.push({ i: i, key: String(i), name: teamName(i), color: colorOf(i), total: total, ok: allClear, cleared: cleared,
+          broke: broke, avgLv: avgLv, progSum: progSum, maxLv: maxLv, fast: fast, fastCl: fastCl,
+          avgTime: timeN ? timeSum / timeN : 0, members: pids });
       }
       rows.sort(function (a, b) {
-        if (S.scoring === "sum") return b.ok - a.ok || b.avg - a.avg || a.name.localeCompare(b.name, "ko");
-        return b.rate - a.rate || b.avg - a.avg || a.name.localeCompare(b.name, "ko");
+        if (S.scoring === "sum") return b.progSum - a.progSum || (a.avgTime || 1e15) - (b.avgTime || 1e15) || a.name.localeCompare(b.name, "ko");
+        return b.avgLv - a.avgLv || (a.avgTime || 1e15) - (b.avgTime || 1e15) || a.name.localeCompare(b.name, "ko");
       });
     } else {
       S.list.forEach(function (p, idx) {
         var x = liveOf(p.pid);
-        rows.push({ i: idx, key: p.pid, name: p.name, color: colorOf(idx), total: 1, ok: x.st === "ok" ? 1 : 0,
-          broke: x.st === "broke" ? 1 : 0, avg: x.st === "ok" ? 100 : x.p, rate: x.st === "ok" ? 1 : 0, fast: x.st === "ok" ? x.tm : 0, members: [p.pid], pid: p.pid, st: x.st, tm: x.tm });
+        var prog = x.cl + partialOf(x);
+        rows.push({ i: idx, key: p.pid, name: p.name, color: colorOf(idx), total: 1,
+          ok: x.st === "clear" ? 1 : 0, broke: x.st === "broke" ? 1 : 0,
+          cl: x.cl, lv: Math.min(LEVEL_COUNT, x.cl + 1), p: x.p, prog: prog, st: x.st, tm: x.tm, members: [p.pid], pid: p.pid });
       });
-      rows.sort(function (a, b) {
-        if (a.ok !== b.ok) return b.ok - a.ok;
-        if (a.ok && b.ok) return (a.fast || 1e12) - (b.fast || 1e12);
-        return b.avg - a.avg;
-      });
+      rows.sort(cmpLevel);
     }
     S.lanes = rows;
     return rows;
@@ -975,53 +999,65 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   function renderPlay() {
     var rows = computeLanes();
-    var okN = 0, brokeN = 0, sumP = 0, cnt = 0, fastName = "", fastTm = 0;
-    S.list.forEach(function (pl) {
-      var x = liveOf(pl.pid);
-      cnt++;
-      if (x.st === "ok") { okN++; if (!fastTm || (x.tm && x.tm < fastTm)) { fastTm = x.tm; fastName = pl.name; } }
-      else { if (x.st === "broke") brokeN++; sumP += x.p; }
-    });
-    if (!cnt) S.players && Object.keys(S.players).forEach(function (pid) {
+    var clearN = 0, brokeN = 0, cnt = 0, lvSum = 0, maxLv = 0, fastName = "", fastTm = 0, fastCl = 0;
+    function statOne(pid, name) {
       var x = liveOf(pid); cnt++;
-      if (x.st === "ok") { okN++; if (!fastTm || (x.tm && x.tm < fastTm)) { fastTm = x.tm; fastName = playerName(pid); } }
-      else { if (x.st === "broke") brokeN++; sumP += x.p; }
-    });
-    var avg = cnt ? (sumP + okN * 100) / cnt : 0;
-    $("#ok-n").textContent = String(okN); $("#broke-n").textContent = String(brokeN);
-    $("#side-ok").textContent = okN + "명"; $("#side-broke").textContent = brokeN + "명";
-    $("#side-rate").textContent = cnt ? Math.round(okN / cnt * 100) + "%" : "0%";
-    $("#side-fast").textContent = fastName ? (fastName + " · " + fmt1(fastTm / 1000) + "초") : "—";
-    $("#avg-big").innerHTML = Math.round(avg) + '%<small>평균 진행률</small>';
+      lvSum += x.cl + partialOf(x);
+      if (x.st === "clear") clearN++;
+      if (x.st === "broke") brokeN++;
+      if (x.cl > maxLv) maxLv = x.cl;
+      if (x.cl > 0 && x.tm > 0 && (!fastTm || x.tm < fastTm)) { fastTm = x.tm; fastName = name; fastCl = x.cl; }
+    }
+    S.list.forEach(function (pl) { statOne(pl.pid, pl.name); });
+    if (!cnt) Object.keys(S.players || {}).forEach(function (pid) { statOne(pid, playerName(pid)); });
+    var avgLv = cnt ? lvSum / cnt : 0;
+    $("#ok-n").textContent = String(clearN); $("#broke-n").textContent = String(brokeN);
+    $("#side-ok").textContent = clearN + "명"; $("#side-broke").textContent = brokeN + "명";
+    $("#side-rate").textContent = maxLv ? ("Lv." + maxLv) : "—";
+    $("#side-fast").textContent = fastName ? (fastName + " · Lv." + fastCl + " " + fmt1(fastTm / 1000) + "초") : "—";
+    $("#avg-big").innerHTML = fmt1(avgLv) + '<small>평균 도달 레벨 (5단계)</small>';
     $("#play-join").innerHTML = "🙋 <b id=\"p-count\">" + cnt + "</b>명";
 
     $("#team-grid").innerHTML = rows.map(function (r, idx) {
-      var pct = Math.round(clamp(r.avg, 0, 100));
+      if (S.mode === "team") {
+        var lvlPct = Math.round(clamp(r.avgLv / LEVEL_COUNT * 100, 0, 100));
+        return '<div class="tcard" style="--tc:' + r.color + '">' +
+          '<div class="tc-head"><span class="tc-name">' + (idx + 1) + ". " + SR.esc(r.name) + '</span>' +
+          '<span class="tc-ok">🪜 ' + r.cleared + '</span></div>' +
+          '<div class="tc-big"><span class="tc-rate">Lv ' + fmt1(r.avgLv) + '</span>' +
+          '<span class="tc-cap">' + (S.scoring === "sum" ? "총 클리어 " + r.cleared + " · 평균 " + fmt1(r.avgLv) : "평균 도달 레벨") + '</span></div>' +
+          '<div class="tc-bar"><i style="width:' + lvlPct + '%"></i></div>' +
+          '<div class="tc-sub"><span>최고 <b>Lv.' + r.maxLv + '</b></span><span>💥 <b>' + r.broke + '</b></span>' +
+          (r.fast ? '<span>⏱ <b>' + fmt1(r.fast / 1000) + '초</b></span>' : '') + '</div></div>';
+      }
+      var done = r.st === "clear";
+      var pct2 = Math.round(clamp(r.prog / LEVEL_COUNT * 100, 0, 100));
+      var shp = shapeForLevel(r.key, S.matchId, r.lv);
+      var stIco = done ? "🏆" : (r.st === "broke" ? "💥" : (r.st === "out" ? "⏰" : "✏️"));
       return '<div class="tcard" style="--tc:' + r.color + '">' +
         '<div class="tc-head"><span class="tc-name">' + (idx + 1) + ". " + SR.esc(r.name) + '</span>' +
-        '<span class="tc-ok">✨ ' + r.ok + (r.total > 1 ? ("/" + r.total) : "") + '</span></div>' +
-        '<div class="tc-big"><span class="tc-rate">' + (S.mode === "team" ? Math.round(r.rate * 100) + "%" : pct + "%") + '</span>' +
-        '<span class="tc-cap">' + (S.mode === "team" ? ("성공률 · " + (S.scoring === "sum" ? "성공 " + r.ok + "명" : "1인당")) : "진행률") + '</span></div>' +
-        '<div class="tc-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="tc-sub"><span>평균 진행률 <b>' + pct + '%</b></span><span>💥 <b>' + r.broke + '</b></span>' +
-        (r.fast ? '<span>⏱ <b>' + fmt1(r.fast / 1000) + '초</b></span>' : '') + '</div></div>';
+        '<span class="tc-ok">' + stIco + ' Lv.' + r.cl + '</span></div>' +
+        '<div class="tc-big"><span class="tc-rate">' + (done ? "🏆 ALL CLEAR" : ("Lv." + r.lv)) + '</span>' +
+        '<span class="tc-cap">' + (done ? ("올클리어 · " + fmt1(r.tm / 1000) + "초") : ("클리어 " + r.cl + "개 · 현재 " + Math.round(r.p) + "%")) + '</span></div>' +
+        '<div class="tc-bar"><i style="width:' + pct2 + '%"></i></div>' +
+        '<div class="tc-sub"><span>' + SHAPE_EMOJI[shp] + ' ' + SR.esc(SHAPE_NAMES[shp]) + '</span>' +
+        (r.cl > 0 ? '<span>⏱ <b>' + fmt1(r.tm / 1000) + '초</b></span>' : '') + '</div></div>';
     }).join("") || '<div class="round-note">참가자를 기다리는 중…</div>';
 
     var all = Object.keys(S.players).map(function (pid) { var x = liveOf(pid); return { pid: pid, x: x, team: num(S.players[pid].team) }; });
-    all.sort(function (a, b) {
-      var ao = a.x.st === "ok" ? 1 : 0, bo = b.x.st === "ok" ? 1 : 0;
-      if (ao !== bo) return bo - ao;
-      if (ao && bo && a.x.tm && b.x.tm) return a.x.tm - b.x.tm;
-      return b.x.p - a.x.p;
-    });
-    var html = all.slice(0, 12).map(function (it) {
+    all.sort(function (a, b) { return cmpLevel(a.x, b.x); });
+    var html = all.map(function (it) {
       var x = it.x;
-      var ico = x.st === "ok" ? "✨" : (x.st === "broke" ? "💥" : (x.st === "out" ? "⏰" : "✏️"));
-      var cls = x.st === "ok" ? " ok" : (x.st === "broke" ? " broke" : "");
+      var done = x.st === "clear";
+      var ico = done ? "🏆" : (x.st === "broke" ? "💥" : (x.st === "out" ? "⏰" : (x.st === "ok" ? "✨" : "✏️")));
+      var cls = done ? " ok" : (x.st === "broke" ? " broke" : "");
+      var barPct = Math.round(clamp((x.cl + partialOf(x)) / LEVEL_COUNT * 100, 0, 100));
+      var lvNow = Math.min(LEVEL_COUNT, x.cl + 1);
       return '<div class="lv-row' + cls + '" style="--tc:' + colorOf(it.team) + '"><span class="dot"></span>' +
         '<span class="nm">' + SR.esc(x.name) + '</span>' +
-        '<span class="bar"><i style="width:' + Math.round(x.st === "ok" ? 100 : x.p) + '%"></i></span>' +
-        '<span class="pct">' + (x.st === "ok" ? "100%" : Math.round(x.p) + "%") + '</span>' +
+        '<span class="pct" style="min-width:4.2em">' + (done ? "ALL CLEAR" : ("Lv." + lvNow + " " + Math.round(x.p) + "%")) + '</span>' +
+        '<span class="bar"><i style="width:' + barPct + '%"></i></span>' +
+        '<span class="pct">' + x.cl + '/5</span>' +
         '<span class="st">' + ico + '</span></div>';
     }).join("");
     $("#live-list").innerHTML = html || '<div class="round-note">참가자를 기다리는 중…</div>';
@@ -1035,7 +1071,6 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         return '<span class="fd ' + f.cls + '">' + f.html + '</span>';
       }).join("");
       var track = $("#feed-track");
-      /* 끊임없이 흐르도록 두 번 이어 붙임 */
       track.innerHTML = S.feed.length ? (items + items) : '<span class="fd">아직 소식이 없어요 — 곧 첫 ‘쩍!’ 소식이 들려올지도?! 🍭</span>';
     }
     if (!S.feed.length) { var tr = $("#feed-track"); if (tr.dataset.init !== "1") { tr.innerHTML = '<span class="fd">아직 소식이 없어요 — 곧 첫 ‘쩍!’ 소식이 들려올지도?! 🍭</span>'; tr.dataset.init = "1"; } }
@@ -1063,18 +1098,16 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.list.forEach(function (p) {
       var x = liveOf(p.pid);
       var key = p.pid;
-      if (x.st === "ok" && !S.seenOk[key]) {
-        S.seenOk[key] = true;
-        pushFeed("✨ <b>" + SR.esc(p.name) + "</b>님 성공! " + (x.tm ? fmt1(x.tm / 1000) + "초" : ""), "good", "ok");
-      } else if (x.st !== "ok") S.seenOk[key] = false;
+      var prevCl = num(S.seenCl[key]);
+      if (x.cl > prevCl) {
+        S.seenCl[key] = x.cl;
+        if (x.st === "clear") pushFeed("🏆 <b>" + SR.esc(p.name) + "</b>님 <b>ALL CLEAR!</b> (" + fmt1(x.tm / 1000) + "초)", "good", "ok");
+        else pushFeed("⬆️ <b>" + SR.esc(p.name) + "</b>님 <b>Lv." + x.cl + "</b> 클리어! (" + fmt1(x.tm / 1000) + "초)", "good", "ok");
+      }
       if (x.st === "broke" && !S.seenBroke[key]) {
         S.seenBroke[key] = true;
-        pushFeed("💥 <b>" + SR.esc(p.name) + "</b>님 쩍!", "bad", "broke");
+        pushFeed("💥 <b>" + SR.esc(p.name) + "</b>님 Lv." + Math.min(LEVEL_COUNT, x.cl + 1) + "에서 쩍! (클리어 " + x.cl + "개)", "bad", "broke");
       } else if (x.st !== "broke") S.seenBroke[key] = false;
-      if (x.rt > (S.seenRt[key] || 0)) {
-        S.seenRt[key] = x.rt;
-        if (!S.seenBroke[key]) pushFeed("🔁 <b>" + SR.esc(p.name) + "</b>님 다시 도전!", "retry", null);
-      }
     });
   }
 
@@ -1122,12 +1155,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.endAt = S.startAt + S.duration * 1000;
     if (S.demo) {
       S.list.forEach(function (p) {
-        S.bots[p.pid] = { p: 0, st: "draw", tm: 0, rt: 0, name: p.name, team: num(p.team),
-          rate: 2.6 + Math.random() * 4.2, breakAt: (Math.random() < 0.36 ? 18 + Math.random() * 62 : 0), retried: false };
+        var ch0 = [0, .12, .24, .36, .5][0];
+        S.bots[p.pid] = { p: 0, st: "draw", tm: 0, cl: 0, rt: 0, name: p.name, team: num(p.team),
+          rate: 3.0 + Math.random() * 1.8, breakAt: (Math.random() < ch0 ? 18 + Math.random() * 62 : 0) };
       });
     }
     $("#play-timer").textContent = String(S.duration);
-    $("#play-mode").textContent = (S.shape === "random" ? "🎲 랜덤" : (SHAPE_EMOJI[S.shape] + " " + SHAPE_NAMES[S.shape])) + " · 재도전 " + (S.retry ? "1회" : "없음");
+    $("#play-mode").textContent = "🪜 레벨 도전 5단계 · " + S.duration + "초";
     renderPlay();
     if (S.live) {
       try {
@@ -1135,7 +1169,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         await SR.dbPatch(SR.roomPath(S.room, "meta"), {
           phase: "play", matchId: S.matchId, startAt: Math.round(S.startAt), endAt: Math.round(S.endAt),
           mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount,
-          scoring: S.scoring, shape: S.shape, duration: S.duration, retry: S.retry
+          scoring: S.scoring, shape: "levels", duration: S.duration, retry: 0, levelCount: LEVEL_COUNT
         });
       } catch (e) { showErr(SR.errorText(e)); }
     }
@@ -1156,16 +1190,18 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         var dt = 0.12;
         Object.keys(S.bots).forEach(function (pid) {
           var b = S.bots[pid];
-          if (b.st === "ok" || b.st === "out") return;
-          if (b.st === "broke") {
-            if (S.retry && !b.retried && t - b.brokeAt > 1200) {
-              b.retried = true; b.rt = 1; b.st = "draw"; b.p = 0; b.breakAt = 0; b.rate = 2.4 + Math.random() * 3.6;
-            }
-            return;
-          }
+          if (b.st === "broke" || b.st === "out" || b.st === "clear") return;
           b.p += b.rate * dt;
-          if (b.breakAt && b.p >= b.breakAt) { b.st = "broke"; b.brokeAt = t; return; }
-          if (b.p >= 100) { b.p = 100; b.st = "ok"; b.tm = Math.round(t - S.startAt); }
+          if (b.breakAt && b.p >= b.breakAt) { b.st = "broke"; b.p = b.breakAt; return; }
+          if (b.p >= 100) {
+            b.cl++; b.p = 0; b.tm = Math.round(t - S.startAt);
+            if (b.cl >= LEVEL_COUNT) { b.cl = LEVEL_COUNT; b.st = "clear"; b.p = 100; return; }
+            var lv = b.cl + 1;
+            b.rate = 3.0 - lv * 0.22 + Math.random() * 1.6;
+            var ch = [0, .14, .26, .38, .52][lv - 1] || .5;
+            b.breakAt = Math.random() < ch ? 18 + Math.random() * 64 : 0;
+            b.st = "draw";
+          }
         });
       }
       if (t >= S.startAt) checkEvents();
@@ -1200,26 +1236,21 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var playersOut = {};
     S.list.forEach(function (p) {
       var x = liveOf(p.pid);
-      playersOut[p.pid] = { name: p.name, team: num(p.team), p: Math.round(x.p * 10) / 10, st: x.st, tm: x.tm, rt: x.rt };
+      playersOut[p.pid] = { name: p.name, team: num(p.team), p: Math.round(x.p * 10) / 10, st: x.st, tm: x.tm, rt: x.rt, cl: x.cl };
     });
     var indiv = S.list.map(function (p, idx) {
       var x = liveOf(p.pid);
-      return { pid: p.pid, name: p.name, team: num(p.team), color: colorOf(idx), p: Math.round(x.p * 10) / 10, st: x.st, tm: x.tm, rt: x.rt };
+      return { pid: p.pid, name: p.name, team: num(p.team), color: colorOf(idx), p: Math.round(x.p * 10) / 10, st: x.st, tm: x.tm, rt: x.rt, cl: x.cl, lv: Math.min(LEVEL_COUNT, x.cl + 1) };
     });
-    indiv.sort(function (a, b) {
-      var ao = a.st === "ok" ? 1 : 0, bo = b.st === "ok" ? 1 : 0;
-      if (ao !== bo) return bo - ao;
-      if (ao && bo) return (a.tm || 1e15) - (b.tm || 1e15) || a.name.localeCompare(b.name, "ko");
-      return b.p - a.p || a.name.localeCompare(b.name, "ko");
-    });
+    indiv.sort(cmpLevel);
     var teams = S.mode === "team" ? computeLanes().map(function (r) {
-      return { i: r.i, name: r.name, color: r.color, total: r.total, ok: r.ok, broke: r.broke,
-        avg: Math.round(r.avg * 10) / 10, rate: Math.round(r.rate * 1000) / 10, fast: r.fast, members: r.members.length };
+      return { i: r.i, name: r.name, color: r.color, total: r.total, cleared: r.cleared, maxLv: r.maxLv,
+        avgLv: Math.round(r.avgLv * 10) / 10, broke: r.broke, fast: r.fast, avgTime: Math.round(r.avgTime), members: r.members.length };
     }) : [];
     var mvp = null;
-    indiv.forEach(function (r) { if (r.st === "ok") { if (!mvp || (r.tm && r.tm < mvp.tm)) mvp = r; } });
+    indiv.forEach(function (r) { if (r.cl > 0 && (!mvp || cmpLevel(r, mvp) < 0)) mvp = r; });
     return {
-      mode: S.mode, scoring: S.scoring, shape: S.shape, duration: S.duration, retry: S.retry,
+      mode: S.mode, scoring: S.scoring, shape: "levels", levelCount: LEVEL_COUNT, duration: S.duration, retry: 0,
       players: playersOut, indiv: indiv, teams: teams, mvp: mvp, startAt: S.startAt, endAt: now()
     };
   }
@@ -1239,6 +1270,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     confetti(window.innerWidth / 2, window.innerHeight * .34, 160);
   }
 
+  function lvDetail(r) {
+    if (r.st === "clear") return "🏆 Lv.5 ALL CLEAR!";
+    if (r.st === "broke") return "💥 Lv." + Math.min(LEVEL_COUNT, r.cl + 1) + "에서 쩍!";
+    if (r.st === "out") return "⏰ 시간 종료 · Lv." + Math.min(LEVEL_COUNT, r.cl + 1) + " " + Math.round(r.p) + "%";
+    return "Lv." + Math.min(LEVEL_COUNT, r.cl + 1) + " 도전 중 " + Math.round(r.p) + "%";
+  }
   function renderResults() {
     var final = S.final || buildFinal();
     var podium = $("#podium"), board = $("#board"), mvpBox = $("#mvp-banner");
@@ -1246,18 +1283,18 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var rows;
     if (final.mode === "team") {
       rows = final.teams.map(function (t) {
-        return { name: t.name, color: t.color, hits: useSum ? (t.ok + "명 성공") : (t.rate + "% 성공률"),
-          sub: "성공 " + t.ok + "/" + t.total + " · 평균 " + t.avg + "%", raw: t, isTeam: true };
+        return { name: t.name, color: t.color, hits: "평균 Lv " + fmt1(t.avgLv),
+          sub: "총 클리어 " + t.cleared + " · 최고 Lv." + t.maxLv + " · 💥 " + t.broke + "명", raw: t, isTeam: true };
       });
     } else {
       rows = final.indiv.map(function (r, i) {
-        return { name: r.name, color: colorOf(i), hits: r.st === "ok" ? ("✨ " + fmt1(r.tm / 1000) + "초") : (Math.round(r.p) + "%"),
-          sub: r.st === "ok" ? "성공!" : (r.st === "broke" ? "💥 쩍" : (r.st === "out" ? "⏰ 시간초과" : "진행 " + Math.round(r.p) + "%")), raw: r, isTeam: false };
+        var hits = r.st === "clear" ? ("🏆 ALL CLEAR " + fmt1(r.tm / 1000) + "초") : ("Lv." + r.cl + " 클리어" + (r.cl > 0 ? " · " + fmt1(r.tm / 1000) + "초" : ""));
+        return { name: r.name, color: colorOf(i), hits: hits, sub: lvDetail(r), raw: r, isTeam: false };
       });
     }
     if (!rows.length) rows = [{ name: "-", color: "#7f758c", hits: "-", sub: "", isTeam: final.mode === "team" }];
-    $("#result-title").textContent = "달고나 뽑기 결과 — " + (final.mode === "team" ? "조별 대결" : "개인전");
-    $("#board-title").textContent = final.mode === "team" ? ("조별 기록 · " + (useSum ? "성공 인원" : "성공률") + " 순") : "개인 기록 · 성공 시간 순";
+    $("#result-title").textContent = "달고나 뽑기 결과 — " + (final.mode === "team" ? "조별 대결" : "개인전") + " · 레벨 도전 5단계";
+    $("#board-title").textContent = final.mode === "team" ? ("조별 기록 · " + (useSum ? "총 클리어 레벨" : "평균 도달 레벨") + " 순") : "개인 기록 · 최고 레벨 → 클리어 시간 순";
 
     podium.innerHTML = rows.slice(0, 4).map(function (r, i) {
       var cls = i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : "p4";
@@ -1268,14 +1305,17 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }).join("");
 
     var top = rows[0];
-    var topVal = final.mode === "team" ? ("성공률 " + top.raw.rate + "% · 성공 " + top.raw.ok + "/" + top.raw.total + "명") : top.raw.name + "님 성공!";
-    $("#podium-sub").innerHTML = "🏆 우승 <b>" + SR.esc(top.name) + "</b> · " + SR.esc(topVal) + " 🍭";
+    if (final.mode === "team") {
+      $("#podium-sub").innerHTML = "🏆 우승 <b>" + SR.esc(top.name) + "</b> · 평균 도달 <b>Lv " + fmt1(top.raw.avgLv) + "</b> · 총 클리어 " + top.raw.cleared + "개 🍭";
+    } else {
+      $("#podium-sub").innerHTML = "🏆 우승 <b>" + SR.esc(top.name) + "</b> · " + SR.esc(top.hits) + (top.raw.cl > 0 ? " · " + SR.esc(lvDetail(top.raw)) : "") + " 🍭";
+    }
 
     if (final.mvp) {
-      mvpBox.innerHTML = '<div class="mvp-cap">🍭 오늘의 달고나 장인 MVP · 가장 빠른 성공</div><div class="mvp-row">' +
+      mvpBox.innerHTML = '<div class="mvp-cap">🍭 오늘의 달고나 장인 MVP · 최고 레벨 최단 클리어</div><div class="mvp-row">' +
         '<span class="mvp-item"><span class="mvp-who">' + SR.esc(final.mvp.name) +
         (final.mode === "team" ? ' <small>' + SR.esc(teamName(final.mvp.team)) + '</small>' : '') + '</span>' +
-        '<span class="mvp-hits">⏱ ' + fmt1(final.mvp.tm / 1000) + '초 성공!</span></span></div>';
+        '<span class="mvp-hits">' + (final.mvp.cl >= LEVEL_COUNT ? "🏆 ALL CLEAR" : "Lv." + final.mvp.cl) + ' · ⏱ ' + fmt1(final.mvp.tm / 1000) + '초</span></span></div>';
       mvpBox.style.display = "";
     } else mvpBox.style.display = "none";
 
@@ -1283,32 +1323,31 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (final.mode === "team") {
       html += final.teams.map(function (t, i) {
         return '<div class="rk-row' + (i === 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span>' +
-          '<span class="nm">' + SR.esc(t.name) + '<small>성공 ' + t.ok + '/' + t.total + '명 · 쩍 ' + t.broke + '명' + (t.fast ? ' · 최단 ' + fmt1(t.fast / 1000) + '초' : '') + '</small></span>' +
-          '<span class="pt">' + t.rate + '%<small>성공률</small></span>' +
-          '<span class="pz">평균 ' + t.avg + '%</span></div>';
+          '<span class="nm">' + SR.esc(t.name) + '<small>총 클리어 ' + t.cleared + '개 · 최고 Lv.' + t.maxLv + ' · 💥 쩍 ' + t.broke + '명' + (t.fast ? ' · ⏱ ' + fmt1(t.fast / 1000) + '초' : '') + '</small></span>' +
+          '<span class="pt">Lv ' + fmt1(t.avgLv) + '<small>평균 도달</small></span>' +
+          '<span class="pz">총 클리어 ' + t.cleared + '</span></div>';
       }).join("");
-      var oks = final.indiv.filter(function (r) { return r.st === "ok"; }).slice(0, 6);
-      html += '<div class="rk-row sub-head">성공자 · 빠른 순</div>';
-      html += oks.length ? oks.map(function (r, i) {
-        return '<div class="rk-row' + (i === 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span>' +
-          '<span class="nm">' + SR.esc(r.name) + '<small>' + SR.esc(teamName(r.team)) + (r.rt ? ' · 재도전 성공' : '') + '</small></span>' +
-          '<span class="pt">' + fmt1(r.tm / 1000) + '초<small>성공</small></span>' +
-          '<span class="pz">🍭 장인!</span></div>';
-      }).join("") : '<div class="round-note" style="padding:.4em .6em">이번 판은 성공자가 없어요… 다음엔 꼭! 🍭</div>';
+      html += '<div class="rk-row sub-head">개인 기록 · 최고 레벨 순</div>';
+      html += final.indiv.map(function (r, i) {
+        return '<div class="rk-row' + (i === 0 && r.cl > 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span>' +
+          '<span class="nm">' + SR.esc(r.name) + '<small>' + SR.esc(teamName(r.team)) + ' · ' + SR.esc(lvDetail(r)) + '</small></span>' +
+          '<span class="pt">' + (r.cl >= LEVEL_COUNT ? "ALL CLEAR" : ("Lv." + r.cl)) + '<small>' + (r.cl > 0 ? fmt1(r.tm / 1000) + '초' : '도전') + '</small></span>' +
+          '<span class="pz">' + (r.st === "clear" ? "🏆" : (r.st === "broke" ? "💥" : "✏️")) + '</span></div>';
+      }).join("");
     } else {
       html += final.indiv.map(function (r, i) {
-        return '<div class="rk-row' + (i === 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span>' +
-          '<span class="nm">' + SR.esc(r.name) + '<small>' + (r.st === "ok" ? "✨ 성공!" : (r.st === "broke" ? "💥 쩍! " + Math.round(r.p) + "%" : (r.st === "out" ? "⏰ 시간초과 " + Math.round(r.p) + "%" : "진행 " + Math.round(r.p) + "%"))) + (r.rt ? " · 재도전" : "") + '</small></span>' +
-          '<span class="pt">' + (r.st === "ok" ? (fmt1(r.tm / 1000) + "초") : (Math.round(r.p) + "%")) + '<small>' + (r.st === "ok" ? "성공" : "진행률") + '</small></span>' +
-          '<span class="pz">' + (r.st === "ok" ? "🍭" : (r.st === "broke" ? "💥" : "✏️")) + '</span></div>';
+        return '<div class="rk-row' + (i === 0 && r.cl > 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span>' +
+          '<span class="nm">' + SR.esc(r.name) + '<small>' + SR.esc(lvDetail(r)) + (r.rt ? " · 재도전" : "") + '</small></span>' +
+          '<span class="pt">' + (r.cl >= LEVEL_COUNT ? "ALL CLEAR" : ("Lv." + r.cl)) + '<small>' + (r.cl > 0 ? fmt1(r.tm / 1000) + "초" : "도전") + '</small></span>' +
+          '<span class="pz">' + (r.st === "clear" ? "🏆" : (r.st === "broke" ? "💥" : "✏️")) + '</span></div>';
       }).join("");
     }
     board.innerHTML = html || '<div class="round-note">기록이 없어요.</div>';
 
-    var okAll = final.indiv.filter(function (r) { return r.st === "ok"; }).length;
+    var clearAll = final.indiv.filter(function (r) { return r.st === "clear"; }).length;
     var brokeAll = final.indiv.filter(function (r) { return r.st === "broke"; }).length;
-    $("#res-note").textContent = final.duration + "초 · " + (final.shape === "random" ? "랜덤 모양" : SHAPE_NAMES[final.shape]) + " · 재도전 " + (final.retry ? "1회" : "없음") +
-      " · 참여 " + final.indiv.length + "명 · 성공 " + okAll + "명 · 쩍 " + brokeAll + "명";
+    var topCl = 0; final.indiv.forEach(function (r) { if (r.cl > topCl) topCl = r.cl; });
+    $("#res-note").textContent = final.duration + "초 · 레벨 도전 5단계 (Lv.1 우산 → Lv.5 눈꽃·나선) · 참여 " + final.indiv.length + "명 · 올클리어 " + clearAll + "명 · 💥 쩍 " + brokeAll + "명 · 최고 도달 Lv." + topCl;
   }
 
   function againSameRoom() {
@@ -1341,7 +1380,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#qr").innerHTML = '<div style="color:#4a3a26;font-size:.9rem;text-align:center;line-height:1.7;font-weight:800">데모 모드<br><span style="font-size:.78rem;font-weight:650">가상 참가자 ' + n + '명과<br>한 판을 연습합니다</span></div>';
     $("#qr-url").textContent = "";
     $("#lobby-hint").textContent = "데모 모드 · 가상 참가자 " + n + "명이 들어와 있어요.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + S.duration + "초 · " + (S.shape === "random" ? "랜덤" : SHAPE_NAMES[S.shape]);
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + S.duration + "초 · 🪜 레벨 도전 5단계";
     rosterKey = ""; renderRoster(S.list); bumpJoin(n);
     $("#btn-start").textContent = "🍭 달고나 뽑기 시작 (" + n + "명)";
     $("#btn-start").disabled = false;
@@ -1377,6 +1416,64 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         pts.push([x * 0.035, y * 0.035 - 0.21]);
       }
       pts.push(pts[0].slice());
+    } else if (kind === "butterfly") {
+      /* 나비 곡선: r = e^{sin t} - 2cos(4t) + sin^5((2t-π)/24) */
+      var bf = [];
+      for (i = 0; i < 360; i++) {
+        t = i / 360 * Math.PI * 2 + Math.PI / 2;   /* 날개가 위로 오도록 회전 */
+        var rr = Math.exp(Math.sin(t)) - 2 * Math.cos(4 * t) + Math.pow(Math.sin((2 * t - Math.PI) / 24), 5);
+        bf.push([rr * Math.sin(t), -rr * Math.cos(t)]);
+      }
+      var mx = 0; bf.forEach(function (p) { mx = Math.max(mx, Math.abs(p[0]), Math.abs(p[1])); });
+      var sc = 0.64 / (mx || 1);
+      for (i = 0; i < bf.length; i++) pts.push([bf[i][0] * sc, bf[i][1] * sc]);
+      pts.push(pts[0].slice());
+    } else if (kind === "flower") {
+      /* 6장 꽃잎 장미 곡선 */
+      for (i = 0; i < 300; i++) {
+        t = i / 300 * Math.PI * 2;
+        var r1 = 0.40 + 0.22 * Math.cos(6 * t) + 0.04 * Math.cos(12 * t);
+        pts.push([r1 * Math.cos(t), r1 * Math.sin(t)]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "maple") {
+      var mp = [[0, 0.62], [0.06, 0.42], [0.22, 0.48], [0.18, 0.32], [0.42, 0.36], [0.35, 0.22], [0.62, 0.12],
+        [0.44, 0.04], [0.50, -0.16], [0.28, -0.14], [0.16, -0.38], [0.06, -0.24], [0, -0.64],
+        [-0.06, -0.24], [-0.16, -0.38], [-0.28, -0.14], [-0.50, -0.16], [-0.44, 0.04], [-0.62, 0.12],
+        [-0.35, 0.22], [-0.42, 0.36], [-0.18, 0.32], [-0.22, 0.48], [-0.06, 0.42], [0, 0.62]];
+      for (i = 0; i < mp.length; i++) {
+        var m0 = mp[i], m1 = mp[(i + 1) % mp.length];
+        for (var km = 0; km < 6; km++) pts.push([m0[0] + (m1[0] - m0[0]) * km / 6, m0[1] + (m1[1] - m0[1]) * km / 6]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "mandala") {
+      for (i = 0; i < 480; i++) {
+        t = i / 480 * Math.PI * 2;
+        var r2 = 0.36 + 0.19 * Math.cos(8 * t) + 0.07 * Math.cos(16 * t) + 0.03 * Math.cos(24 * t);
+        pts.push([r2 * Math.cos(t), r2 * Math.sin(t)]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "polygonstar") {
+      var psv = [];
+      for (i = 0; i < 16; i++) { a = -Math.PI / 2 + i * Math.PI / 8; var rr2 = (i % 2 === 0) ? 0.66 : 0.27; psv.push([rr2 * Math.cos(a), rr2 * Math.sin(a)]); }
+      for (i = 0; i < 16; i++) {
+        var q0 = psv[i], q1 = psv[(i + 1) % 16];
+        for (var kp = 0; kp < 6; kp++) pts.push([q0[0] + (q1[0] - q0[0]) * kp / 6, q0[1] + (q1[1] - q0[1]) * kp / 6]);
+      }
+      pts.push(psv[0].slice());
+    } else if (kind === "snowflake") {
+      for (i = 0; i < 360; i++) {
+        t = i / 360 * Math.PI * 2;
+        var r3 = 0.24 + 0.40 * Math.pow(Math.abs(Math.cos(3 * t)), 2.2) + 0.05 * Math.cos(12 * t);
+        pts.push([r3 * Math.cos(t), r3 * Math.sin(t)]);
+      }
+      pts.push(pts[0].slice());
+    } else if (kind === "spiral") {
+      for (i = 0; i <= 260; i++) {
+        t = i / 260 * Math.PI * 4;    /* 2바퀴 나선 */
+        var r4 = 0.04 + 0.58 * (t / (Math.PI * 4));
+        pts.push([r4 * Math.cos(t), r4 * Math.sin(t)]);
+      }
     } else { /* umbrella */
       for (i = 0; i <= 60; i++) { a = Math.PI - i / 60 * Math.PI; pts.push([0.60 * Math.cos(a), 0.04 - 0.58 * Math.sin(a)]); }
       for (i = 1; i <= 16; i++) pts.push([0.60 - 0.60 * i / 16, 0.04]);
@@ -1587,7 +1684,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
   function soloStart() {
     Sound.init(); Sound.click();
     SOLO.active = true; SOLO.phase = "play";
-    SOLO.shape = S.shape === "random" ? SHAPES[Math.floor(Math.random() * SHAPES.length)] : S.shape;
+    SOLO.shape = "umbrella";
     SOLO.pts = shapePts(SOLO.shape);
     SOLO.cur = 0; SOLO.cracks = 0; SOLO.offPath = false; SOLO.crackSegs = []; SOLO.ok = false; SOLO.broke = false; SOLO.tracing = false;
     SOLO.retryUsed = 0; SOLO.retryMax = S.retry ? 1 : 0; SOLO.nextCrackAt = 0;

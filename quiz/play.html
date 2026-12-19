@@ -271,6 +271,7 @@ h1, h2, h3, p { margin: 0; }
     picked: null, submitted: false, revealed: false, submittedAt: 0,
     sound: true, offset: 0, doneShown: false,
     round: 0, totalRounds: 0, q: null, reveal: null,
+    survival: false, elimRound: 0, won: false,
     myScore: 0, myCorrect: 0, myPlayed: 0, myLast: 0
   };
   window.QUIZ_PLAY = { state: P };
@@ -280,6 +281,7 @@ h1, h2, h3, p { margin: 0; }
   function now() { return Date.now() + P.offset; }
   function colorOf(i) { return TEAM_COLORS[((i % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length]; }
   function esc(s) { return SR.esc(s); }
+  function S_SAFE(arr) { return !!(arr && arr.indexOf(P.pid) >= 0); }
   function toast(msg, ms) {
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("on"); }, ms || 2200);
@@ -462,6 +464,7 @@ h1, h2, h3, p { margin: 0; }
 
   function enableOpts() {
     if (P.submitted || P.revealed) return;
+    if (P.survival && P.elimRound > 0) { $$("#p-opts .p-opt").forEach(function (b) { b.disabled = true; }); return; }
     $$("#p-opts .p-opt").forEach(function (b) { b.disabled = false; });
     var msg = $("#p-msg");
     if (!P.submitted) { msg.className = "msg-box wait"; msg.innerHTML = "문제를 읽고 <b>정답</b>을 빠르게 터치하세요! ⚡"; }
@@ -470,6 +473,7 @@ h1, h2, h3, p { margin: 0; }
 
   async function pick(ch) {
     if (P.submitted || P.revealed || P.phase !== "play") return;
+    if (P.survival && P.elimRound > 0) return;
     if (!P.q) return;
     if (now() < num(P.meta.startAt) - 100) { toast("아직 시작 전이에요! 잠깐만요 ⏳"); return; }
     Sound.init(); Sound.click();
@@ -526,7 +530,21 @@ h1, h2, h3, p { margin: 0; }
     $("#p-timernum").textContent = "공개";
 
     var msg = $("#p-msg");
+    if (rev.survival) {
+      P.survival = true;
+      if (rev.survOut && rev.survOut.indexOf(P.pid) >= 0 && !P.elimRound) P.elimRound = P.round || num(rev.round) || 1;
+      if (rev.survWinners && rev.survWinners.indexOf(P.pid) >= 0) P.won = true;
+      var svLead = P.elimRound ? "💀 <b>탈락!</b> " + P.elimRound + "번 문제에서 탈락했어요." : "";
+      if (rev.survAllOut) svLead += " 전원 탈락 — 직전 라운드 생존자 공동 우승!";
+      else if (S_SAFE(rev.survWinners)) svLead += " 🏆 <b>우승!</b> 끝까지 살아남았어요!";
+    }
     var myCh = P.picked;
+    if (P.survival && P.elimRound > 0) {
+      msg.className = "msg-box bad";
+      msg.innerHTML = "💀 <b>탈락!</b> " + P.elimRound + "번 문제에서 탈락했어요. " + (P.won ? "🏆 <b>우승!</b>" : "정답은 <b>" + LETTERS[answer] + " · " + esc(P.q.ch[answer]) + "</b> — 남은 생존자를 응원해 주세요!") + "<br>💡 " + esc(rev.explain || "");
+      refreshMyScores().then(paintHeaderScore);
+      return;
+    }
     if (myCh === null) {
       msg.className = "msg-box wait";
       msg.innerHTML = "정답은 <b>" + LETTERS[answer] + " · " + esc(P.q.ch[answer]) + "</b><br>💡 " + esc(rev.explain || "");
@@ -577,7 +595,9 @@ h1, h2, h3, p { margin: 0; }
         P.matchId = num(m.matchId);
         P.roundId = -1; P.picked = null; P.submitted = false; P.revealed = false; P.doneShown = false;
         P.myScore = 0; P.myCorrect = 0; P.myPlayed = 0; P.myLast = 0;
+        P.survival = !!m.survival; P.elimRound = 0; P.won = false;
       }
+      if (m.survival != null) P.survival = !!m.survival && P.meta.mode === "solo";
       var rid = num(m.roundId);
       if (rid !== P.roundId) {
         P.roundId = rid; P.round = num(m.round); P.totalRounds = num(m.totalRounds) || 10;
@@ -605,6 +625,21 @@ h1, h2, h3, p { margin: 0; }
     view("done");
     $("#countdown").classList.remove("on");
     var em = $("#done-emoji"), title = $("#done-title"), score = $("#done-score"), sub = $("#done-sub"), chips = $("#done-chips");
+    if (final && final.survival) {
+      var won = (final.winners || []).indexOf(P.pid) >= 0;
+      var me2 = final.players ? final.players[P.pid] : null;
+      var er = (final.elim && final.elim[P.pid]) || P.elimRound || 0;
+      em.textContent = won ? "🏆" : "💀";
+      title.textContent = won ? (final.allOut ? "🏆 공동 우승! (전원 탈락)" : (final.winners.length > 1 ? "🏆 공동 우승!" : "🏆 최후의 생존자 우승!")) : ("💀 탈락 · R" + (er || "-") + " 탈락");
+      score.textContent = me2 ? me2.score + "점" : (P.myScore + "점");
+      sub.textContent = me2 ? ("정답 " + me2.correct + " / " + me2.played + "문제" + (won ? " · 💀 끝까지 살아남았어요!" : "")) : "결과는 진행자 화면에서 발표됩니다.";
+      chips.innerHTML = '<span class="mini-chip">방 ' + esc(P.room) + '</span>' +
+        '<span class="mini-chip">' + esc(P.name) + '</span>' +
+        '<span class="mini-chip">💀 서바이벌</span>' +
+        (final.mvp ? '<span class="mini-chip" style="color:#ffd166;border-color:rgba(255,209,102,.5)">⚡ MVP ' + esc(final.mvp.name) + '</span>' : "");
+      Sound[won ? "good" : "bad"]();
+      return;
+    }
     if (final && final.mode === "team") {
       var myT = null, rank = 1;
       (final.teams || []).forEach(function (t, i) { if (num(t.i) === P.team) { myT = t; rank = i + 1; } });
@@ -668,7 +703,7 @@ h1, h2, h3, p { margin: 0; }
           $$("#p-opts .p-opt").forEach(function (b) { b.disabled = true; });
         } else {
           $("#countdown").classList.remove("on");
-          if (!P.submitted) {
+          if (!P.submitted && !(P.survival && P.elimRound > 0)) {
             $$("#p-opts .p-opt").forEach(function (b) { b.disabled = false; });
             var msg = $("#p-msg");
             if (msg.classList.contains("wait") && msg.textContent.indexOf("곧") === 0) { msg.innerHTML = "문제를 읽고 <b>정답</b>을 빠르게 터치하세요! ⚡"; }

@@ -273,6 +273,24 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 .solo-msg { text-align: center; font-size: .95rem; font-weight: 800; color: var(--muted); padding: .4em; }
 .solo-msg b { color: var(--gold); }
 .solo-side { flex: 0 0 clamp(190px,19vw,260px); display: flex; flex-direction: column; gap: .6em; min-height: 0; }
+/* 개인전 토너먼트 1:1 지목 카드 */
+.tourn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .5rem; align-content: start; overflow-y: auto; width: 100%; height: 100%; padding:.1rem; }
+.tcard2 { display: flex; flex-direction: column; gap: .3rem; padding: .55rem .7rem; border-radius: .85rem; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); min-width: 0; }
+.tcard2 .tp-head { font-size: .62rem; font-weight: 850; color: var(--dim); letter-spacing: .04em; }
+.tcard2 .tp-who { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: .95rem; font-weight: 900; }
+.tcard2 .tp-who span { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcard2 .tp-who i { font-style: normal; color: var(--accent-2); font-weight: 900; font-size: .8rem; }
+.tcard2 .tp-chips { display: flex; justify-content: center; gap: .3rem; font-size: .7rem; font-weight: 800; color: var(--muted); }
+.tcard2 .tp-chips b { padding: .1em .5em; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--ink); }
+.tcard2 .tp-chips b.wait { opacity: .45; }
+.tcard2.matched { border-color: rgba(95,227,161,.75); background: linear-gradient(180deg, rgba(95,227,161,.18), rgba(95,227,161,.04)); box-shadow: 0 0 22px -8px rgba(95,227,161,.8); }
+.tcard2.mismatch { border-color: rgba(255,93,115,.55); background: linear-gradient(180deg, rgba(255,93,115,.12), rgba(255,93,115,.02)); opacity: .82; }
+.tcard2.bye { border-style: dashed; border-color: rgba(255,209,102,.6); background: rgba(255,209,102,.07); }
+.tcard2 .tp-res { text-align: center; font-size: .74rem; font-weight: 900; }
+.tcard2.matched .tp-res { color: #9bf3c8; }
+.tcard2.mismatch .tp-res { color: #ff9aac; }
+.tcard2.bye .tp-res { color: #ffe6a3; }
 .solo-result { position: absolute; inset: 0; display: none; place-items: center; z-index: 20;
   background: rgba(7,8,16,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 1rem; }
 .solo-result.on { display: grid; }
@@ -389,6 +407,12 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       <div class="card">
         <h2><b>1</b> 진행 방식</h2>
         <div id="hilab-team"></div>
+        <div class="row-line" id="tourn-row" style="display:none">
+          <span class="lbl">개인전 방식</span>
+          <button class="chip-btn on" data-tourn="0">방 전체 다수파</button>
+          <button class="chip-btn" data-tourn="1">🤝 토너먼트 (1:1 지목)</button>
+        </div>
+        <p class="note" id="tourn-note" style="display:none">🤝 <b>개인전 토너먼트</b> — 매 라운드 무작위로 <b>둘씩 짝</b>을 지어 화면에 지목합니다. 지목된 두 사람이 동시에 답해서 <b>답이 일치하면 두 사람 모두 다음 라운드 진출</b>, 불일치하면 탈락! 홀수 인원은 한 명이 <b>부전승</b>. 최후의 1~2명이 우승!</p>
         <p class="note" id="mode-note">팀전 — 매 라운드 조원끼리 얼마나 같은 선택을 했는지 <b>일치율(%)</b>로 겨룹니다. 인원이 달라도 공평하게 조별 평균 일치율을 함께 보여 드려요.</p>
       </div>
 
@@ -426,7 +450,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           <div><i>②</i><span>진행자가 시작하면 질문이 뜨고, 폰에서 <b>말 없이</b> A/B를 터치합니다.</span></div>
           <div><i>③</i><span>조별 <b>일치율</b> = 최다 선택 인원 ÷ 참여 인원 × 100(%) → 그대로 점수!</span></div>
           <div><i>④</i><span>조원 <b>전원 일치</b>(2명 이상)면 보너스 <b>+20점</b>!</span></div>
-          <div><i>⑤</i><span>개인전은 방 전체의 <b>다수파</b>를 맞히면 +100점 (만장일치 +50)</span></div>
+          <div><i>⑤</i><span>개인전은 방 전체의 <b>다수파</b>를 맞히면 +100점 (만장일치 +50) · <b>🤝 토너먼트</b>에서는 무작위로 지목된 <b>1:1 짝</b>이 답을 맞히면 진출, 틀리면 탈락!</span></div>
         </div>
         <p class="note">조별 순위는 <b>누적 점수</b> → 동점이면 <b>평균 일치율</b> 순. 결과 화면에 조별 1·2·3위와 개인 <b>다수파 적중왕</b>도 뽑아요.</p>
       </div>
@@ -688,7 +712,8 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     teamScores: [], teamAgreeSum: [], teamAgreeRounds: [],
     indScore: {}, indHits: {}, indPlayed: {},
     history: [], reveal: null,
-    botPlan: []
+    botPlan: [],
+    tournament: false, alive: {}, tPairs: [], tBye: null, tElim: {}, tDone: false, tWinners: [], tAllOut: false, tLog: []
   };
   window.TELEPATHY_HOST = { state: S };
 
@@ -836,14 +861,22 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       }
     });
   }
+  function pillText() {
+    return (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.rounds + "라운드 · " + S.duration + "초" + (S.mode === "solo" && S.tournament ? " · 🤝토너먼트" : "");
+  }
   function renderSetup() {
     $$("[data-rounds]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-rounds")) === S.rounds); });
     $$("[data-dur]").forEach(function (b) { b.classList.toggle("on", num(b.getAttribute("data-dur")) === S.duration); });
+    $$("[data-tourn]").forEach(function (b) { b.classList.toggle("on", (b.getAttribute("data-tourn") === "1") === !!S.tournament); });
+    var trRow = $("#tourn-row"); if (trRow) trRow.style.display = S.mode === "solo" ? "" : "none";
+    var trNote = $("#tourn-note"); if (trNote) trNote.style.display = (S.mode === "solo" && S.tournament) ? "" : "none";
     $("#mode-note").innerHTML = S.mode === "team"
       ? "팀전 — 매 라운드 조원끼리 얼마나 같은 선택을 했는지 <b>일치율(%)</b>로 겨룹니다. 최다 선택 인원 ÷ 참여 인원 × 100 → 그대로 점수, <b>전원 일치(2명 이상) +20점</b>!"
-      : "개인전 — 방 전체의 <b>다수파</b>를 고르면 +100점! 만장일치가 나오면 +50점 보너스. 조 없이 개인 점수로 순위를 냅니다.";
+      : (S.tournament
+        ? "개인전 <b>🤝 토너먼트</b> — 무작위로 <b>둘씩 지목</b>된 1:1 짝이 동시에 답합니다. <b>답이 일치하면 진출, 불일치하면 탈락</b>! 홀수 인원은 한 명 <b>부전승</b>."
+        : "개인전 — 방 전체의 <b>다수파</b>를 고르면 +100점! 만장일치가 나오면 +50점 보너스. 조 없이 개인 점수로 순위를 냅니다.");
     $("#opt-note").innerHTML = "이번 판: <b>" + S.rounds + "라운드</b> · 라운드마다 <b>" + S.duration + "초</b>. 질문 " + QUESTIONS.length + "개 중 무작위로 뽑아 진행합니다.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.rounds + "라운드 · " + S.duration + "초";
+    $("#lobby-mode-pill").textContent = pillText();
     if (teamUI) teamUI.set({ mode: S.mode, count: S.teamCount, names: S.teamNames });
     var qi = (S.rounds * 7 + 3) % QUESTIONS.length;
     var qq = QUESTIONS[qi];
@@ -915,14 +948,15 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     try {
       await SR.dbPut(SR.roomPath(S.room, "meta"), {
         game: "telepathy", phase: "lobby", mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, rounds: S.rounds, duration: S.duration, matchId: 0, createdAt: Date.now()
+        teamCount: S.teamCount, rounds: S.rounds, duration: S.duration, matchId: 0,
+        tournament: !!(S.mode === "solo" && S.tournament), createdAt: Date.now()
       });
       await SR.dbDelete(SR.roomPath(S.room, "players")).catch(function () {});
       await SR.dbDelete(SR.roomPath(S.room, "answers")).catch(function () {});
       await syncClock();
     } catch (e) { showErr(SR.errorText(e)); return; }
     $("#room-code").textContent = S.room;
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (S.teamCount + "조") : "개인전") + " · " + S.rounds + "라운드 · " + S.duration + "초";
+    $("#lobby-mode-pill").textContent = pillText();
     $("#lobby-hint").textContent = "참가자가 조를 고르면 조별로 모아 보여 드려요.";
     renderQR();
     rosterKey = "";
@@ -1010,6 +1044,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   function computeReveal(roundId, ans, qIndex) {
     var entries = answerEntries(ans);
+    if (S.mode === "solo" && S.tournament) {
+      entries = entries.filter(function (e) { return S.tPairs.some(function (p) { return p.a === e.pid || p.b === e.pid; }); });
+    }
     var total = entries.length;
     var counts = [0, 0];
     entries.forEach(function (e) { counts[e.ch]++; });
@@ -1047,6 +1084,25 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         if (hit && unanimous) pts += 50;
         rev.entries[e.pid] = { ch: e.ch, hit: hit, pts: pts };
       });
+    }
+    if (S.mode === "solo" && S.tournament) {
+      var amap = {}; entries.forEach(function (e) { amap[e.pid] = e.ch; });
+      var pairsOut = S.tPairs.map(function (p) {
+        var ca = (amap[p.a] != null) ? amap[p.a] : null;
+        var cb = (amap[p.b] != null) ? amap[p.b] : null;
+        var matched = ca !== null && cb !== null && ca === cb;
+        return { a: p.a, b: p.b, an: playerName(p.a), bn: playerName(p.b), aCh: ca, bCh: cb, matched: matched };
+      });
+      var nextAlive = [];
+      pairsOut.forEach(function (p) { if (p.matched) { nextAlive.push(p.a); nextAlive.push(p.b); } });
+      if (S.tBye) nextAlive.push(S.tBye);
+      rev.tourn = {
+        pairs: pairsOut,
+        bye: S.tBye ? { pid: S.tBye, name: playerName(S.tBye) } : null,
+        nextAlive: nextAlive,
+        aliveBefore: S.list.filter(function (p) { return S.alive[p.pid] !== false; }).map(function (p) { return p.pid; }),
+        aliveNames: Object.keys(S.players).filter(function (pid) { return S.alive[pid] !== false; }).map(playerName)
+      };
     }
     return rev;
   }
@@ -1109,6 +1165,21 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           '<span class="sc-val">' + r.score + '점</span>' +
           '<span class="bar"><i style="width:' + Math.round(r.score / top * 100) + '%"></i></span></div>';
       }).join("");
+    } else if (S.mode === "solo" && S.tournament) {
+      $("#scores-title").textContent = "🤝 토너먼트 · 생존 현황";
+      var rowsT = S.list.map(function (p, i) {
+        var aliveNow = S.alive[p.pid] !== false;
+        var won = S.tDone && S.tWinners.indexOf(p.pid) >= 0;
+        return { name: p.name, color: colorOf(i), alive: aliveNow, won: won, elim: num(S.tElim[p.pid]) || 0 };
+      });
+      rowsT.sort(function (a, b) { return (b.won ? 1 : 0) - (a.won ? 1 : 0) || (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || (b.elim || 99) - (a.elim || 99); });
+      box.innerHTML = rowsT.map(function (r, idx) {
+        return '<div class="sc-row" style="--tc:' + r.color + (r.alive ? '' : ';opacity:.45') + '">' +
+          '<span class="sc-dot"></span>' +
+          '<span class="sc-name">' + (idx + 1) + '. ' + SR.esc(r.name) + '<span class="sc-sub">' +
+          (r.won ? "🏆 우승!" : (r.alive ? "🤝 생존 · 다음 라운드" : "💀 R" + (r.elim || "-") + " 탈락")) + '</span></span>' +
+          '<span class="sc-val">' + (r.alive ? "생존" : "탈락") + '</span></div>';
+      }).join("") || '<div class="round-note">참가자를 기다리는 중…</div>';
     } else {
       $("#scores-title").textContent = "개인 순위 · 다수파 적중";
       var list = indRank();
@@ -1142,19 +1213,53 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#p-count").textContent = String(Object.keys(S.players).length);
     $("#team-reveal").innerHTML = '<div class="tr-empty">모두의 선택을 기다리는 중…<br>질문을 보고 마음이 가는 쪽을 골라 주세요!</div>';
     $("#round-note").innerHTML = "질문에 모두가 <b>말 없이</b> 하나를 고릅니다. 시간이 끝나면 공개!";
+    if (S.mode === "solo" && S.tournament) {
+      S._tournSig = ""; renderTournAsk();
+      $("#round-note").innerHTML = "🎯 화면에 지목된 <b>두 사람</b>이 동시에 답합니다 — <b>일치하면 진출, 불일치하면 탈락</b>!";
+      $("#p-count").textContent = String(S.tPairs.length * 2);
+    }
     $("#btn-next-round").style.display = "none";
     renderScores();
     updateTimerUI();
   }
 
+  function pairedPids() {
+    var out = [];
+    (S.tPairs || []).forEach(function (p) { out.push(p.a); out.push(p.b); });
+    return out;
+  }
   function countVisible() {
-    return Object.keys(currentAnswers()).length;
+    var ans = currentAnswers();
+    if (S.mode === "solo" && S.tournament) return pairedPids().filter(function (pid) { return ans[pid] != null; }).length;
+    return Object.keys(ans).length;
+  }
+  function renderTournAsk() {
+    if (S.mode !== "solo" || !S.tournament) return;
+    var ans = currentAnswers();
+    var sig = S.roundId + "|" + Object.keys(ans).length + "|" + S.tPairs.map(function (p) { return p.a + p.b; }).join(",");
+    if (sig === S._tournSig) return;
+    S._tournSig = sig;
+    var box = $("#team-reveal");
+    box.innerHTML = '<div class="tourn-grid">' + S.tPairs.map(function (p) {
+      var ca = ans[p.a], cb = ans[p.b];
+      return '<div class="tcard2"><div class="tp-head">🎯 지목된 1:1 대결</div>' +
+        '<div class="tp-who"><span>' + SR.esc(playerName(p.a)) + '</span><i>vs</i><span>' + SR.esc(playerName(p.b)) + '</span></div>' +
+        '<div class="tp-chips"><b class="' + (ca ? "" : "wait") + '">' + (ca ? "✅ 선택" : "⏳ 대기") + '</b><b class="' + (cb ? "" : "wait") + '">' + (cb ? "✅ 선택" : "⏳ 대기") + '</b></div></div>';
+    }).join("") + (S.tBye ? '<div class="tcard2 bye"><div class="tp-head">🎫 부전승</div><div class="tp-who"><span>' + SR.esc(playerName(S.tBye)) + '</span></div><div class="tp-res">자동으로 다음 라운드 진출!</div></div>' : "") + '</div>';
   }
   function updateLiveUI() {
     var ans = currentAnswers();
-    var n = Object.keys(ans).length;
-    var el = $("#ans-count"); if (el.textContent !== String(n)) el.textContent = String(n);
-    var pEl = $("#p-count"); var pn = String(Object.keys(S.players).length); if (pEl.textContent !== pn) pEl.textContent = pn;
+    if (S.mode === "solo" && S.tournament) {
+      var pids = pairedPids();
+      var n = pids.filter(function (pid) { return ans[pid] != null; }).length;
+      var el = $("#ans-count"); if (el.textContent !== String(n)) el.textContent = String(n);
+      var pEl = $("#p-count"); var pn = String(pids.length); if (pEl.textContent !== pn) pEl.textContent = pn;
+      renderTournAsk();
+      return;
+    }
+    var n2 = Object.keys(ans).length;
+    var el2 = $("#ans-count"); if (el2.textContent !== String(n2)) el2.textContent = String(n2);
+    var pEl2 = $("#p-count"); var pn2 = String(Object.keys(S.players).length); if (pEl2.textContent !== pn2) pEl2.textContent = pn2;
   }
   function updateTimerUI() {
     var left = Math.max(0, S.endAt - now());
@@ -1172,7 +1277,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       var t = now();
       updateLiveUI();
       updateTimerUI();
-      var totalPlayers = Object.keys(S.players).length;
+      var totalPlayers = (S.mode === "solo" && S.tournament) ? pairedPids().length : Object.keys(S.players).length;
       var answered = countVisible();
       if (t < S.startAt) return;
       var everyone = totalPlayers > 0 && answered >= totalPlayers && t >= S.startAt + 900;
@@ -1186,6 +1291,21 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     var ans = currentAnswers();
     var rev = computeReveal(S.roundId, ans, S.qIndex);
     applyReveal(rev);
+    if (S.mode === "solo" && S.tournament && rev.tourn) {
+      var t = rev.tourn;
+      var before = t.aliveBefore, after = t.nextAlive;
+      before.forEach(function (pid) { if (after.indexOf(pid) < 0) { S.alive[pid] = false; S.tElim[pid] = S.round; } });
+      if (after.length === 0) {
+        /* 전원 탈락 → 이번 라운드 시작 시 생존자(직전 라운드 생존자) 공동 우승 */
+        S.tWinners = before.slice(); S.tAllOut = true; S.tDone = true;
+      } else if (after.length === 1) {
+        S.tWinners = after.slice(); S.tDone = true;
+      } else if (S.round >= S.totalRounds) {
+        S.tWinners = after.slice(); S.tDone = true;   /* 마지막 라운드까지 둘 이상 생존 → 공동 우승 */
+      }
+      t.done = S.tDone; t.winners = S.tWinners.slice(); t.allOut = S.tAllOut;
+      S.tLog.push({ round: S.round, pairs: t.pairs, bye: t.bye, after: after.slice() });
+    }
     S.reveal = rev;
     S.history.push(rev);
     renderReveal(rev);
@@ -1245,7 +1365,17 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     optB.classList.toggle("tie", rev.majority === "tie");
 
     var box = $("#team-reveal");
-    if (S.mode === "team") {
+    if (S.mode === "solo" && S.tournament && rev.tourn) {
+      var tt = rev.tourn;
+      var optLbl = function (ch) { return ch === 0 ? S.q.a : S.q.b; };
+      box.innerHTML = '<div class="tourn-grid">' + tt.pairs.map(function (p) {
+        return '<div class="tcard2 ' + (p.matched ? "matched" : "mismatch") + '">' +
+          '<div class="tp-head">' + (p.matched ? "💞 이심전심 성공 · 진출!" : "💔 불일치 · 탈락") + '</div>' +
+          '<div class="tp-who"><span>' + SR.esc(p.an) + '</span><i>×</i><span>' + SR.esc(p.bn) + '</span></div>' +
+          '<div class="tp-chips"><b>' + (p.aCh == null ? "미응답" : SR.esc(optLbl(p.aCh))) + '</b><b>' + (p.bCh == null ? "미응답" : SR.esc(optLbl(p.bCh))) + '</b></div>' +
+          '<div class="tp-res">' + (p.matched ? "🎉 두 사람 모두 다음 라운드!" : "💔 다음 라운드 탈락") + '</div></div>';
+      }).join("") + (tt.bye ? '<div class="tcard2 bye"><div class="tp-head">🎫 부전승</div><div class="tp-who"><span>' + SR.esc(tt.bye.name) + '</span></div><div class="tp-res">자동으로 다음 라운드 진출!</div></div>' : "") + '</div>';
+    } else if (S.mode === "team") {
       var teams = rev.teams.slice().sort(function (a, b) { return b.agreement - a.agreement || b.score - a.score || a.i - b.i; });
       box.innerHTML = '<div class="tr-grid">' + teams.map(function (t) {
         var col = colorOf(t.i);
@@ -1274,7 +1404,18 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }
 
     var note = $("#round-note");
-    if (S.mode === "team") {
+    if (S.mode === "solo" && S.tournament && rev.tourn) {
+      var tt2 = rev.tourn;
+      if (S.tDone) {
+        if (S.tAllOut) note.innerHTML = "💀 <b>전원 탈락!</b> 직전 라운드 생존자 <b>" + S.tWinners.length + "명 공동 우승</b> — " + S.tWinners.map(playerName).join(", ");
+        else if (S.tWinners.length === 1) note.innerHTML = "🏆 <b>최후의 생존자 " + SR.esc(playerName(S.tWinners[0])) + " 우승!</b>";
+        else note.innerHTML = "🏆 <b>" + S.tWinners.length + "명 공동 우승!</b> — " + S.tWinners.map(playerName).join(", ");
+      } else {
+        var matchedN = tt2.pairs.filter(function (p) { return p.matched; }).length;
+        note.innerHTML = "💞 <b>" + matchedN + "쌍 이심전심 성공!</b> 💔 " + (tt2.pairs.length - matchedN) + "쌍 탈락" +
+          (tt2.bye ? " · 🎫 " + SR.esc(tt2.bye.name) + " 부전승" : "") + " → <b>생존 " + S.list.filter(function (p) { return S.alive[p.pid] !== false; }).length + "명</b>";
+      }
+    } else if (S.mode === "team") {
       var best = null;
       rev.teams.forEach(function (t) { if (t.answered && (!best || t.agreement > best.agreement)) best = t; });
       note.innerHTML = "이번 라운드 선택 공개! " + (best ? "가장 마음이 통한 조는 <b>" + SR.esc(teamName(best.i)) + " (" + best.agreement + "%)</b>" : "아직 참여한 조가 없어요.");
@@ -1285,13 +1426,15 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     }
     var btn = $("#btn-next-round");
     btn.style.display = "";
-    btn.textContent = S.round < S.totalRounds ? "▶ 다음 라운드 (" + (S.round + 1) + "/" + S.totalRounds + ")" : "🏆 최종 결과 보기";
+    var isEnd = S.mode === "solo" && S.tournament ? (S.tDone || S.round >= S.totalRounds) : (S.round >= S.totalRounds);
+    btn.textContent = isEnd ? "🏆 최종 결과 보기" : ("▶ 다음 라운드 (" + (S.round + 1) + "/" + S.totalRounds + ")");
     renderScores();
   }
 
   function nextRound() {
     if (S.phase !== "play") return;
     if (!S.closed) { finishRound(); return; }
+    if (S.mode === "solo" && S.tournament && S.tDone) { finishMatch(); return; }
     if (S.round >= S.totalRounds) { finishMatch(); return; }
     beginRound();
   }
@@ -1329,6 +1472,17 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.closed = false;
     S.qIndex = S.deck[S.round - 1];
     S.q = QUESTIONS[S.qIndex];
+    if (S.mode === "solo" && S.tournament) {
+      /* 생존자 무작위 재대진 — 홀수면 한 명 부전승 */
+      var alivePids = S.list.filter(function (p) { return S.alive[p.pid] !== false; }).map(function (p) { return p.pid; });
+      alivePids = shuffle(alivePids);
+      S.tPairs = []; S.tBye = null;
+      for (var pi = 0; pi < alivePids.length; pi += 2) {
+        if (pi + 1 < alivePids.length) S.tPairs.push({ a: alivePids[pi], b: alivePids[pi + 1] });
+        else S.tBye = alivePids[pi];
+      }
+      S._tournSig = "";
+    }
     if (S.live) { try { await syncClock(); } catch (e) {} }
     S.startAt = now() + 3200;
     S.endAt = S.startAt + S.duration * 1000;
@@ -1340,7 +1494,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         roundId: S.roundId, qIndex: S.qIndex,
         q: { q: S.q.q, o: [S.q.a, S.q.b] },
         startAt: Math.round(S.startAt), endAt: Math.round(S.endAt), duration: S.duration,
-        mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount, reveal: null
+        mode: S.mode, teams: S.teamNames.slice(0, S.teamCount), teamCount: S.teamCount, reveal: null,
+        tournament: !!(S.mode === "solo" && S.tournament),
+        tourn: (S.mode === "solo" && S.tournament) ? { pairs: S.tPairs, bye: S.tBye, alive: S.alive, names: (function () { var o = {}; S.list.forEach(function (p) { o[p.pid] = p.name; }); return o; })() } : null
       }).catch(function (e) { showErr(SR.errorText(e)); });
     }
     startRoundLoop();
@@ -1355,12 +1511,16 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     S.deck = pickDeck();
     resetMatchState();
     S.matchId = (S.matchId === 0 ? 1 : S.matchId);
+    S.tournament = S.mode === "solo" && !!S.tournament;
+    S.alive = {}; S.tElim = {}; S.tPairs = []; S.tBye = null; S.tDone = false; S.tWinners = []; S.tAllOut = false; S.tLog = [];
+    if (S.tournament) S.list.forEach(function (p) { S.alive[p.pid] = true; });
     if (!S.live) S.offset = 0;
     go("play"); S.phase = "play";
     if (S.live) {
       SR.dbPatch(SR.roomPath(S.room, "meta"), {
         phase: "play", matchId: S.matchId, mode: S.mode, teams: S.teamNames.slice(0, S.teamCount),
-        teamCount: S.teamCount, rounds: S.rounds, duration: S.duration, reveal: null
+        teamCount: S.teamCount, rounds: S.rounds, duration: S.duration, reveal: null,
+        tournament: !!S.tournament, alive: S.alive, elim: S.tElim
       }).catch(function () {});
     }
     startPoll();
@@ -1414,7 +1574,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     $("#qr").innerHTML = '<div style="color:#3a3040;font-size:.9rem;text-align:center;line-height:1.7;font-weight:800">데모 모드<br><span style="font-size:.78rem;font-weight:650">가상 참가자 ' + n + '명과<br>한 판을 연습합니다</span></div>';
     $("#qr-url").textContent = "";
     $("#lobby-hint").textContent = "데모 모드 · 가상 참가자 " + n + "명이 들어와 있어요.";
-    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + S.rounds + "라운드 · " + S.duration + "초";
+    $("#lobby-mode-pill").textContent = (S.mode === "team" ? (tc + "조") : "개인전") + " · " + S.rounds + "라운드 · " + S.duration + "초" + (S.mode === "solo" && S.tournament ? " · 🤝토너먼트" : "");
     rosterKey = ""; renderRoster(S.list); bumpJoin(n);
     $("#btn-start").textContent = "🧠 텔레파시 시작 (" + n + "명)";
     $("#btn-start").disabled = false;
@@ -1459,8 +1619,16 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         score: num(S.indScore[pid]), hits: num(S.indHits[pid]), played: num(S.indPlayed[pid])
       };
     });
-    var final = { mode: S.mode, rounds: S.history.length, players: playersOut };
-    if (S.mode === "team") {
+    var final = { mode: S.mode, rounds: S.history.length, players: playersOut,
+      tournament: !!(S.mode === "solo" && S.tournament), winners: (S.tWinners || []).slice(), allOut: !!S.tAllOut,
+      elim: Object.assign({}, S.tElim), alive: Object.assign({}, S.alive) };
+    if (S.mode === "solo" && S.tournament) {
+      var wt = {}; (S.tWinners || []).forEach(function (pid) { wt[pid] = 1; });
+      var trows = indRank().map(function (r) { r.won = !!wt[r.key]; r.alive = S.alive[r.key] !== false; r.elimRound = num(S.tElim[r.key]) || 0; return r; });
+      trows.sort(function (a, b) { return (b.won ? 1 : 0) - (a.won ? 1 : 0) || (a.elimRound || 99) - (b.elimRound || 99) || b.hits - a.hits || b.score - a.score || a.name.localeCompare(b.name, "ko"); });
+      final.ranking = trows.slice(0, 50).map(function (r) { return { pid: r.key, name: r.name, score: r.score, hits: r.hits, played: r.played, won: r.won, elimRound: r.elimRound }; });
+      final.top = trows[0] ? { name: trows[0].name, score: trows[0].score, hits: trows[0].hits } : null;
+    } else if (S.mode === "team") {
       final.teams = teamRank().map(function (r) {
         return { i: r.key, name: r.name, score: r.score, avg: r.avg, agreeRounds: r.agreeRounds, members: r.members };
       });
@@ -1482,20 +1650,26 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (S.mode === "team") {
       title = "조별 기록 · 누적 점수 순";
       rows = teamRank().map(function (r) { return Object.assign({ isTeam: true }, r); });
+    } else if (S.mode === "solo" && S.tournament) {
+      title = "🤝 토너먼트 기록 · 우승자 먼저";
+      var wt2 = {}; (S.tWinners || []).forEach(function (pid) { wt2[pid] = 1; });
+      rows = indRank().map(function (r) { return Object.assign({ isTeam: false, won: !!wt2[r.key], elimRound: num(S.tElim[r.key]) || 0, alive: S.alive[r.key] !== false }, r); });
+      rows.sort(function (a, b) { return (b.won ? 1 : 0) - (a.won ? 1 : 0) || (a.elimRound || 99) - (b.elimRound || 99) || b.hits - a.hits || b.score - a.score || a.name.localeCompare(b.name, "ko"); });
     } else {
       title = "개인 기록 · 다수파 적중";
       rows = indRank().map(function (r) { return Object.assign({ isTeam: false }, r); });
     }
     if (!rows.length) rows = [{ name: "-", score: 0, avg: 0, isTeam: S.mode === "team", color: "#7f758c", key: null, members: 0 }];
-    $("#result-title").textContent = "이심전심 텔레파시 결과 — " + (S.mode === "team" ? "조별 대결" : "개인전");
+    $("#result-title").textContent = "이심전심 텔레파시 결과 — " + (S.mode === "team" ? "조별 대결" : (S.tournament ? "개인전 🤝 토너먼트" : "개인전"));
     $("#board-title").textContent = title;
 
     podium.innerHTML = rows.slice(0, 4).map(function (r, i) {
       var cls = i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : "p4";
       var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🎊";
-      var hitsTxt = r.isTeam ? "평균 일치율 " + r.avg + "%" : r.score + "점";
+      var isTourn = S.mode === "solo" && S.tournament;
+      var hitsTxt = r.isTeam ? "평균 일치율 " + r.avg + "%" : (isTourn ? (r.won ? "🏆 우승!" : "💀 R" + (r.elimRound || "-") + " 탈락") : r.score + "점");
       var subTxt = r.isTeam ? '<div class="pod-sub">' + r.score + "점 · " + r.members + "명</div>"
-                            : '<div class="pod-sub">다수파 적중 ' + r.hits + "/" + r.played + "</div>";
+                            : '<div class="pod-sub">' + (isTourn ? r.score + "점 · " : "") + "일치 성공 " + r.hits + "회</div>";
       return '<div class="pod ' + cls + '" style="--tc:' + r.color + '"><div class="who">' + SR.esc(r.name) + '</div>' +
         '<div class="hits">' + hitsTxt + '</div>' + subTxt + '<div class="col">' + medal + '</div></div>';
     }).join("");
@@ -1511,6 +1685,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           '<span class="mvp-hits">' + bestAvg.avg + '%</span></span></div>';
         mvpBox.style.display = "";
       } else { mvpBox.style.display = "none"; }
+    } else if (S.mode === "solo" && S.tournament) {
+      var wnames = (S.tWinners || []).map(playerName);
+      $("#podium-sub").innerHTML = (S.tAllOut ? "💀 전원 탈락 — 직전 라운드 생존자 <b style='color:var(--gold)'>" : (wnames.length > 1 ? "🏆 공동 우승 <b style='color:var(--gold)'>" : "🏆 최후의 생존자 <b style='color:var(--gold)'>")) +
+        SR.esc(wnames.join(" · ") || "-") + "</b>" + (S.tAllOut ? " 공동 우승" : (wnames.length > 1 ? " (공동 우승)" : " 우승!")) + " · " + S.history.length + "라운드 진행";
     } else {
       $("#podium-sub").innerHTML = "🏆 우승 <b style='color:var(--gold)'>" + SR.esc(top.name) + "</b> · " + top.score + "점 · 다수파 적중 " + top.hits + "/" + top.played;
       var maxHits = 0; rows.forEach(function (r) { if (r.hits > maxHits) maxHits = r.hits; });
@@ -1531,6 +1709,13 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
           '<span class="nm">' + SR.esc(r.name) + '<small>조원 ' + r.members + '명 · 참여 ' + r.agreeRounds + '라운드</small></span>' +
           '<span class="pt">' + r.score + '점<small>누적 점수</small></span>' +
           '<span class="pz">평균 일치율 ' + r.avg + '%</span></div>';
+      }
+      if (S.mode === "solo" && S.tournament) {
+        return '<div class="rk-row' + (i === 0 && r.won ? " top" : "") + '"' + (r.won ? "" : ' style="opacity:.72"') + '>' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<span class="nm">' + SR.esc(r.name) + '<small>' + (r.won ? ("🏆 우승! " + (S.tAllOut ? "(전원 탈락 → 직전 라운드 생존자)" : (S.tWinners.length > 1 ? "(공동 우승)" : "최후의 생존자"))) : ("💀 R" + (r.elimRound || "-") + " 탈락")) + ' · 일치 성공 ' + r.hits + '회</small></span>' +
+          '<span class="pt">' + r.score + '점<small>누적 점수</small></span>' +
+          '<span class="pz">' + (r.won ? "🏆 우승!" : "💀 탈락") + '</span></div>';
       }
       return '<div class="rk-row' + (i === 0 && r.score > 0 ? " top" : "") + '">' +
         '<span class="no">' + (i + 1) + '</span>' +
@@ -1772,6 +1957,9 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     });
     $$("[data-dur]").forEach(function (b) {
       b.addEventListener("click", function () { S.duration = num(b.getAttribute("data-dur")); Sound.init(); Sound.click(); renderSetup(); });
+    });
+    $$("[data-tourn]").forEach(function (b) {
+      b.addEventListener("click", function () { S.tournament = b.getAttribute("data-tourn") === "1"; Sound.init(); Sound.click(); renderSetup(); });
     });
     $("#btn-copy").addEventListener("click", copyLink);
     $("#btn-back-setup").addEventListener("click", function () { S.phase = "setup"; go("setup"); });
