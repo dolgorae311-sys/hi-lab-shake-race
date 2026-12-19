@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B2A41">
+<title>계획서 ② 나의 인생 설계 — 꿈 · 돈 · 실천</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#1B2A41;--or:#E07A2E;--or-d:light-dark(#C25E12,#FFA85C);--yl:#F6C945;--ok:#2E8B6D;--bad:#D0453A;--warn:#C9821A;
+  --bg:light-dark(#F4F1EC,#101826);--card:light-dark(#FFFFFF,#1B2A41);--ink:light-dark(#1B2A41,#EEF1F6);--sub:light-dark(#5A6577,#A9B4C6);--line:light-dark(#E3DED6,#2C3D58);--soft:light-dark(#FCEBDD,#3A2A1E);
+  --sheet:light-dark(#FBF8F2,#16233A);--sheetink:light-dark(#C95F12,#FFA85C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:0 18px 44px;min-height:100dvh}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:54px;touch-action:manipulation;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,textarea{font:inherit}
+.hide{display:none!important}
+.mt{margin-top:10px}
+.badge{display:inline-block;background:var(--or);color:#fff;font-weight:700;font-size:13.5px;padding:4px 12px;border-radius:99px;letter-spacing:.01em}
+.badge.yl{background:var(--yl);color:#1B2A41}
+/* ---------- start ---------- */
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;margin:0 -18px;padding:34px 22px 28px;border-radius:0 0 28px 28px}
+.hero::before{content:"";position:absolute;right:-48px;top:-56px;width:180px;height:180px;border-radius:50%;background:var(--or);opacity:.24}
+.hero::after{content:"";position:absolute;right:64px;top:78px;width:52px;height:52px;border-radius:50%;background:var(--yl);opacity:.32}
+.hero>*{position:relative}
+.hero h1{font-size:clamp(34px,10vw,44px);line-height:1.14;font-weight:900;margin:14px 0 10px;letter-spacing:-.02em}
+.hero h1 b{color:var(--or)}
+.hs{color:#C9D3E3;font-size:17px;font-weight:500}
+.hstats{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.hstats span{background:#FFFFFF1C;border:1px solid #FFFFFF2E;color:#E7ECF5;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px}
+.sec{margin-top:24px}
+.sec h2{font-size:19px;font-weight:800;margin-bottom:12px}
+.peek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.peek span{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:9px 8px;font-size:12.5px;font-weight:700;line-height:1.35;word-break:keep-all;display:flex;flex-direction:column;gap:3px}
+.peek i{font-style:normal;font-size:13px;font-weight:900;color:var(--or)}
+.startbtn{width:100%;margin-top:22px;min-height:62px;border-radius:18px;background:var(--or);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(224,122,46,.32);letter-spacing:-.01em}
+.startbtn span{color:var(--yl);font-size:22px}
+.startbtn:active{transform:translateY(1px)}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14.5px;margin-top:18px;word-break:keep-all;line-height:1.55}
+.note b{color:var(--or-d)}
+.foot{font-size:12.5px;color:var(--sub);text-align:center;margin-top:24px;line-height:1.55;word-break:keep-all}
+/* ---------- flow ---------- */
+.top{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:5}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);font-weight:600}
+.meta b{color:var(--or);font-weight:900;font-size:15px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .25s}
+#view{animation:vin .22s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:13px;font-weight:800;color:var(--or-d);letter-spacing:.02em;margin-top:12px}
+.h{font-size:clamp(24px,6.6vw,29px);font-weight:900;line-height:1.32;margin:7px 0 8px;word-break:keep-all;letter-spacing:-.015em}
+.lead{font-size:15.5px;color:var(--sub);line-height:1.55;word-break:keep-all;margin-bottom:6px}
+.lead b{color:var(--ink)}
+.hint{font-size:13px;color:var(--sub);margin-top:9px;line-height:1.5;word-break:keep-all}
+.hint b{color:var(--ink)}
+.field{margin-top:16px}
+.field>label{display:block;font-size:14.5px;font-weight:800;margin-bottom:8px}
+.field input[type=text],.field input[type=number]{width:100%;height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-size:17px}
+.field input::placeholder,.qcustom input::placeholder{color:var(--sub);opacity:.75}
+.field input:focus,.qcustom input:focus{border-color:var(--or);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:5px;line-height:1.25}
+.chip.on{border-color:var(--or);background:var(--soft);color:var(--or-d)}
+.chip.sm{min-height:42px;font-size:14px;padding:0 13px;font-weight:700}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pick{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:68px;justify-content:center}
+.pick b{font-size:16px;font-weight:800;line-height:1.3;word-break:keep-all}
+.pick small{font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.35;word-break:keep-all}
+.pick.on{border-color:var(--or);background:var(--soft)}
+.pick.on small{color:var(--or-d)}
+/* quiz */
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts button{background:var(--card);color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:16.5px;font-weight:500;min-height:60px;text-align:left;line-height:1.42;word-break:keep-all}
+.opts button i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:900;font-size:15px}
+.opts button.on{border-color:var(--or);background:var(--soft)}
+.opts button.on i{background:var(--or);color:#fff}
+/* split */
+.sumbox{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:13px;margin-top:14px}
+.donutwrap{position:relative;width:116px;height:116px;flex:none}
+.donut{width:100%;height:100%;display:block}
+.donutc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donutc small{font-size:11px;color:var(--sub);font-weight:800;line-height:1.2}
+.donutc b{font-size:21px;font-weight:900;line-height:1.15;letter-spacing:-.02em}
+.sumright{flex:1;min-width:0}
+.stack{display:flex;height:18px;border-radius:99px;overflow:hidden;background:var(--line)}
+.stack i{display:block;height:100%}
+.stack.big{height:22px}
+.remline{font-size:14px;font-weight:800;margin-top:10px;word-break:keep-all;line-height:1.45}
+.remline.ok{color:var(--ok)}
+.remline.no{color:var(--or-d)}
+.buckets{margin-top:4px}
+.bk{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px 8px;margin-top:9px}
+.bkh{display:flex;align-items:center;gap:6px}
+.bkh .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.bkh b{font-size:15px;font-weight:800;white-space:nowrap}
+.bkh small{font-size:11.5px;color:var(--sub);font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkh .amt{font-size:15px;font-weight:900;white-space:nowrap}
+.bkh .amt small{font-size:11.5px;font-weight:700;color:var(--sub);margin-left:1px}
+.bkh .pct{font-size:11.5px;font-weight:800;color:var(--or);width:34px;text-align:right}
+.bkc{display:flex;align-items:center;gap:8px;margin-top:4px}
+.bkc button{width:46px;height:42px;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;font-weight:800;display:grid;place-items:center;padding:0;flex:none}
+.bkc button:active{border-color:var(--or);background:var(--soft)}
+.bkc input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:34px;margin:0;background:transparent;accent-color:var(--or)}
+.bkc input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(to right,var(--bc,var(--or)) 0 var(--p,0%),var(--line) var(--p,0%))}
+.bkc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:var(--bc,var(--or));border:3px solid var(--card);box-shadow:0 2px 6px #0003}
+.bkc input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:var(--line)}
+.bkc input[type=range]::-moz-range-progress{height:10px;border-radius:99px;background:var(--bc,var(--or))}
+.bkc input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--bc,var(--or));border:3px solid var(--card)}
+.splitbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ghost{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14.5px;padding:0 10px;line-height:1.25}
+.ghost.or{border-color:var(--or);color:var(--or-d);background:var(--soft)}
+.ghost:active{border-color:var(--or)}
+/* quest & future cards */
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 13px 13px;margin-top:14px}
+.qhead{display:flex;align-items:baseline;gap:8px}
+.qhead .age{font-size:21px;font-weight:900;color:var(--or);letter-spacing:-.01em}
+.qhead small{font-size:13px;color:var(--sub);font-weight:700}
+.qhead .qsum{margin-left:auto;font-size:16px;font-weight:900}
+.qp{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qp .pick{min-height:64px;padding:9px 12px}
+.qp .pick b{font-size:15px}
+.qcustom{display:grid;gap:8px;margin-top:10px}
+.qcustom input{width:100%;height:50px;border-radius:13px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}
+.qamt{display:flex;align-items:center;gap:8px}
+.qamt input{flex:1}
+.qamt span{font-weight:700;color:var(--sub);font-size:15px;flex:none}
+.qprev{background:var(--navy);color:#fff;border-radius:16px;padding:13px 15px;margin-top:14px;font-size:14.5px;line-height:1.6;word-break:keep-all}
+.qprev b{color:var(--yl);font-weight:900}
+.yc{margin-top:10px}
+.ycard .ycust{height:48px}
+/* benefits */
+.bens{display:grid;gap:9px;margin-top:14px}
+.ben{background:var(--card);border:2px solid var(--line);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;overflow:hidden}
+.ben.on{border-color:var(--or);background:var(--soft)}
+.benmain{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 4px 10px 14px;min-height:64px}
+.cb{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;line-height:1}
+.ben.on .cb{background:var(--or);border-color:var(--or)}
+.bent b{display:block;font-size:16.5px;font-weight:800;line-height:1.3;word-break:keep-all}
+.bent small{display:block;font-size:12.5px;color:var(--sub);font-weight:600;margin-top:2px;word-break:keep-all}
+.info{width:48px;min-height:46px;background:transparent;color:var(--sub);font-size:19px;border-radius:12px;margin:8px 8px 0 0;align-self:start;flex:none}
+.ben.on .info{color:var(--or-d)}
+.benx{grid-column:1/-1;padding:0 14px 13px 54px;font-size:13.5px;color:var(--sub);line-height:1.55;word-break:keep-all}
+/* nav */
+.navwrap{position:sticky;bottom:0;margin:24px -18px 0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 72%,transparent);display:flex;gap:10px;z-index:6}
+#back{flex:0 0 92px;background:var(--card);border:2px solid var(--line);color:var(--sub);font-weight:700;font-size:16px}
+#next{flex:1;background:var(--or);color:#fff;font-weight:900;font-size:19px;min-height:58px;border-radius:16px;box-shadow:0 6px 16px rgba(224,122,46,.3);letter-spacing:-.01em}
+#next:disabled{background:var(--line);color:var(--sub);box-shadow:none;opacity:.85;cursor:not-allowed}
+/* ---------- result ---------- */
+.rhead{background:var(--navy);color:#fff;margin:0 -18px;padding:28px 22px 26px;border-radius:0 0 28px 28px;text-align:center}
+.chem{font-size:74px;line-height:1;margin:12px 0 4px}
+.rhead small{color:#C9D3E3;font-size:15px;font-weight:600}
+.rhead h1{font-size:clamp(32px,9.4vw,42px);font-weight:900;line-height:1.15;margin:4px 0 12px;color:var(--or);letter-spacing:-.02em}
+.tags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.tags span{background:#fff;color:var(--navy);font-weight:800;font-size:14px;padding:4px 13px;border-radius:99px}
+.tags span.t{background:var(--or);color:#fff}
+.quote{font-size:18px;font-weight:700;margin-top:14px;word-break:keep-all;line-height:1.45}
+.box{background:var(--card);border-radius:18px;padding:20px 17px;margin-top:16px;border:1px solid var(--line)}
+.box h2{font-size:19px;font-weight:900;margin-bottom:12px;letter-spacing:-.01em}
+.cdesc{font-size:15.5px;line-height:1.6;word-break:keep-all}
+.typebar{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:5px 14px;font-size:13.5px;font-weight:700;margin:10px 0 4px}
+:root[data-theme=dark] .typebar{background:var(--or)}
+.bars{margin-top:8px}
+.row{display:grid;grid-template-columns:11.6em minmax(0,1fr) 1.6em;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tr{height:11px;background:var(--line);border-radius:99px;overflow:hidden}
+.row .tr i{display:block;height:100%;background:#9AA6B8;border-radius:99px}
+.row.me{font-weight:900}
+.row.me .tr i{background:var(--or)}
+.row b{text-align:right;font-weight:800}
+.tipbox{background:var(--soft);border-radius:14px;padding:12px 15px;margin-top:10px}
+.tipbox small{display:block;font-weight:900;color:var(--or-d);font-size:13px}
+.tipbox p{font-size:15.5px;font-weight:700;word-break:keep-all;margin-top:2px;line-height:1.5}
+.subh{font-size:16.5px;font-weight:900;margin:20px 0 9px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.subh small{font-size:12.5px;font-weight:700;color:var(--sub)}
+.sumchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.sumchips span{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.sumchips i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sumchips b{font-weight:900}
+.rev{margin-top:10px}
+.rev li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;margin:5px 0;word-break:keep-all}
+.rev li i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;margin-top:1px}
+.rev li.ok i{background:var(--ok)}
+.rev li.warn i{background:var(--warn)}
+.rev li.bad i{background:var(--bad)}
+.goal{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.ghead span{font-size:12.5px;font-weight:800;color:var(--sub)}
+.ghead b{font-size:15.5px;font-weight:900}
+.formula{font-size:15.5px;font-weight:600;margin-top:8px;word-break:keep-all;line-height:1.5}
+.formula strong{font-size:20px;font-weight:900;color:var(--or)}
+.cap{font-size:14.5px;margin-top:6px;word-break:keep-all;line-height:1.5}
+.cap b{font-weight:900}
+.gauge{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 8px}
+.gauge i{display:block;height:100%;border-radius:99px}
+.verdict{font-size:14.5px;font-weight:800;line-height:1.5;word-break:keep-all}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--bad)}
+.youth{background:var(--soft);border-radius:14px;padding:12px 15px;margin-top:10px}
+.youth b{font-size:14.5px;font-weight:900;color:var(--or-d)}
+.youth p{font-size:14.5px;font-weight:700;margin-top:3px;word-break:keep-all;line-height:1.5}
+.youth p strong{font-weight:900;color:var(--or-d)}
+.youth small{display:block;font-size:11.5px;color:var(--sub);margin-top:5px;line-height:1.5;word-break:keep-all}
+.qms{margin-top:4px}
+.qm{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.qm:first-of-type{border-top:0}
+.qma{font-weight:900;color:var(--or)}
+.qml{font-weight:700;word-break:keep-all}
+.qm b{font-weight:900}
+.qm small{grid-column:2/4;font-size:12px;color:var(--sub);font-weight:600}
+/* plan sheet */
+.sheetbox{padding-bottom:16px}
+.sheetnote{font-size:13.5px;color:var(--sub);font-weight:600;margin:-4px 0 0;word-break:keep-all}
+.sheet{background:var(--sheet);border:2px solid var(--line);border-radius:16px;padding:13px 11px 11px;margin-top:12px}
+.sheettop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sheettop h3{font-size:16.5px;font-weight:900;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
+.ypill{flex:none;background:var(--yl);color:#1B2A41;font-weight:900;font-size:12px;padding:3px 10px;border-radius:8px;transform:rotate(-3deg);margin-top:2px}
+.sheetwho{font-size:12.5px;color:var(--sub);margin:6px 0 10px;font-weight:600}
+.sheetwho b{color:var(--ink)}
+.sc{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 9px 9px;min-width:0}
+.sc h4{font-size:11.5px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.sc p{font-size:12.5px;font-weight:700;color:var(--sheetink);line-height:1.48;word-break:keep-all;overflow-wrap:anywhere}
+.sc p b{font-weight:900}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.g2{display:grid;grid-template-columns:1.22fr 1fr;gap:7px;margin-top:7px}
+.g2.eq{grid-template-columns:1fr 1fr}
+.sc.full{margin-top:7px}
+.gq{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}
+.gq.g5{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+.qcell{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:6px 7px;min-width:0}
+.qcell b{display:block;font-size:12px;font-weight:900}
+.qcell span{display:block;font-size:11.5px;font-weight:700;color:var(--sheetink);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.qcell em{font-style:normal;display:block;font-size:12px;font-weight:900;color:var(--sheetink)}
+.checks span{display:block;font-size:12.5px;font-weight:700;color:var(--sheetink);line-height:1.55}
+.checks span.off{color:var(--sub);font-weight:600}
+/* prompt */
+.prompt{width:100%;height:212px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 13px;font-size:12.5px;line-height:1.55;resize:vertical;word-break:break-word}
+.prompt:focus{border-color:var(--or);outline:none}
+.pbtns{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;margin-top:10px}
+.copybtn{min-height:56px;border-radius:15px;background:var(--or);color:#fff;font-weight:900;font-size:16px;box-shadow:0 6px 14px rgba(224,122,46,.28)}
+.openbtn{min-height:56px;border-radius:15px;background:var(--navy);color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.endbtns{display:grid;gap:9px;margin-top:18px}
+.again{width:100%;background:var(--or);color:#fff;font-size:18px;font-weight:900;min-height:58px;border-radius:16px}
+.endbtns .ghost{min-height:52px;font-size:15.5px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:99px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 10px 26px #0005;word-break:keep-all}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:380px){.g3{grid-template-columns:1fr 1fr}.g2,.g2.eq{grid-template-columns:1fr}.row{grid-template-columns:11em minmax(0,1fr) 1.6em;font-size:12.5px}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= START ================= -->
+<section id="start">
+  <div class="hero">
+    <span class="badge">💰 금융경제 · 인생 설계</span>
+    <h1>계획서 ②<br>나의 <b>인생 설계</b></h1>
+    <p class="hs">꿈 · 돈 · 실천 — 11스텝, 약 5분이면 끝!</p>
+    <div class="hstats"><span>🔓 로그인 없이</span><span>📱 폰에서 바로</span><span>✨ 결과 자동 계산</span></div>
+  </div>
+  <div class="sec">
+    <h2>이런 계획서가 완성돼요</h2>
+    <div class="peek">
+      <span><i>①</i>나의 캐릭터</span>
+      <span><i>②</i>목표 직무·회사</span>
+      <span><i>③</i>예상 월급</span>
+      <span><i>④</i>인생 퀘스트</span>
+      <span><i>⑤</i>돈 설계</span>
+      <span><i>⑥</i>꼭 신청할 혜택</span>
+      <span><i>⑦</i>커리어 로드맵</span>
+      <span><i>⑧</i>AI 조언 한 줄</span>
+      <span><i>⑨</i>내일 할 한 가지</span>
+    </div>
+  </div>
+  <button id="startBtn" class="startbtn">내 인생 설계 시작하기 <span>→</span></button>
+  <p class="note">이름·연락처는 <b>서버로 보내지 않아요.</b> 입력한 내용은 이 기기에만 저장되고, 결과는 선발·평가용이 아닌 <b>나의 계획을 위한 참고 자료</b>예요.</p>
+  <p class="foot">HI lab · 고2 도제학생 금융경제 수업<br>계획서 ② 나의 인생 설계 — 꿈 · 돈 · 실천</p>
+</section>
+
+<!-- ================= FLOW ================= -->
+<section id="flow" class="hide">
+  <div class="top">
+    <div class="meta"><span>나의 인생 설계</span><span><b id="stepNo">1</b> / 11</span></div>
+    <div class="bar"><i id="pbar" style="width:0"></i></div>
+  </div>
+  <div id="view"></div>
+  <div class="navwrap">
+    <button id="back" type="button">← 이전</button>
+    <button id="next" type="button" disabled>다음 →</button>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section id="result" class="hide"></section>
+
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const KEY='lifeplan-v1';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+function won(man){ man=Math.round(Number(man)||0); if(man>=10000){ const e=Math.floor(man/10000), m=man%10000; return e+'억'+(m?' '+fmt(m)+'만':''); } return fmt(man)+'만'; }
+function numStr(x){ const n=Number(x); if(!Number.isFinite(n)) return '0'; return n>=10?fmt(Math.round(n)):(Math.round(n*10)/10).toString(); }
+
+/* ---------- data ---------- */
+const JOB_PRESETS=[
+  {t:'총무·회계', sub:'회사 사무실 · 회계팀', co:'지역 기업 사무실·회계팀'},
+  {t:'IT·개발', sub:'스마트공장 · IT팀', co:'지역 IT·스마트공장 개발팀'},
+  {t:'콘텐츠·마케팅', sub:'브랜드 · SNS 콘텐츠팀', co:'지역 브랜드·콘텐츠 마케팅팀'},
+  {t:'제조·기술', sub:'당진·아산 제조 기술팀', co:'당진·아산 제조업체 기술팀'}
+];
+
+const CH=[
+  {e:'🦁', n:'자동이체 수호자', type:'반복 실천형', w:['자동이체','꾸준함'],
+   d:'월급날이 되면 손이 먼저 저축·청약 자동이체로 가요. 의지보다 시스템으로 모으는, 가장 오래 가는 저축 스타일이에요.',
+   how:'매월 같은 날 자동이체 걸기 · 소비는 남은 돈 안에서 하기',
+   tip:'자동이체를 하나만 더 걸어 보세요. 월 5만 원이면 1년에 60만 원이 저절로 쌓여요.',
+   advice:'월급날 자동이체로 저축 먼저, 남은 돈으로 살기'},
+  {e:'🦊', n:'영리한 밸런서', type:'계획·균형형', w:['예산표','균형'],
+   d:'예산표를 세우고, 쓸 땐 쓰고 아낄 땐 아끼는 균형 감각이 있어요. 통장 쪼개기와 찰떡인 타입이에요.',
+   how:'주간 용돈 예산표 쓰기 · 통장을 용도별로 나눠 관리하기',
+   tip:'통장을 3개(쓰는 돈·모으는 돈·비상금)로만 나눠도 밸런스가 흔들리지 않아요.',
+   advice:'저축·생활·나를 위한 돈, 셋의 균형이 통장을 지킨다'},
+  {e:'🦉', n:'종잣돈 설계자', type:'장기 설계형', w:['목표계산','종잣돈'],
+   d:'목표 금액을 세우고 기간을 나눠 차근차근 모으는 설계형이에요. 숫자로 계획하는 걸 잘해요.',
+   how:'목표 금액 ÷ 개월 수 계산하기 · 청약·적금은 자동으로 넣기',
+   tip:'큰 목표일수록 "목표 금액 ÷ 남은 개월 수"로 쪼개면 매달 얼마 필요한지 딱 보여요.',
+   advice:'목표 금액을 개월 수로 쪼개면 매달 얼마인지 보인다'},
+  {e:'🚀', n:'기회 포착 투자러', type:'탐구·분석형', w:['투자공부','기회'],
+   d:'수익 기회를 놓치지 않으려는 탐구형이에요. 다만 기대수익만큼 위험도 크다는 점을 꼭 기억해요.',
+   how:'금리·ETF·적금 상품 비교해 보기 · 최소 3일 숙고 뒤 결정하기',
+   tip:'투자 전에 비상금 3개월치를 먼저 채우고, "잃어도 괜찮은 돈"만 굴리세요.',
+   advice:'비상금 3개월치를 채운 뒤, 아는 만큼만 투자하기'},
+  {e:'🎨', n:'경험에 쓰는 크리에이터', type:'체험·표현형', w:['경험소비','기록'],
+   d:'경험과 기분, 기억에 투자하는 타입이에요. 적정선만 정하면 삶이 풍요로워지는 소비를 해요.',
+   how:'쓴 돈 기록하기 · "나를 위한 돈" 통장에 한도 정해 쓰기',
+   tip:'쓰기 전에 "1년 뒤에도 기억날까?" 한 번만 물어보고, 나를 위한 돈은 매달 한도 안에서 써요.',
+   advice:'쓰기 전에 1년 뒤에도 기억날지 한 번만 물어보기'},
+  {e:'🛡️', n:'안전 제일 비상금러', type:'안전·점검형', w:['비상금','안정'],
+   d:'만일의 순간에 대비해 든든함을 최우선으로 하는 안전형이에요. 마음이 놓이면 그다음은 저축으로!',
+   how:'월 1회 통장 점검하기 · 비상금은 생활비 3~6개월치로 정하기',
+   tip:'비상금이 생활비 3~6개월치쯤 모이면, 그다음부터는 저축·적금으로 갈아타 수익을 챙겨요.',
+   advice:'비상금은 생활비 3~6개월치, 나머지는 미래로 굴리기'}
+];
+
+const QUIZ=[
+  {t:s=>`통장에 첫 월급 ${fmt(s.salary)}만 원이 찍힌 날, 내가 제일 먼저 할 행동은?`,
+   d:'솔직하게! 실제로 할 것 같은 걸 골라요.',
+   o:[
+    {t:'월급날 바로 저축·청약 자동이체부터 걸어 둔다', w:[[0,3],[2,1]]},
+    {t:'고정비·저축·생활비 비율을 메모장에 딱 짜 둔다', w:[[1,3]]},
+    {t:'일단 비상금 통장에 넉넉히 남겨 두고 안심한다', w:[[5,3],[0,1]]},
+    {t:'관심 있던 ETF·적금 상품을 찾아 투자처를 정한다', w:[[3,3],[2,1]]},
+    {t:'맛있는 거 먹고 친구한테 선물하며 기분을 낸다', w:[[4,3],[1,1]]}
+   ]},
+  {t:'친구가 15만 원짜리 한정판 신발을 사자고 유혹한다!',
+   d:'내 통장과 내 마음이 싸우는 순간.',
+   o:[
+    {t:'"용돈 예산부터 확인하고, 남으면 산다"', w:[[1,3],[4,1]]},
+    {t:'"다음 달 자동이체를 줄일 수 없으니 패스!"', w:[[0,3],[5,1]]},
+    {t:'"한정판이면 오를지도? 기회라고 보고 산다"', w:[[3,3],[4,1]]},
+    {t:'"이 돈이면 비상금에 쌓아 두는 게 마음 편해"', w:[[5,3],[0,1]]},
+    {t:'"경험·기분이 남는 소비라서 고민 없이 산다"', w:[[4,3],[1,1]]}
+   ]},
+  {t:'갑자기 50만 원 보너스가 생겼다!',
+   d:'뜻밖의 목돈, 어디에 쓸까?',
+   o:[
+    {t:'"저축 통장에 바로 넣는다"', w:[[0,3],[2,1]]},
+    {t:'"반은 저축, 반은 갖고 싶던 것에 쓴다"', w:[[1,3],[4,1]]},
+    {t:'"종잣돈·청약·적금에 넣어 미래 목돈을 만든다"', w:[[2,3]]},
+    {t:'"이 기회에 ETF·주식에 투자해 본다"', w:[[3,3],[2,1]]},
+    {t:'"비상금에 넣어 만일의 사태에 대비한다"', w:[[5,3],[0,1]]}
+   ]},
+  {t:'내가 꿈꾸는 30살의 통장 모습은?',
+   d:'10년 뒤 내 통장을 상상해 보세요.',
+   o:[
+    {t:'월급날 자동이체가 척척, 저축 잔액이 꾸준히 쌓인 통장', w:[[0,3],[2,1]]},
+    {t:'쓰는 것도 아끼는 것도 균형 잡힌 통장', w:[[1,3],[5,1]]},
+    {t:'목돈 종잣돈과 청약·적금이 든든한 통장', w:[[2,3],[3,1]]},
+    {t:'투자 수익률이 반짝이는 포트폴리오 통장', w:[[3,3],[0,1]]},
+    {t:'여행·배움·경험으로 가득했던 기록이 남은 통장', w:[[4,3],[1,1]]}
+   ]}
+];
+const qtext=q=>typeof q.t==='function'?q.t(S):q.t;
+
+const BUCKETS=[
+  {k:'save',  n:'저축',        e:'🏦', d:'미래 목표를 위한 돈', c:'#1B2A41', rec:30},
+  {k:'fixed', n:'고정비',      e:'📱', d:'통신·교통·구독 등',   c:'#7A8699', rec:20},
+  {k:'living',n:'생활비',      e:'🍚', d:'밥·간식·생필품',      c:'#E07A2E', rec:30},
+  {k:'emerg', n:'비상금',      e:'🛡️', d:'아플 때·갑자기 쓸 돈', c:'#3E8E7E', rec:10},
+  {k:'self',  n:'나를 위한 돈', e:'🎨', d:'취미·배움·기분 전환',  c:'#F6C945', rec:10}
+];
+
+const QUESTS=[
+  {age:'20살', yr:2029, presets:[
+    {label:'첫 월급 · 비상금', amount:300},
+    {label:'종잣돈 첫 통장', amount:100},
+    {label:'자격증 · 스터디 투자', amount:50}]},
+  {age:'23살', yr:2031, presets:[
+    {label:'P-TECH 졸업 목돈', amount:2000},
+    {label:'취업 준비 · 경력 자산', amount:300},
+    {label:'첫 차 · 보증금', amount:1000}]},
+  {age:'25살', yr:2033, presets:[
+    {label:'첫 차(중고 소형차)', amount:1200},
+    {label:'독립 월세 보증금', amount:1000},
+    {label:'해외여행 · 경험', amount:300}]},
+  {age:'28살', yr:2036, presets:[
+    {label:'독립 월세 보증금', amount:1000},
+    {label:'결혼 · 신혼 자금', amount:3000},
+    {label:'사업 · 창업 씨앗', amount:2000}]},
+  {age:'33살', yr:2041, presets:[
+    {label:'내 집 종잣돈', amount:10000},
+    {label:'내 집 마련', amount:30000},
+    {label:'노후 · 투자', amount:5000}]}
+];
+const MONTHS=[36,60,84,120,180];
+
+const BENEFITS=[
+  {k:'transit', e:'🚌', t:'교통카드 청소년 등록', sub:'버스·지하철 청소년 요금 할인',
+   d:'만 13~18세 청소년은 카드사에 생년월일을 등록하면 버스·지하철 요금이 청소년 요금으로 할인돼요. 지금 바로 등록해 두세요.'},
+  {k:'housing', e:'🏠', t:'청약통장 (월 2만↑)', sub:'만 19세부터 · 매월 2만 원 이상',
+   d:'만 19세 이상이면 주택청약종합저축에 가입할 수 있어요. 매월 2만 원 이상 꾸준히 넣으면 청약 자격과 가점에 도움이 돼요. 취업하자마자 시작!'},
+  {k:'hiring', e:'💼', t:'고교 취업연계 장려금', sub:'특성화고 졸업 후 중소기업 취업',
+   d:'특성화고·마이스터고를 졸업하고 중소기업에 취업하면 장려금을 받을 수 있어요. 조건과 금액은 해마다 달라질 수 있으니 담임·취업담당 선생님과 확인해요.'},
+  {k:'tax', e:'🧾', t:'중소기업 소득세 감면', sub:'중소기업 취업 청년 소득세 감면',
+   d:'중소기업에 취업한 청년(15~34세)은 일정 요건을 갖추면 소득세를 감면받을 수 있어요. 취업 후 회사와 세무서 안내를 꼭 확인해요.'},
+  {k:'future', e:'🌱', t:'청년미래적금 (19세~)', sub:'만 19~34세 · 월 최대 50만 원 · 3년',
+   d:'청년의 자산형성을 돕는 새 적금 상품이에요. 만 19~34세, 월 최대 50만 원, 3년 만기 상품으로 알려져 있어요. 가입 조건·기여금·금리는 최신 공고를 확인하세요.'},
+  {k:'military', e:'🎖️', t:'병역 설계 (해당자)', sub:'학업·취업 일정과 함께 미리 설계',
+   d:'병역판정검사 시기와 입영 시기를 학업·취업 계획과 함께 미리 정해 두면, 도제·취업 일정과 겹치지 않게 설계할 수 있어요.'}
+];
+
+const ROAD=[
+  {yr:'2027', tag:'고2', presets:['도제반 시작 · ITQ 엑셀','기초 금융 공부 시작','자격증 1개 도전']},
+  {yr:'2028', tag:'고3', presets:['전산회계 2급 · 회사 추천','컴퓨터활용능력 2급','포트폴리오 정리']},
+  {yr:'2029', tag:'졸업', presets:['P-TECH 입학 · 정규직','협약기업 취업','전문대 진학 · 아르바이트']},
+  {yr:'2031', tag:'23살', presets:['전문학사 + 국가자격','주임·대리 승진 준비','학사 편입 · 재직자 과정']},
+  {yr:'2033', tag:'25살', presets:['4년제 학사 · 팀 리더','대리 승진','전문 자격 취득']}
+];
+const TODOS=['은행 가서 내 명의 청약통장 만들기','용돈·저축 통장 3개로 쪼개기','월급날 자동이체 10만 원 걸어 두기','ChatGPT에 계획서 ② 다듬어 달라고 하기','가족과 나의 돈 계획 이야기 나누기'];
+
+const STEPS=[
+  {id:'profile', name:'프로필'},
+  {id:'salary', name:'월급 설정'},
+  {id:'q0', name:'돈 심리테스트'},
+  {id:'q1', name:'돈 심리테스트'},
+  {id:'q2', name:'돈 심리테스트'},
+  {id:'q3', name:'돈 심리테스트'},
+  {id:'split', name:'통장 쪼개기'},
+  {id:'quest1', name:'인생 퀘스트'},
+  {id:'quest2', name:'인생 퀘스트'},
+  {id:'benefits', name:'꼭 신청할 혜택'},
+  {id:'future', name:'커리어 로드맵'}
+];
+
+/* ---------- state ---------- */
+let S=fresh();
+let qlock=false;
+function fresh(){
+  return {v:'start', step:0,
+    name:'', dept:'', deptCustom:'', job:'', jobCustom:'',
+    salMode:'', salary:0, salCustom:'',
+    tgMode:'', target:0, tgCustom:'',
+    q:[null,null,null,null],
+    buckets:null,
+    quests:[null,null,null,null,null],
+    checks:{},
+    roadSel:['','','','',''], roadCustom:['','','','',''],
+    todoSel:'', todoCustom:''};
+}
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function deptText(){ return S.dept==='custom' ? S.deptCustom.trim() : S.dept; }
+function jobText(){ return S.job==='custom' ? S.jobCustom.trim() : S.job; }
+function companyText(){
+  if(S.job==='custom') return '내가 정한 직무·회사';
+  const p=JOB_PRESETS.find(x=>x.t===S.job);
+  return p?p.co:'';
+}
+function roadText(i){ return S.roadSel[i]==='custom' ? (S.roadCustom[i]||'').trim() : (S.roadSel[i]||''); }
+function todoText(){ return S.todoSel==='custom' ? (S.todoCustom||'').trim() : (S.todoSel||''); }
+function qs(i){ return S.quests[i]||{j:null,label:'',amount:0}; }
+function questValid(i){
+  const q=S.quests[i]; if(!q||q.j==null) return false;
+  if(q.j==='c') return (q.label||'').trim().length>0 && q.amount>0;
+  return q.amount>0;
+}
+function totalBuckets(){ return S.buckets?BUCKETS.reduce((a,b)=>a+(S.buckets[b.k]||0),0):0; }
+
+function recAlloc(sal){
+  const rec=[30,20,30,10,10];
+  const raw=rec.map(p=>sal*p/100);
+  const base=raw.map(Math.floor);
+  let rem=sal-base.reduce((a,c)=>a+c,0);
+  const order=raw.map((v,i)=>({i,f:v-Math.floor(v)})).sort((a,b)=>b.f-a.f||a.i-b.i);
+  for(let j=0;j<rem;j++) base[order[j%5].i]++;
+  return {save:base[0],fixed:base[1],living:base[2],emerg:base[3],self:base[4]};
+}
+function ensureBuckets(){
+  if(!S.buckets) S.buckets=recAlloc(S.salary);
+  if(totalBuckets()!==S.salary) S.buckets=recAlloc(S.salary);
+  for(const b of BUCKETS){ if(typeof S.buckets[b.k]!=='number'||S.buckets[b.k]<0) S.buckets[b.k]=0; }
+}
+function validSal(str){ const n=parseFloat(String(str).replace(/[^0-9.]/g,'')); return (Number.isFinite(n)&&n>=100&&n<=500)?Math.round(n):0; }
+function validTg(str){ const n=parseFloat(String(str).replace(/[^0-9.]/g,'')); return (Number.isFinite(n)&&n>=1000&&n<=20000)?Math.round(n):0; }
+
+function computeChar(){
+  const sc=[0,0,0,0,0,0];
+  S.q.forEach((k,i)=>{ if(k==null||!QUIZ[i].o[k]) return; QUIZ[i].o[k].w.forEach(([ci,pt])=>{ sc[ci]+=pt; }); });
+  let best=0; sc.forEach((v,i)=>{ if(v>sc[best]) best=i; });
+  return {sc, best, c:CH[best]};
+}
+function computePlan(){
+  const b=S.buckets||recAlloc(S.salary);
+  let bi=0; S.quests.forEach((q,i)=>{ if(((q&&q.amount)||0)>((S.quests[bi]&&S.quests[bi].amount)||0)) bi=i; });
+  const big=qs(bi), months=MONTHS[bi];
+  const need=big.amount/months;
+  const needStr=numStr(need);
+  const cap=(b.save||0)+50;
+  const rate=need>0?Math.round(cap/need*100):0;
+  const ok=cap>=need;
+  const short=Math.max(0, Math.ceil(need-cap));
+  return {bi, big, months, need, needStr, cap, rate, ok, short};
+}
+function splitReview(){
+  const b=S.buckets, sal=S.salary, pc=k=>Math.round((b[k]||0)/sal*100);
+  const L=[];
+  const ps=pc('save');
+  if(ps>=25) L.push([1,`저축 ${ps}% — 미래를 위한 저축이 든든해요`]);
+  else if(ps>=15) L.push([0,`저축 ${ps}% — 조금만 더 키우면 목표 달성이 빨라져요`]);
+  else L.push([-1,`저축 ${ps}% — 저축 비율이 낮아 목표 달성이 느려질 수 있어요`]);
+  const pe=pc('emerg');
+  if(pe>=5) L.push([1,`비상금 ${pe}% — 갑자기 쓸 돈까지 챙겼어요`]);
+  else if(b.emerg>0) L.push([0,`비상금 ${pe}% — 조금 더 모아 두면 안심이에요`]);
+  else L.push([-1,'비상금 0% — 아플 때 쓸 돈이 비어 있어요']);
+  const pf=pc('fixed');
+  if(pf<=25) L.push([1,`고정비 ${pf}% — 통신·교통 정도로 알맞아요`]);
+  else L.push([-1,`고정비 ${pf}% — 높은 편이에요. 구독·할부를 점검해 봐요`]);
+  const psl=pc('self');
+  if(psl===0) L.push([-1,'나를 위한 돈 0% — 가끔은 나에게 주는 보상도 필요해요']);
+  else if(psl<=20) L.push([1,`나를 위한 돈 ${psl}% — 쓰는 즐거움과 저축의 균형이 좋아요`]);
+  else L.push([-1,`나를 위한 돈 ${psl}% — 조금만 줄이면 저축을 더 키울 수 있어요`]);
+  L.push([1,`생활비 ${pc('living')}% — 남은 돈으로 밥·간식·생필품을 해결해요`]);
+  return L;
+}
+
+/* ---------- render: step views ---------- */
+function rProfile(){
+  const d=S.dept, j=S.job;
+  $('#view').innerHTML=`
+  <p class="kicker">STEP 1 · 프로필</p>
+  <h2 class="h">먼저, 나를 알려 주세요</h2>
+  <p class="lead">계획서 ②에 들어갈 기본 정보예요. 이름은 닉네임이어도 괜찮아요.</p>
+  <div class="field"><label for="nm">이름 (또는 닉네임)</label><input id="nm" type="text" maxlength="20" placeholder="예: 서연" value="${esc(S.name)}" autocomplete="off"></div>
+  <div class="field"><label>학과</label>
+    <div class="chips" id="deptChips">
+      <button type="button" class="chip ${d==='디지털과'?'on':''}" data-v="디지털과">디지털과</button>
+      <button type="button" class="chip ${d==='AI콘텐츠과'?'on':''}" data-v="AI콘텐츠과">AI콘텐츠과</button>
+      <button type="button" class="chip ${d==='custom'?'on':''}" data-v="custom">✏️ 직접 입력</button>
+    </div>
+    <input id="deptCustom" type="text" class="mt ${d==='custom'?'':'hide'}" placeholder="예: 스마트금융과" value="${esc(S.deptCustom)}" maxlength="20" autocomplete="off">
+  </div>
+  <div class="field"><label>목표 직무 · 관심 회사 느낌</label>
+    <div class="picks" id="jobPicks">
+      ${JOB_PRESETS.map(p=>`<button type="button" class="pick ${j===p.t?'on':''}" data-v="${esc(p.t)}"><b>${p.t}</b><small>${p.sub}</small></button>`).join('')}
+      <button type="button" class="pick ${j==='custom'?'on':''}" data-v="custom"><b>✏️ 직접 입력</b><small>내 직무·회사를 적어요</small></button>
+    </div>
+    <input id="jobCustom" type="text" class="mt ${j==='custom'?'':'hide'}" placeholder="예: 카페 창업 · 베이커리" value="${esc(S.jobCustom)}" maxlength="30" autocomplete="off">
+  </div>`;
+  $('#nm').addEventListener('input',e=>{ S.name=e.target.value; persist(); updateNext(); });
+  $('#deptCustom').addEventListener('input',e=>{ S.deptCustom=e.target.value; persist(); updateNext(); });
+  $('#jobCustom').addEventListener('input',e=>{ S.jobCustom=e.target.value; persist(); updateNext(); });
+  $('#deptChips').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    S.dept=b.dataset.v; persist(); rProfile(); updateNext();
+    if(S.dept==='custom'){ const i=$('#deptCustom'); if(i) i.focus(); }
+  });
+  $('#jobPicks').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    S.job=b.dataset.v; persist(); rProfile(); updateNext();
+    if(S.job==='custom'){ const i=$('#jobCustom'); if(i) i.focus(); }
+  });
+}
+
+function salHintHTML(){
+  if(S.salMode==='custom'){
+    if(!S.salCustom.trim()) return '실수령액을 숫자로 입력해 주세요 (예: 210).';
+    if(!S.salary) return '100~500만 원 사이 숫자로 입력해 주세요.';
+  }
+  if(!S.salary) return '월급을 고르면 세전 금액도 알려 드려요.';
+  return `세전 약 <b>${Math.round(S.salary*1.115)}만 원</b> 정도로 추정돼요 (실수령 기준)`;
+}
+function tgHintHTML(){
+  if(S.tgMode==='custom'){
+    if(!S.tgCustom.trim()) return '목표 연봉을 숫자로 입력해 주세요 (예: 5000).';
+    if(!S.target) return '1,000~20,000만 원 사이 숫자로 입력해 주세요.';
+  }
+  if(!S.target) return '목표를 고르면 월평균도 계산해 드려요.';
+  return `연봉 <b>${fmt(S.target)}만 원</b> · 월평균 약 <b>${fmt(Math.round(S.target/12))}만 원</b>`;
+}
+function rSalary(){
+  const sm=S.salMode, tm=S.tgMode;
+  $('#view').innerHTML=`
+  <p class="kicker">STEP 2 · 월급 설정</p>
+  <h2 class="h">내 첫 월급은<br>얼마일까?</h2>
+  <p class="lead">가상의 숫자로 미리 연습해 봐요. 실제와 달라도 괜찮아요!</p>
+  <div class="field"><label>가상 첫 월급 · 실수령액</label>
+    <div class="chips" id="salChips">
+      ${[190,200,220].map(x=>`<button type="button" class="chip ${sm===String(x)?'on':''}" data-v="${x}">${x}만 원</button>`).join('')}
+      <button type="button" class="chip ${sm==='custom'?'on':''}" data-v="custom">✏️ 직접 입력</button>
+    </div>
+    <input id="salCustom" type="number" inputmode="numeric" class="mt ${sm==='custom'?'':'hide'}" placeholder="실수령액 (만 원, 예: 210)" value="${sm==='custom'?esc(S.salCustom):''}">
+    <p class="hint" id="grossHint">${salHintHTML()}</p>
+  </div>
+  <div class="field"><label>5년 뒤 목표 연봉</label>
+    <div class="chips" id="tgChips">
+      ${[3000,3500,4000,4500].map(x=>`<button type="button" class="chip ${tm===String(x)?'on':''}" data-v="${x}">${fmt(x)}만</button>`).join('')}
+      <button type="button" class="chip ${tm==='custom'?'on':''}" data-v="custom">✏️ 직접 입력</button>
+    </div>
+    <input id="tgCustom" type="number" inputmode="numeric" class="mt ${tm==='custom'?'':'hide'}" placeholder="목표 연봉 (만 원, 예: 5000)" value="${tm==='custom'?esc(S.tgCustom):''}">
+    <p class="hint" id="tgHint">${tgHintHTML()}</p>
+  </div>`;
+  $('#salChips').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const v=b.dataset.v;
+    if(v==='custom'){ S.salMode='custom'; S.salary=validSal(S.salCustom); }
+    else { S.salMode=v; S.salary=+v; }
+    persist(); rSalary(); updateNext();
+    if(v==='custom'){ const i=$('#salCustom'); if(i) i.focus(); }
+  });
+  $('#tgChips').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const v=b.dataset.v;
+    if(v==='custom'){ S.tgMode='custom'; S.target=validTg(S.tgCustom); }
+    else { S.tgMode=v; S.target=+v; }
+    persist(); rSalary(); updateNext();
+    if(v==='custom'){ const i=$('#tgCustom'); if(i) i.focus(); }
+  });
+  $('#salCustom').addEventListener('input',e=>{
+    S.salCustom=e.target.value; S.salary=validSal(S.salCustom);
+    $('#grossHint').innerHTML=salHintHTML(); persist(); updateNext();
+  });
+  $('#tgCustom').addEventListener('input',e=>{
+    S.tgCustom=e.target.value; S.target=validTg(S.tgCustom);
+    $('#tgHint').innerHTML=tgHintHTML(); persist(); updateNext();
+  });
+}
+
+function rQuiz(i){
+  const q=QUIZ[i];
+  $('#view').innerHTML=`
+  <p class="kicker">STEP ${S.step+1} · 돈 심리테스트 ${i+1}/4</p>
+  <h2 class="h">${qtext(q)}</h2>
+  <p class="lead">${q.d}</p>
+  <div class="opts" id="opts">
+    ${q.o.map((o,k)=>`<button type="button" data-k="${k}" class="${S.q[i]===k?'on':''}"><i>${k+1}</i><span>${o.t}</span></button>`).join('')}
+  </div>`;
+  qlock=false;
+  $('#opts').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b||qlock) return;
+    qlock=true;
+    S.q[i]=+b.dataset.k;
+    Array.from($('#opts').children).forEach(x=>x.classList.toggle('on',x===b));
+    persist();
+    setTimeout(()=>{ qlock=false; if(S.step<STEPS.length-1){ S.step++; renderStep(); } },260);
+  });
+}
+
+function rSplit(){
+  ensureBuckets();
+  $('#view').innerHTML=`
+  <p class="kicker">STEP 7 · 통장 쪼개기</p>
+  <h2 class="h">월급 ${fmt(S.salary)}만 원,<br>5개 통장으로 쪼개요</h2>
+  <p class="lead">어디에 얼마나 나눌지 직접 정해 보세요. 슬라이더를 움직이거나 −/＋ 버튼을 눌러요. 합계가 월급과 딱 맞아야 해요!</p>
+  <div class="sumbox">
+    <div class="donutwrap">
+      <svg viewBox="0 0 140 140" class="donut" aria-hidden="true"><circle cx="70" cy="70" r="54" fill="none" stroke="var(--line)" stroke-width="16"></circle><g id="donutG" transform="rotate(-90 70 70)"></g></svg>
+      <div class="donutc"><small id="dcL">남은 금액</small><b id="dcB">0만</b></div>
+    </div>
+    <div class="sumright">
+      <div class="stack" id="stack"></div>
+      <p class="remline" id="remLine"></p>
+    </div>
+  </div>
+  <div class="buckets" id="buckets">
+    ${BUCKETS.map(b=>`<div class="bk" data-k="${b.k}">
+      <div class="bkh"><span class="dot" style="background:${b.c}"></span><b>${b.e} ${b.n}</b><small>${b.d}</small><span class="amt"><b>0</b>만</span><span class="pct">0%</span></div>
+      <div class="bkc"><button type="button" data-d="-5" aria-label="${b.n} 5만 원 빼기">−</button><input type="range" min="0" max="${S.salary}" step="1" value="0" aria-label="${b.n} 금액"><button type="button" data-d="5" aria-label="${b.n} 5만 원 더하기">＋</button></div>
+    </div>`).join('')}
+  </div>
+  <div class="splitbtns">
+    <button type="button" class="ghost" id="recBtn">✨ 추천 비율 자동 맞추기</button>
+    <button type="button" class="ghost or" id="fillBtn">＋ 남은 금액 저축에 넣기</button>
+  </div>
+  <p class="hint">추천 비율: 저축 30% · 고정비 20% · 생활비 30% · 비상금 10% · 나를 위한 돈 10%</p>`;
+  $('#buckets').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-d]'); if(!b) return;
+    const k=b.closest('.bk').dataset.k;
+    setBucket(k, (S.buckets[k]||0)+(+b.dataset.d));
+  });
+  $('#buckets').addEventListener('input',e=>{
+    if(e.target.type!=='range') return;
+    const k=e.target.closest('.bk').dataset.k;
+    setBucket(k, +e.target.value);
+  });
+  $('#recBtn').addEventListener('click',()=>{ S.buckets=recAlloc(S.salary); persist(); updateSplit(); });
+  $('#fillBtn').addEventListener('click',()=>{
+    const rem=S.salary-totalBuckets();
+    if(rem>0){ S.buckets.save=(S.buckets.save||0)+rem; persist(); updateSplit(); }
+  });
+  updateSplit();
+}
+function setBucket(k, val){
+  const others=totalBuckets()-(S.buckets[k]||0);
+  const max=Math.max(0, S.salary-others);
+  val=Math.round(Math.max(0, Math.min(val, max)));
+  S.buckets[k]=val;
+  persist();
+  updateSplit();
+}
+function updateSplit(){
+  const sal=S.salary, rem=sal-totalBuckets();
+  const C=2*Math.PI*54;
+  let cum=0, g='', st='';
+  for(const b of BUCKETS){
+    const v=S.buckets[b.k]||0, f=v/sal;
+    if(v>0){
+      g+=`<circle cx="70" cy="70" r="54" fill="none" stroke="${b.c}" stroke-width="16" stroke-dasharray="${(f*C).toFixed(2)} ${(C-f*C).toFixed(2)}" stroke-dashoffset="${(-cum*C).toFixed(2)}"></circle>`;
+      st+=`<i style="width:${(f*100).toFixed(2)}%;background:${b.c}"></i>`;
+    }
+    cum+=f;
+    const row=document.querySelector(`.bk[data-k="${b.k}"]`);
+    if(row){
+      row.querySelector('.amt b').textContent=fmt(v);
+      row.querySelector('.pct').textContent=Math.round(v/sal*100)+'%';
+      const rng=row.querySelector('input[type=range]');
+      rng.value=v; rng.style.setProperty('--p',(v/sal*100).toFixed(1)+'%'); rng.style.setProperty('--bc',b.c);
+    }
+  }
+  $('#donutG').innerHTML=g;
+  $('#stack').innerHTML=st;
+  $('#dcL').textContent=rem>0?'남은 금액':'배분 완료';
+  $('#dcB').textContent=rem>0?fmt(rem)+'만':'✓';
+  const rl=$('#remLine');
+  if(rem>0){ rl.className='remline no'; rl.textContent=`아직 ${fmt(rem)}만 원이 남았어요. 다섯 통장에 월급을 모두 나눠 보세요!`; }
+  else { rl.className='remline ok'; rl.textContent='잔액 0만 원 — 월급을 딱 맞게 나눴어요! 👍'; }
+  const fb=$('#fillBtn'); if(fb) fb.classList.toggle('hide', rem<=0);
+  updateNext();
+}
+
+function qCardHTML(i){
+  const q=QUESTS[i], st=qs(i);
+  return `<div class="qcard" data-i="${i}">
+    <div class="qhead"><span class="age">${q.age}</span><small>${q.yr}년</small><b class="qsum">${st.amount?won(st.amount):''}</b></div>
+    <div class="picks qp">
+      ${q.presets.map((p,j)=>`<button type="button" class="pick ${st.j===j?'on':''}" data-j="${j}"><b>${p.label}</b><small>${won(p.amount)} 원</small></button>`).join('')}
+      <button type="button" class="pick ${st.j==='c'?'on':''}" data-j="c"><b>✏️ 직접 입력</b><small>내 목표를 적어요</small></button>
+    </div>
+    <div class="qcustom ${st.j==='c'?'':'hide'}">
+      <input type="text" class="ql" placeholder="목표 이름 (예: 자격증 공부비)" value="${esc(st.label)}" maxlength="30" autocomplete="off">
+      <div class="qamt"><input type="number" class="qa" inputmode="numeric" placeholder="금액" value="${st.j==='c'&&st.amount?st.amount:''}" min="1"><span>만 원</span></div>
+    </div>
+  </div>`;
+}
+function rQuest(list, mark){
+  $('#view').innerHTML=`
+  <p class="kicker">STEP ${S.step+1} · 인생 퀘스트 ${mark}</p>
+  <h2 class="h">몇 살에, 무엇을,<br>얼마 모을까?</h2>
+  <p class="lead">카드를 고르거나 직접 입력해서 나만의 인생 퀘스트를 만들어 보세요. 가장 큰 목표로 달성 가능성도 계산해 드려요.</p>
+  ${list.map(qCardHTML).join('')}
+  <div class="qprev" id="qprev"></div>`;
+  updateQuestPreview();
+  $$('.qcard').forEach(card=>{
+    const i=+card.dataset.i;
+    card.addEventListener('click',e=>{
+      const b=e.target.closest('.pick'); if(!b) return;
+      const j=b.dataset.j;
+      if(j==='c'){
+        const st=qs(i);
+        S.quests[i]={j:'c', label:st.j==='c'?st.label:'', amount:st.j==='c'?st.amount:0};
+        persist(); rQuest(list, mark); updateNext();
+        const inp=document.querySelector(`.qcard[data-i="${i}"] .ql`); if(inp) inp.focus();
+      } else {
+        const p=QUESTS[i].presets[+j];
+        S.quests[i]={j:+j, label:p.label, amount:p.amount};
+        persist(); rQuest(list, mark); updateNext();
+      }
+    });
+    card.addEventListener('input',e=>{
+      const st=S.quests[i]; if(!st||st.j!=='c') return;
+      if(e.target.classList.contains('ql')) st.label=e.target.value;
+      if(e.target.classList.contains('qa')){
+        let v=parseInt(e.target.value||'0',10); if(!Number.isFinite(v)||v<0) v=0;
+        st.amount=Math.min(v, 1000000);
+      }
+      const sum=card.querySelector('.qsum');
+      if(sum) sum.textContent=st.amount?won(st.amount):'';
+      persist(); updateQuestPreview(); updateNext();
+    });
+  });
+}
+function updateQuestPreview(){
+  const el=$('#qprev'); if(!el) return;
+  let bi=-1;
+  S.quests.forEach((q,i)=>{ if(questValid(i) && (bi<0 || q.amount>qs(bi).amount)) bi=i; });
+  if(bi<0){ el.innerHTML='목표를 하나 고르면 <b>매달 필요한 금액</b>을 바로 계산해 드려요!'; return; }
+  const q=qs(bi), m=MONTHS[bi], need=q.amount/m, needStr=numStr(need);
+  const save=(S.buckets&&S.buckets.save)||0, cap=save+50;
+  let last;
+  if(cap<need) last=`지금은 매달 약 <b>${fmt(Math.ceil(need-cap))}만 원</b> 부족 — 저축 통장을 더 키워 봐요!`;
+  else if(save>=need) last=`내 저축 통장 월 <b>${fmt(save)}만 원</b>만으로도 달성 가능!`;
+  else last=`내 저축 통장 월 <b>${fmt(save)}만 원</b> + 청년미래적금 월 최대 <b>50만 원</b> 활용 시 달성 가능!`;
+  el.innerHTML=`지금까지 가장 큰 목표: <b>${QUESTS[bi].age} · ${esc(q.label)} ${won(q.amount)}</b><br>목표 ${won(q.amount)} ÷ ${m}개월 = 매달 약 <b>${needStr}만 원</b> 필요!<br>${last}`;
+}
+
+function rBenefits(){
+  $('#view').innerHTML=`
+  <p class="kicker">STEP 10 · 꼭 신청할 혜택</p>
+  <h2 class="h">놓치면 아까운<br>혜택을 체크!</h2>
+  <p class="lead">내가 신청할 혜택을 터치해서 체크하세요. <b>ⓘ</b> 를 누르면 자세한 설명이 열려요. 해당되는 것만 골라도 돼요.</p>
+  <div class="bens" id="bens">
+   ${BENEFITS.map(b=>`<div class="ben ${S.checks[b.k]?'on':''}" data-k="${b.k}">
+     <button type="button" class="benmain" aria-pressed="${S.checks[b.k]?'true':'false'}"><span class="cb">${S.checks[b.k]?'✓':''}</span><span class="bent"><b>${b.e} ${b.t}</b><small>${b.sub}</small></span></button>
+     <button type="button" class="info" aria-label="${b.t} 설명 보기">ⓘ</button>
+     <p class="benx hide">${b.d}</p>
+   </div>`).join('')}
+  </div>
+  <p class="hint">선택한 혜택은 결과 계획표 ⑥번과 ChatGPT 프롬프트에 그대로 들어가요.</p>`;
+  $$('.ben').forEach(el=>{
+    const k=el.dataset.k;
+    el.querySelector('.benmain').addEventListener('click',()=>{
+      S.checks[k]=!S.checks[k];
+      el.classList.toggle('on',!!S.checks[k]);
+      el.querySelector('.cb').textContent=S.checks[k]?'✓':'';
+      el.querySelector('.benmain').setAttribute('aria-pressed', S.checks[k]?'true':'false');
+      persist();
+    });
+    el.querySelector('.info').addEventListener('click',()=>{
+      el.querySelector('.benx').classList.toggle('hide');
+    });
+  });
+}
+
+function rFuture(){
+  $('#view').innerHTML=`
+  <p class="kicker">STEP 11 · 커리어 로드맵 & 내일 할 한 가지</p>
+  <h2 class="h">졸업 후 6년,<br>어떻게 성장할까?</h2>
+  <p class="lead">2027년 고2부터 2033년까지, 해마다 이루고 싶은 목표를 골라 보세요. 마지막으로 <b>내일 바로 할 한 가지</b>를 정해요.</p>
+  ${ROAD.map((r,i)=>{
+    const sel=S.roadSel[i]||'';
+    return `<div class="qcard ycard" data-i="${i}">
+      <div class="qhead"><span class="age">${r.yr}</span><small>${r.tag}</small></div>
+      <div class="chips yc">
+        ${r.presets.map(p=>`<button type="button" class="chip sm ${sel===p?'on':''}" data-v="${esc(p)}">${p}</button>`).join('')}
+        <button type="button" class="chip sm ${sel==='custom'?'on':''}" data-v="custom">✏️ 직접 입력</button>
+      </div>
+      <input type="text" class="ycust mt ${sel==='custom'?'':'hide'}" placeholder="${r.yr}년 목표를 적어 보세요" value="${esc(S.roadCustom[i]||'')}" maxlength="40" autocomplete="off">
+    </div>`;
+  }).join('')}
+  <div class="field" style="margin-top:22px"><label>⭐ 내일 할 한 가지</label>
+    <div class="chips" id="todoChips">
+      ${TODOS.map(t=>`<button type="button" class="chip sm ${S.todoSel===t?'on':''}" data-v="${esc(t)}">${t}</button>`).join('')}
+      <button type="button" class="chip sm ${S.todoSel==='custom'?'on':''}" data-v="custom">✏️ 직접 입력</button>
+    </div>
+    <input id="todoCustom" type="text" class="mt ${S.todoSel==='custom'?'':'hide'}" placeholder="내일 바로 할 수 있는 작은 일 하나!" value="${esc(S.todoCustom||'')}" maxlength="40" autocomplete="off">
+  </div>`;
+  $$('.ycard').forEach(card=>{
+    const i=+card.dataset.i;
+    card.addEventListener('click',e=>{
+      const b=e.target.closest('.chip'); if(!b) return;
+      S.roadSel[i]=b.dataset.v; persist(); rFuture(); updateNext();
+      if(S.roadSel[i]==='custom'){ const inp=document.querySelector(`.ycard[data-i="${i}"] .ycust`); if(inp) inp.focus(); }
+    });
+    const inp=card.querySelector('.ycust');
+    if(inp) inp.addEventListener('input',e=>{ S.roadCustom[i]=e.target.value; persist(); updateNext(); });
+  });
+  $('#todoChips').addEventListener('click',e=>{
+    const b=e.target.closest('.chip'); if(!b) return;
+    S.todoSel=b.dataset.v; persist(); rFuture(); updateNext();
+    if(S.todoSel==='custom'){ const inp=$('#todoCustom'); if(inp) inp.focus(); }
+  });
+  $('#todoCustom').addEventListener('input',e=>{ S.todoCustom=e.target.value; persist(); updateNext(); });
+}
+
+/* ---------- flow control ---------- */
+function show(v){
+  $('#start').classList.toggle('hide', v!=='start');
+  $('#flow').classList.toggle('hide', v!=='flow');
+  $('#result').classList.toggle('hide', v!=='result');
+}
+function renderStep(){
+  show('flow');
+  const st=STEPS[S.step];
+  $('#stepNo').textContent=S.step+1;
+  $('#pbar').style.width=(((S.step+1)/STEPS.length)*100)+'%';
+  if(st.id==='profile') rProfile();
+  else if(st.id==='salary') rSalary();
+  else if(st.id.length===2 && st.id[0]==='q') rQuiz(+st.id[1]);
+  else if(st.id==='split') rSplit();
+  else if(st.id==='quest1') rQuest([0,1,2],'①');
+  else if(st.id==='quest2') rQuest([3,4],'②');
+  else if(st.id==='benefits') rBenefits();
+  else if(st.id==='future') rFuture();
+  $('#back').style.visibility=S.step===0?'hidden':'visible';
+  updateNext();
+  window.scrollTo(0,0);
+}
+function valid(){
+  const id=STEPS[S.step].id;
+  if(id==='profile'){
+    return S.name.trim().length>0 &&
+      (S.dept==='custom' ? S.deptCustom.trim().length>0 : !!S.dept) &&
+      (S.job==='custom' ? S.jobCustom.trim().length>0 : !!S.job);
+  }
+  if(id==='salary'){
+    const sOk=S.salMode==='custom' ? (S.salary>=100&&S.salary<=500) : !!S.salary;
+    const tOk=S.tgMode==='custom' ? (S.target>=1000&&S.target<=20000) : !!S.target;
+    return sOk && tOk;
+  }
+  if(id.length===2 && id[0]==='q') return S.q[+id[1]]!=null;
+  if(id==='split') return !!S.buckets && totalBuckets()===S.salary;
+  if(id==='quest1') return [0,1,2].every(questValid);
+  if(id==='quest2') return [3,4].every(questValid);
+  if(id==='benefits') return true;
+  if(id==='future') return ROAD.every((_,i)=>roadText(i).length>0) && todoText().length>0;
+  return false;
+}
+function updateNext(){
+  const n=$('#next'); if(!n) return;
+  n.disabled=!valid();
+  n.textContent=S.step===STEPS.length-1?'결과 보기 ✨':'다음 →';
+}
+function finish(){
+  S.v='result'; persist();
+  renderResult(); show('result'); window.scrollTo(0,0);
+}
+
+/* ---------- prompt ---------- */
+function buildPrompt(){
+  const ch=computeChar(), c=ch.c, b=S.buckets;
+  const P=computePlan(), sal=S.salary, gross=Math.round(sal*1.115);
+  const L=[];
+  L.push('너는 고등학교 2학년 도제학생의 금융경제·인생 설계 코치야.');
+  L.push("아래는 내가 '계획서 ② 나의 인생 설계 — 꿈 · 돈 · 실천' 웹앱에서 직접 고르고 입력한 데이터야. 이 데이터를 근거로 내 계획서를 완성해 줘.");
+  L.push('');
+  L.push('[내 데이터]');
+  L.push(`- 이름(닉네임): ${S.name.trim()}`);
+  L.push(`- 학과: ${deptText()}`);
+  L.push(`- 목표 직무 · 관심 회사: ${jobText()} (${companyText()})`);
+  L.push(`- 첫 월급 실수령액: ${fmt(sal)}만 원 (세전 약 ${gross}만 원 추정)`);
+  L.push(`- 5년 뒤 목표 연봉: ${fmt(S.target)}만 원`);
+  L.push(`- 나의 금융 캐릭터: ${c.e} ${c.n} — ${c.type} (공부/실천: ${c.how})`);
+  L.push('- 돈 심리테스트 답변:');
+  QUIZ.forEach((q,i)=>{
+    const op=QUIZ[i].o[S.q[i]].t.replace(/^"|"$/g,'');
+    L.push(`  ${i+1}) ${qtext(q)} → ${op}`);
+  });
+  L.push(`- 통장 쪼개기 (월 ${fmt(sal)}만 원): 저축 ${b.save}만 · 고정비 ${b.fixed}만 · 생활비 ${b.living}만 · 비상금 ${b.emerg}만 · 나를 위한 돈 ${b.self}만`);
+  L.push('- 인생 퀘스트:');
+  QUESTS.forEach((q,i)=>{ const st=qs(i); L.push(`  · ${q.age}(${q.yr}년): ${st.label} ${won(st.amount)}`); });
+  const ck=BENEFITS.filter(x=>S.checks[x.k]).map(x=>x.t);
+  L.push('- 꼭 신청할 혜택 체크리스트: '+(ck.length?ck.join(', '):'아직 선택 없음'));
+  L.push('- 커리어 로드맵:');
+  ROAD.forEach((r,i)=>L.push(`  · ${r.yr} ${r.tag}: ${roadText(i)}`));
+  L.push(`- 내일 할 한 가지: ${todoText()}`);
+  L.push(`- 앱 계산 결과: 가장 큰 목표(${QUESTS[P.bi].age} · ${P.big.label} ${won(P.big.amount)}) ÷ ${P.months}개월 = 매달 약 ${P.needStr}만 원 필요 / 내 저축 통장 월 ${b.save}만 원 + 청년미래적금 월 최대 50만 원 = 월 ${P.cap}만 원 가능 → ${P.ok?'달성 가능':'부족'} (${P.rate}%) / 청년미래적금 월 50만 원 × 36개월 ≈ 3년 뒤 2,250만 원 (정부기여금 25% 가정)`);
+  L.push('');
+  L.push('[부탁할 일]');
+  L.push('1. 위 데이터를 그대로 반영해 계획서 ②를 완성해 줘. 내가 고른 숫자·목표·문장은 바꾸지 말고 그대로 인용해 줘.');
+  L.push('2. 내가 종이 계획서 ② 양식에 그대로 베껴 그리고 쓸 수 있도록, 각 항목(①~⑨)의 핵심 키워드·숫자·금액이 한눈에 띄게 굵은 텍스트(강조)가 들어간 깔끔한 마크다운 표로 작성해 줘. 불필요한 긴 서론 없이 바로 표와 짧은 실천 팁만 출력해 줘.');
+  L.push('3. 표의 항목 순서는 ① 나의 캐릭터 · 공부/실천 타입 → ② 목표 직무 · 회사 → ③ 예상 월급 (첫 월급 세전/실수령, 5년 뒤 목표 연봉) → ④ 인생 퀘스트 (20·23·25·28·33살) → ⑤ 돈 설계 (목표 계산식, 통장 쪼개기 금액, 청년미래적금 시뮬레이션) → ⑥ 꼭 신청할 것 체크리스트 → ⑦ 커리어 로드맵 (2027~2033) → ⑧ AI가 준 조언 한 줄 → ⑨ 내일 할 한 가지 로 맞춰 줘.');
+  L.push('4. 내 금융 캐릭터에 맞는 공부·실천 팁을 2~3개, 고2 도제학생이 내일부터 바로 할 수 있는 수준으로 짧게 붙여 줘.');
+  L.push('5. 금액 계산을 한 번 더 확인해 줘. (예: 매달 필요한 금액 = 목표 금액 ÷ 남은 개월 수)');
+  return L.join('\n');
+}
+
+/* ---------- result ---------- */
+function renderResult(){
+  const ch=computeChar(), c=ch.c;
+  ensureBuckets();
+  const b=S.buckets, sal=S.salary, gross=Math.round(sal*1.115);
+  const P=computePlan();
+  const review=splitReview();
+  const prompt=buildPrompt();
+  const revIcon={1:'✓',0:'!','-1':'✕'};
+  const revCls={1:'ok',0:'warn','-1':'bad'};
+  const mx=Math.max.apply(null, ch.sc.concat([1]));
+
+  const bars=CH.map((x,k)=>`<div class="row ${k===ch.best?'me':''}"><span>${x.e} ${x.n}</span><div class="tr"><i style="width:${Math.round(ch.sc[k]/mx*100)}%"></i></div><b>${ch.sc[k]}</b></div>`).join('');
+  const stack=BUCKETS.map(x=>`<i style="width:${((b[x.k]||0)/sal*100).toFixed(2)}%;background:${x.c}"></i>`).join('');
+  const sumchips=BUCKETS.map(x=>`<span><i style="background:${x.c}"></i>${x.n} <b>${fmt(b[x.k]||0)}</b>만</span>`).join('');
+  const rev=review.map(r=>`<li class="${revCls[r[0]]}"><i>${revIcon[r[0]]}</i>${r[1]}</li>`).join('');
+  const questRows=QUESTS.map((q,i)=>{
+    const st=qs(i), m=MONTHS[i], per=st.amount/m;
+    return `<div class="qm"><span class="qma">${q.age}</span><span class="qml">${esc(st.label)}</span><b>${won(st.amount)}</b><small>${won(st.amount)} ÷ ${m}개월 = 매달 약 ${numStr(per)}만 원</small></div>`;
+  }).join('');
+  const verdict=P.ok
+    ? `<div class="verdict ok">🎉 달성 가능! 필요 금액의 <b>${Math.min(P.rate,999)}%</b>를 매달 모을 수 있어요${P.rate>=150?' — 여유가 있어요!':''}</div>`
+    : `<div class="verdict bad">🔥 매달 약 <b>${fmt(P.short)}만 원</b>이 부족해요 (달성률 ${P.rate}%) — 저축 통장을 조금 더 키우거나 목표 시기를 늦춰 보세요</div>`;
+  const sheetChecks=BENEFITS.map(x=>`<span class="${S.checks[x.k]?'on':'off'}">${S.checks[x.k]?'✓':'□'} ${x.t}</span>`).join('');
+  const questCells=QUESTS.map((q,i)=>{ const st=qs(i); return `<div class="qcell"><b>${q.age}</b><span>${esc(st.label)}</span><em>${won(st.amount)}</em></div>`; }).join('');
+  const roadCells=ROAD.map((r,i)=>`<div class="qcell"><b>${r.yr} ${r.tag}</b><span>${esc(roadText(i))}</span></div>`).join('');
+  const tags=`<span class="t">${c.type}</span>${c.w.map(w=>`<span>#${w}</span>`).join('')}`;
+
+  $('#result').innerHTML=`
+  <div class="rhead">
+    <span class="badge yl">나의 인생 설계 결과</span>
+    <div class="chem">${c.e}</div>
+    <small>${esc(deptText())} · ${esc(S.name.trim())}</small>
+    <h1>${c.n}</h1>
+    <div class="tags">${tags}</div>
+    <p class="quote">“${c.advice}”</p>
+  </div>
+
+  <div class="box">
+    <h2>① 나의 금융 캐릭터</h2>
+    <p class="cdesc">${c.d}</p>
+    <span class="typebar">공부/실천 타입 · ${c.type}</span>
+    <div class="bars">${bars}</div>
+    <div class="tipbox"><small>💰 ${c.n}의 실천 팁</small><p>${c.tip}</p></div>
+    <div class="tipbox"><small>🗣️ AI가 준 조언 한 줄</small><p>“${c.advice}”</p></div>
+  </div>
+
+  <div class="box">
+    <h2>💡 돈 설계 진단</h2>
+    <h3 class="subh">🧩 통장 쪼개기 평가 <small>월 ${fmt(sal)}만 원</small></h3>
+    <div class="stack big">${stack}</div>
+    <div class="sumchips">${sumchips}</div>
+    <ul class="rev">${rev}</ul>
+    <h3 class="subh">🎯 목표 달성 가능성 시뮬레이션</h3>
+    <div class="goal">
+      <div class="ghead"><span>가장 큰 목표</span><b>${QUESTS[P.bi].age} · ${esc(P.big.label)} ${won(P.big.amount)}</b></div>
+      <p class="formula">목표 <b>${won(P.big.amount)}</b> ÷ <b>${P.months}개월</b> = 매달 약 <strong>${P.needStr}만 원</strong> 필요!</p>
+      <p class="cap">내 저축 통장 월 <b>${fmt(b.save)}만 원</b> + 청년미래적금 월 최대 <b>50만 원</b> = 월 <b>${fmt(P.cap)}만 원</b> 모으기 가능</p>
+      <div class="gauge"><i style="width:${Math.min(100,P.rate)}%;background:${P.ok?'var(--ok)':'var(--or)'}"></i></div>
+      ${verdict}
+    </div>
+    <div class="youth">
+      <b>🌱 청년미래적금 시뮬레이션</b>
+      <p>월 50만 원 × 36개월 = 1,800만 원 + 정부기여금 25% 가정 450만 원 → <strong>3년 뒤 약 2,250만 원</strong></p>
+      <small>※ 가정 예시예요. 실제 가입 조건·기여금·금리는 최신 공고를 확인하세요. 청년미래적금을 저축 통장에서 낼 경우 저축 몫은 그만큼 줄어요.</small>
+    </div>
+    <div class="qms">
+      <h3 class="subh">📆 인생 퀘스트별 매달 필요한 금액</h3>
+      ${questRows}
+    </div>
+  </div>
+
+  <div class="box sheetbox">
+    <h2>② 한눈에 보는 완성 계획표</h2>
+    <p class="sheetnote">계획서 ② 양식 그대로 — 이대로 종이에 옮겨 그려도 돼요!</p>
+    <div class="sheet">
+      <div class="sheettop">
+        <h3>계획서 ② 나의 인생 설계 — 꿈 · 돈 · 실천</h3>
+        <span class="ypill">내 계획</span>
+      </div>
+      <p class="sheetwho"><b>이름:</b> ${esc(S.name.trim())} &nbsp; <b>학과:</b> ${esc(deptText())}</p>
+      <div class="g3">
+        <div class="sc"><h4>① 나의 캐릭터 · 공부 타입</h4><p>${c.e} ${c.n} · ${c.type}</p></div>
+        <div class="sc"><h4>② 목표 직무 · 회사</h4><p>${esc(jobText())}<br>→ ${esc(companyText())}</p></div>
+        <div class="sc"><h4>③ 예상 월급</h4><p>첫 월급 세전 약 <b>${gross}만</b> · 실수령 약 <b>${fmt(sal)}만</b><br>5년 뒤 목표 연봉 <b>${fmt(S.target)}만</b></p></div>
+      </div>
+      <div class="sc full">
+        <h4>④ 인생 퀘스트 — 몇 살에, 무엇을, 얼마?</h4>
+        <div class="gq">${questCells}</div>
+      </div>
+      <div class="g2">
+        <div class="sc"><h4>⑤ 돈 설계 (AI와 함께 계산)</h4>
+          <p>목표 <b>${won(P.big.amount)}</b> ÷ ${P.months}개월 = 매달 약 <b>${P.needStr}만 원</b><br>
+          통장 쪼개기: 저축 <b>${b.save}</b> · 고정 <b>${b.fixed}</b> · 생활 <b>${b.living}</b> · 비상 <b>${b.emerg}</b> · 나 <b>${b.self}</b> (만 원)<br>
+          청년미래적금 월 50만 → 3년 뒤 <b>2,250만</b> (정부기여금 25% 가정)</p></div>
+        <div class="sc"><h4>⑥ 꼭 신청할 것</h4>
+          <div class="checks">${sheetChecks}</div></div>
+      </div>
+      <div class="sc full">
+        <h4>⑦ 커리어 로드맵</h4>
+        <div class="gq g5">${roadCells}</div>
+      </div>
+      <div class="g2 eq">
+        <div class="sc"><h4>⑧ AI가 준 조언 한 줄</h4><p>“<b>${c.advice}</b>”</p></div>
+        <div class="sc"><h4>⑨ 내일 할 한 가지</h4><p><b>${esc(todoText())}</b></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>③ ChatGPT용 완성 프롬프트</h2>
+    <p class="sheetnote">내가 고른 숫자와 목표가 모두 들어 있어요. 복사해서 ChatGPT에 붙여넣기만 하면 끝!</p>
+    <textarea class="prompt" id="promptText" readonly rows="10" aria-label="ChatGPT용 프롬프트">${esc(prompt)}</textarea>
+    <div class="pbtns">
+      <button type="button" class="copybtn" id="copyBtn">📋 프롬프트 복사하기</button>
+      <a class="openbtn" href="https://chatgpt.com/" target="_blank" rel="noopener">💬 ChatGPT 열기</a>
+    </div>
+    <p class="hint">복사가 안 되면 프롬프트 상자를 길게 눌러 전체 선택 → 복사 해도 돼요.</p>
+  </div>
+
+  <div class="endbtns">
+    <button type="button" class="ghost" id="editBtn">← 답변 고치기</button>
+    <button type="button" class="again" id="again">🔁 처음부터 다시 설계하기</button>
+  </div>
+  <p class="foot">이 결과는 이 기기에만 저장돼요 · HI lab 금융경제 수업<br>계획서 ② 나의 인생 설계 — 꿈 · 돈 · 실천</p>`;
+
+  $('#copyBtn').addEventListener('click',async()=>{
+    const ok=await copyText(prompt);
+    toast(ok?'복사 완료! 이제 ChatGPT에 붙여넣기 하세요':'복사에 실패했어요. 프롬프트 상자를 길게 눌러 직접 복사해 주세요.');
+    if(ok){ const btn=$('#copyBtn'); btn.textContent='✅ 복사 완료!'; setTimeout(()=>{ const x=$('#copyBtn'); if(x) x.textContent='📋 프롬프트 복사하기'; },2000); }
+  });
+  $('#editBtn').addEventListener('click',()=>{ S.v='flow'; S.step=STEPS.length-1; persist(); renderStep(); });
+  $('#again').addEventListener('click',()=>{ resetAll(); });
+}
+
+/* ---------- copy / toast ---------- */
+async function copyText(text){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='0'; ta.style.left='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    ta.remove();
+    return ok;
+  }catch(e){ return false; }
+}
+let toastT=null;
+function toast(msg){
+  const t=$('#toast'); if(!t) return;
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ---------- boot / nav ---------- */
+function resetAll(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S=fresh(); show('start'); window.scrollTo(0,0);
+}
+$('#startBtn').addEventListener('click',()=>{ S=fresh(); S.v='flow'; S.step=0; persist(); renderStep(); });
+$('#back').addEventListener('click',()=>{ if(S.step>0){ S.step--; persist(); renderStep(); } });
+$('#next').addEventListener('click',()=>{
+  if(!valid()) return;
+  if(S.step===STEPS.length-1){ finish(); }
+  else { S.step++; persist(); renderStep(); }
+});
+
+(function boot(){
+  let saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(saved && saved.v==='result' && Array.isArray(saved.quests) && saved.quests.filter(Boolean).length===5 && saved.salary){
+    S=Object.assign(fresh(), saved);
+    renderResult(); show('result'); return;
+  }
+  if(saved && saved.v==='flow' && typeof saved.step==='number' && saved.step>=0 && saved.step<STEPS.length){
+    S=Object.assign(fresh(), saved);
+    renderStep(); return;
+  }
+  S=fresh(); show('start');
+})();
+})();
+</script>
+</body>
+</html>
