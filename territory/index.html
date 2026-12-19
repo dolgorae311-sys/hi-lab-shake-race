@@ -1127,9 +1127,10 @@ h1, h2, h3, p { margin: 0; }
     if (S.mode === "live") {
       try { applyServerTiles(await SR.dbGet(SR.roomPath(S.room, "tiles"))); } catch (e) {}
     }
-    var counts = S.counts.slice(0, S.teamCount);
+    var countN = (S.playMode === "solo") ? entCount() : S.teamCount;
+    var counts = S.counts.slice(0, countN);
     var best = 0, bestTeam = 0;
-    for (var i = 0; i < S.teamCount; i++) {
+    for (var i = 0; i < countN; i++) {
       if (counts[i] > best || (counts[i] === best && S.lastAt[i] > (S.lastAt[bestTeam] || 0))) { best = counts[i]; bestTeam = i; }
     }
     S.finalCounts = counts;
@@ -1149,10 +1150,11 @@ h1, h2, h3, p { margin: 0; }
     }
     if (S.mode === "live") {
       try {
-        var payload = { phase: "done", matchId: S.matchId, teamCount: S.teamCount, duration: S.duration,
-          teams: S.teamNames.slice(0, S.teamCount), winner: S.winner,
-          final_winner: S.winner };
-        for (var j = 0; j < S.teamCount; j++) {
+        var payload = { phase: "done", matchId: S.matchId, teamCount: S.playMode === "solo" ? 0 : S.teamCount, duration: S.duration,
+          teams: S.playMode === "solo" ? null : S.teamNames.slice(0, S.teamCount), winner: S.winner,
+          final_winner: S.winner, entCount: countN,
+          soloNames: S.playMode === "solo" ? S.soloNames.slice() : null, mode: S.playMode };
+        for (var j = 0; j < countN; j++) {
           payload["cnt_t" + j] = counts[j] || 0;
           payload["pct_t" + j] = Math.round((counts[j] || 0) / N * 1000) / 10;
         }
