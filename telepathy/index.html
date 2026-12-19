@@ -1467,9 +1467,10 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
 
   async function beginRound() {
     if (S.round >= S.totalRounds) { finishMatch(); return; }
+    clearInterval(roundTimer);
     S.round++;
     S.roundId++;
-    S.closed = false;
+    S.closed = true;      /* syncClock 대기 중 이전 라운드 루프가 finishRound를 부르지 않도록 */
     S.qIndex = S.deck[S.round - 1];
     S.q = QUESTIONS[S.qIndex];
     if (S.mode === "solo" && S.tournament) {
@@ -1486,6 +1487,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
     if (S.live) { try { await syncClock(); } catch (e) {} }
     S.startAt = now() + 3200;
     S.endAt = S.startAt + S.duration * 1000;
+    S.closed = false;
     renderRoundStart();
     countdown(S.startAt);
     if (S.live) {
