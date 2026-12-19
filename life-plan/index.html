@@ -11,7 +11,8 @@
 <style>
 :root{color-scheme:light dark;--navy:#1B2A41;--or:#E07A2E;--or-d:light-dark(#C25E12,#FFA85C);--yl:#F6C945;--ok:#2E8B6D;--bad:#D0453A;--warn:#C9821A;
   --bg:light-dark(#F4F1EC,#101826);--card:light-dark(#FFFFFF,#1B2A41);--ink:light-dark(#1B2A41,#EEF1F6);--sub:light-dark(#5A6577,#A9B4C6);--line:light-dark(#E3DED6,#2C3D58);--soft:light-dark(#FCEBDD,#3A2A1E);
-  --sheet:light-dark(#FBF8F2,#16233A);--sheetink:light-dark(#C95F12,#FFA85C)}
+  --sheet:light-dark(#FBF8F2,#16233A);--sheetink:light-dark(#C95F12,#FFA85C);
+  --typebg:light-dark(#1B2A41,#E07A2E);--bk-save:light-dark(#1B2A41,#7EA2D8);--bk-fixed:light-dark(#7A8699,#95A3BA);--bk-living:#E07A2E;--bk-emerg:light-dark(#3E8E7E,#46A592);--bk-self:#F6C945}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -165,8 +166,7 @@ input,textarea{font:inherit}
 .box{background:var(--card);border-radius:18px;padding:20px 17px;margin-top:16px;border:1px solid var(--line)}
 .box h2{font-size:19px;font-weight:900;margin-bottom:12px;letter-spacing:-.01em}
 .cdesc{font-size:15.5px;line-height:1.6;word-break:keep-all}
-.typebar{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:5px 14px;font-size:13.5px;font-weight:700;margin:10px 0 4px}
-:root[data-theme=dark] .typebar{background:var(--or)}
+.typebar{display:inline-block;background:var(--typebg);color:#fff;border-radius:99px;padding:5px 14px;font-size:13.5px;font-weight:700;margin:10px 0 4px}
 .bars{margin-top:8px}
 .row{display:grid;grid-template-columns:11.6em minmax(0,1fr) 1.6em;align-items:center;gap:8px;font-size:13px;margin:6px 0}
 .row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -396,11 +396,11 @@ const QUIZ=[
 const qtext=q=>typeof q.t==='function'?q.t(S):q.t;
 
 const BUCKETS=[
-  {k:'save',  n:'저축',        e:'🏦', d:'미래 목표를 위한 돈', c:'#1B2A41', rec:30},
-  {k:'fixed', n:'고정비',      e:'📱', d:'통신·교통·구독 등',   c:'#7A8699', rec:20},
-  {k:'living',n:'생활비',      e:'🍚', d:'밥·간식·생필품',      c:'#E07A2E', rec:30},
-  {k:'emerg', n:'비상금',      e:'🛡️', d:'아플 때·갑자기 쓸 돈', c:'#3E8E7E', rec:10},
-  {k:'self',  n:'나를 위한 돈', e:'🎨', d:'취미·배움·기분 전환',  c:'#F6C945', rec:10}
+  {k:'save',  n:'저축',        e:'🏦', d:'미래 목표를 위한 돈', c:'var(--bk-save)', rec:30},
+  {k:'fixed', n:'고정비',      e:'📱', d:'통신·교통·구독 등',   c:'var(--bk-fixed)', rec:20},
+  {k:'living',n:'생활비',      e:'🍚', d:'밥·간식·생필품',      c:'var(--bk-living)', rec:30},
+  {k:'emerg', n:'비상금',      e:'🛡️', d:'아플 때·갑자기 쓸 돈', c:'var(--bk-emerg)', rec:10},
+  {k:'self',  n:'나를 위한 돈', e:'🎨', d:'취미·배움·기분 전환',  c:'var(--bk-self)', rec:10}
 ];
 
 const QUESTS=[
@@ -738,7 +738,7 @@ function updateSplit(){
   for(const b of BUCKETS){
     const v=S.buckets[b.k]||0, f=v/sal;
     if(v>0){
-      g+=`<circle cx="70" cy="70" r="54" fill="none" stroke="${b.c}" stroke-width="16" stroke-dasharray="${(f*C).toFixed(2)} ${(C-f*C).toFixed(2)}" stroke-dashoffset="${(-cum*C).toFixed(2)}"></circle>`;
+      g+=`<circle cx="70" cy="70" r="54" fill="none" style="stroke:${b.c}" stroke-width="16" stroke-dasharray="${(f*C).toFixed(2)} ${(C-f*C).toFixed(2)}" stroke-dashoffset="${(-cum*C).toFixed(2)}"></circle>`;
       st+=`<i style="width:${(f*100).toFixed(2)}%;background:${b.c}"></i>`;
     }
     cum+=f;
