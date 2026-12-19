@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나의 P-TECH 캐릭터 진단</title>
-<meta name="claude:search" content="고등학생이 휴대폰으로 푸는 28문항 진로 성향 진단 웹앱입니다. 한 화면에 한 문항씩 5단계로 답하면 8가지 캐릭터 중 나의 유형, 끌리는 사무 직무 TOP 2, 도제반·P-TECH 준비도를 보여 줍니다. 네이비와 주황 색의 모바일 퀴즈, 성격유형 테스트 형식입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -248,8 +247,7 @@ function boot(d){
   if(!s){try{s=JSON.parse(localStorage.getItem('ptech-v1'))}catch(e){}}
   if(s&&s.v&&s.v!=='start'&&Array.isArray(s.a)){S=s;if(S.v==='quiz')renderQ();else renderR();show(S.v)}
 }
-window.claude?.hot?.snapshot(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+boot({});
 }
 </script>
 </body>
