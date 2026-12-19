@@ -1366,7 +1366,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
         '<div class="tl"><div class="tl-track"></div>' + ticks2 + dots2 + '</div>' +
         '<div class="ln-res"><span class="num">' + (spread == null ? "—" : fmt2(spread) + '<small>초</small>') + '</span><span class="sc">전체 차이</span></div>' +
         '</div>';
-      var rows = (res ? res.players : []).slice(0, 12);
+      var rows = (res ? res.players : []).slice(0, 40);
       if (!res) {
         var list = S.cohorts[0].members.slice().sort(function (a, b) { return num(S.players[a].joinedAt) - num(S.players[b].joinedAt); });
         rows = list.map(function (pid) { return { pid: pid, name: S.players[pid].name, score: null, diff: null, tapped: S.taps[i] && S.taps[i][pid] != null, perfect: false }; });
@@ -1406,7 +1406,7 @@ kbd { display: inline-block; padding: .1em .4em; border-radius: .35em; backgroun
       var pls = S.cohorts[0] ? S.cohorts[0].members.map(function (pid) { return { pid: pid, name: S.players[pid].name, total: num(S.indivTotals[pid]) }; }) : [];
       pls.sort(function (a, b) { return b.total - a.total; });
       $("#rank-title").textContent = "🏆 개인 누적 점수";
-      $("#rank-list").innerHTML = pls.slice(0, 10).map(function (r, i) {
+      $("#rank-list").innerHTML = pls.slice(0, 40).map(function (r, i) {
         return '<div class="rank-row' + (i === 0 ? " top" : "") + '"><span class="no">' + (i + 1) + '</span>' +
           '<span class="nm">' + SR.esc(r.name) + '</span><span class="pt">' + r.total + '</span></div>';
       }).join("") || '<div class="side-note">참가자를 기다리는 중…</div>';

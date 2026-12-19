@@ -1425,7 +1425,7 @@ h1, h2, h3, p { margin: 0; }
         try {
           await SR.dbPatch(SR.roomPath(S.room, "meta"), {
             phase: "done", matchId: S.matchId, mode: "solo", soloRound: true,
-            soloRank: arr.slice(0, 12).map(function (o) { return { name: o.name, pulls: Math.round(o.pulls) }; }),
+            soloRank: arr.slice(0, 40).map(function (o) { return { name: o.name, pulls: Math.round(o.pulls) }; }),
             winnerName: top ? top.name : "", teamCount: 0, duration: S.duration
           });
         } catch (e) {}
@@ -1549,7 +1549,7 @@ h1, h2, h3, p { margin: 0; }
     $("#res-team").textContent = top ? top.name : "기록 없음";
     $("#res-team").style.color = "#ffd166";
     $("#res-score").textContent = top ? "혼자서 " + Math.round(top.pulls) + "회 · 개인전 우승!" : "기록이 없어요";
-    $("#res-members").innerHTML = arr.slice(1, 12).map(function (o, i) {
+    $("#res-members").innerHTML = arr.slice(1, 40).map(function (o, i) {
       return "<span>" + (i + 2) + "위 " + SR.esc(o.name) + " " + Math.round(o.pulls) + "회</span>";
     }).join("");
     $("#res-stats").innerHTML =
@@ -1565,7 +1565,7 @@ h1, h2, h3, p { margin: 0; }
     btn.textContent = "🔁 처음으로";
     btn.dataset.champion = "1";
     $("#btn-show-bracket").style.display = "none";
-    $("#bracket-mini").innerHTML = arr.slice(0, 10).map(function (o, i) {
+    $("#bracket-mini").innerHTML = arr.slice(0, 40).map(function (o, i) {
       return '<div class="mini-match"><em>' + (i + 1) + '위</em><b class="' + (i === 0 ? "win" : "") + '">' +
         SR.esc(o.name) + '</b><span>' + Math.round(o.pulls) + "회</span></div>";
     }).join("");

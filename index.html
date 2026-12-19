@@ -2387,7 +2387,7 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
 
     var units = computeUnits();
     S.units = units;
-    var lanes = S.soloPlay ? soloUnitOrder(units) : (meta.mode === "team" ? units : units.slice(0, 8));
+    var lanes = S.soloPlay ? soloUnitOrder(units) : (meta.mode === "team" ? units : units.slice(0, 10));
     track.setAttribute("data-lanes", Math.max(1, Math.min(10, lanes.length)));
     lanes.forEach(function (u) { addLane(track, u, meta); });
     $("#race-count").textContent = S.soloPlay
@@ -2436,7 +2436,7 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
     if (S.soloPlay) {
       // 레인 순서를 고정해 둡니다 (1번 레인 = 나)
     } else if (meta.mode === "solo") {
-      var topKeys = units.slice(0, 8).map(function (u) { return u.key; });
+      var topKeys = units.slice(0, 10).map(function (u) { return u.key; });
       if (topKeys.join(",") !== S.soloKeys.join(",")) {
         S.soloKeys = topKeys;
         var track = $("#track");
@@ -2450,7 +2450,7 @@ $("#card-scoring").classList.toggle("off", st.mode !== "team");
           }
         });
         track.querySelectorAll(".lane").forEach(function (el) { el.parentNode.removeChild(el); });
-        units.slice(0, 8).forEach(function (u) { addLane(track, u, meta); });
+        units.slice(0, 10).forEach(function (u) { addLane(track, u, meta); });
       }
     }
     units.forEach(function (u) {
