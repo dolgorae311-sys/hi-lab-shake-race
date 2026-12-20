@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24564A">
+<title>내 마음·성향·강점 한눈에 보기 — 자활센터 자존감 특강</title>
+<meta name="description" content="12문항, 약 3~5분. 지금 내 마음의 컨디션과 성향·기질, 나의 강점 3가지, 나에게 맞는 자존감 실천법 3가지를 알려 드려요. 로그인 없이 바로.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --pine:#24564A;--pine-d:light-dark(#1E4A3F,#163630);--terra:#C4613D;--gold:#D9A441;
+  --bg:light-dark(#F7F3EC,#0E1715);--card:light-dark(#FFFFFF,#182722);--ink:light-dark(#22312C,#EEF4F1);
+  --sub:light-dark(#5B6A64,#A7BBB4);--line:light-dark(#E5DED2,#2A4039);--soft:light-dark(#FBEADF,#3B2A20);
+  --soft2:light-dark(#E5F0EB,#1C332C);--head:#1F4A3F;--head2:#2C6255;--headsub:#CFE0DA;
+  --tc-warm:light-dark(#BC5A37,#E58B63);--tc-doer:light-dark(#256054,#6FC0AC);
+  --tc-exp:light-dark(#A97A1E,#E4B856);--tc-obs:light-dark(#3C6D8C,#83B6D8);
+  --tsoft-warm:light-dark(#FAE7DC,#3B2A20);--tsoft-doer:light-dark(#E1EFEA,#1C332C);
+  --tsoft-exp:light-dark(#F8EED6,#3A301B);--tsoft-obs:light-dark(#E1EDF4,#1B2E3B);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+main{max-width:520px;margin:0 auto;padding:0 18px 44px;min-height:100dvh}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:54px;touch-action:manipulation;background:none}
+button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.hide{display:none!important}
+/* ---------- start ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(158deg,var(--head) 0%,var(--head2) 100%);color:#fff;margin:0 -18px;padding:34px 22px 28px;border-radius:0 0 28px 28px}
+.hero::before{content:"";position:absolute;right:-54px;top:-58px;width:188px;height:188px;border-radius:50%;background:#E9B56B;opacity:.22}
+.hero::after{content:"";position:absolute;right:74px;top:84px;width:46px;height:46px;border-radius:50%;background:#F3D9A4;opacity:.28}
+.hero>*{position:relative}
+.badge{display:inline-block;background:var(--gold);color:#2A2312;font-weight:700;font-size:13.5px;padding:4px 12px;border-radius:99px}
+.hero h1{font-size:clamp(32px,9.2vw,42px);line-height:1.18;font-weight:900;margin:15px 0 8px;letter-spacing:-.02em}
+.hero h1 b{color:#F4CF8E}
+.hero p{color:var(--headsub);font-size:16.5px;font-weight:500}
+.strip{display:flex;gap:8px;margin-top:20px}
+.strip span{flex:1;background:#FFFFFF1A;border:1px solid #FFFFFF2E;border-radius:14px;padding:9px 4px 8px;text-align:center;font-size:24px;line-height:1.2}
+.strip em{display:block;font-style:normal;font-size:11.5px;color:#E4EFEB;font-weight:500;margin-top:3px;line-height:1.35}
+.sec{margin-top:24px}
+.sec h2{font-size:20px;font-weight:700;margin-bottom:12px}
+.about{display:grid;gap:10px}
+.about li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:15px;color:var(--sub);line-height:1.55}
+.about li b{display:block;color:var(--ink);font-size:16.5px;margin-bottom:2px}
+.about li b i{font-style:normal;color:var(--terra);margin-right:6px;font-weight:900}
+.cta{width:100%;background:var(--terra);color:#fff;font-size:19px;font-weight:700;min-height:60px;margin-top:22px;box-shadow:0 8px 20px light-dark(#C4613D33,#0000)}
+.cta:active{transform:translateY(1px)}
+.note{background:var(--soft);border-radius:14px;padding:13px 15px;font-size:14.5px;margin-top:16px;line-height:1.55;color:var(--ink)}
+.note b{color:var(--terra);font-weight:700}
+.foot{font-size:12.5px;color:var(--sub);text-align:center;margin-top:24px;line-height:1.55}
+/* ---------- quiz ---------- */
+.top{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:2}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;color:var(--sub);font-weight:700}
+.meta .pn{display:inline-block;background:var(--pine);color:#fff;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px}
+.meta .cnt b{color:var(--terra);font-size:16px}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;width:0;background:var(--terra);border-radius:99px;transition:width .25s}
+.q{font-size:clamp(21px,6vw,26px);font-weight:700;line-height:1.42;margin:16px 0 6px;letter-spacing:-.01em}
+.qd{font-size:14.5px;color:var(--sub);margin-bottom:4px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts button{background:var(--card);color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:13px;padding:11px 15px;font-size:17px;font-weight:500;min-height:60px;text-align:left;line-height:1.45;width:100%}
+.opts button i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:var(--soft2);color:var(--pine);display:grid;place-items:center;font-weight:900;font-size:15px}
+.opts button.on{border-color:var(--terra);background:var(--soft)}
+.opts button.on i{background:var(--terra);color:#fff}
+.back{margin-top:18px;background:transparent;color:var(--sub);border:2px solid var(--line);width:100%;font-size:16px;font-weight:500;min-height:52px}
+/* ---------- strength picker ---------- */
+.sth{font-size:clamp(23px,6.4vw,28px);font-weight:900;line-height:1.35;margin:14px 0 8px}
+.sdesc{font-size:15px;color:var(--sub);line-height:1.6}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}
+.chip{position:relative;background:var(--card);border:2px solid var(--line);border-radius:15px;padding:11px 4px 10px;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-weight:700;font-size:14.5px;line-height:1.25}
+.chip em{font-style:normal;font-size:22px;line-height:1.1}
+.chip small{display:block;font-size:10.5px;color:var(--sub);font-weight:500;margin-top:1px}
+.chip.on{border-color:var(--terra);background:var(--soft)}
+.chip.on::after{content:"✓";position:absolute;top:6px;right:7px;width:19px;height:19px;border-radius:50%;background:var(--terra);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.chip .rec{position:absolute;top:6px;left:7px;background:var(--pine);color:#fff;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:99px;letter-spacing:0}
+/* ---------- result ---------- */
+.rhead{background:linear-gradient(158deg,var(--head) 0%,var(--head2) 100%);color:#fff;margin:0 -18px;padding:26px 22px 24px;border-radius:0 0 28px 28px;text-align:center;position:relative;overflow:hidden}
+.rhead::before{content:"";position:absolute;right:-40px;top:-46px;width:150px;height:150px;border-radius:50%;background:#E9B56B;opacity:.18}
+.rhead>*{position:relative}
+.rhead small{color:var(--headsub);font-size:14px;font-weight:500;letter-spacing:.02em}
+.rhead .rem{width:70px;height:70px;border-radius:50%;background:#FFFFFF1F;border:2px solid #FFFFFF3D;display:grid;place-items:center;font-size:38px;margin:12px auto 8px;line-height:1}
+.rhead h1{font-size:clamp(28px,8.2vw,36px);font-weight:900;line-height:1.2;color:#F4CF8E;letter-spacing:-.015em}
+.rhead .rtag{font-size:17px;font-weight:700;margin-top:6px}
+.rhead .rsub{font-size:14px;color:var(--headsub);margin-top:6px;line-height:1.5}
+.box{background:var(--card);border-radius:18px;padding:19px 17px;margin-top:16px;border:1px solid var(--line)}
+.box h2{font-size:19px;font-weight:900;display:flex;align-items:center;gap:9px;margin-bottom:12px;letter-spacing:-.01em}
+.box h2 .n{flex:none;width:27px;height:27px;border-radius:9px;background:var(--pine);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900}
+.box h2 small{font-size:12.5px;color:var(--sub);font-weight:500;margin-left:auto}
+.desc{font-size:16px;line-height:1.66;color:var(--ink)}
+.mix{margin-top:14px;background:var(--bg);border-radius:14px;padding:13px 14px 11px}
+.mix .cap{font-size:12.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.mrow{display:grid;grid-template-columns:10.2em minmax(0,1fr) 2.8em;align-items:center;gap:6px;font-size:12px;margin:7px 0;color:var(--sub);line-height:1.3}
+.mrow .tr{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.mrow .tr i{display:block;height:100%;border-radius:99px;background:var(--tc);opacity:.5}
+.mrow b{text-align:right;font-weight:700;font-size:12.5px}
+.mrow.me{color:var(--ink);font-weight:900}
+.mrow.me .tr i{opacity:1}
+.mrow.warm{--tc:var(--tc-warm)}.mrow.doer{--tc:var(--tc-doer)}
+.mrow.exp{--tc:var(--tc-exp)}.mrow.obs{--tc:var(--tc-obs)}
+.mrow span{white-space:nowrap}
+.mrow span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tc);margin-right:5px;vertical-align:1px}
+.pat{margin-top:14px;background:var(--soft);border-radius:14px;padding:14px 15px 15px}
+.pat .pl{font-size:12.5px;font-weight:700;color:var(--terra);letter-spacing:.02em}
+.pat h3{font-size:19px;font-weight:900;margin:3px 0 2px}
+.pat .pt{font-size:15px;font-weight:700;line-height:1.5}
+.pat .pd{font-size:14.5px;color:var(--sub);line-height:1.62;margin-top:7px}
+.brain{margin-top:11px;background:var(--card);border-radius:12px;padding:11px 13px;font-size:14.5px;line-height:1.6;color:var(--ink);border:1px solid var(--line)}
+.brain b{display:block;font-size:12.5px;color:var(--pine);font-weight:900;margin-bottom:3px;letter-spacing:.01em}
+.tip{margin-top:9px;font-size:14px;line-height:1.58;color:var(--ink)}
+.tip b{color:var(--terra);font-weight:700}
+/* condition strip */
+.cond{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:16px}
+.cond .wea{flex:none;font-size:30px;line-height:1}
+.cond .cin{flex:1;min-width:0}
+.cond .cl{font-size:12.5px;color:var(--sub);font-weight:700}
+.cond .ct{font-size:16.5px;font-weight:900}
+.segs{display:flex;gap:4px;margin:7px 0 5px}
+.segs i{flex:1;height:7px;border-radius:99px;background:var(--line)}
+.segs i.on{background:var(--terra)}
+.cond .cm{font-size:13.5px;color:var(--sub);line-height:1.5}
+/* strengths */
+.sb{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--line)}
+.sb:first-of-type{border-top:0;padding-top:0}
+.sb .se{flex:none;width:46px;height:46px;border-radius:14px;background:var(--soft2);display:grid;place-items:center;font-size:24px;line-height:1}
+.sb h3{font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sb h3 span{font-size:11px;background:var(--pine);color:#fff;font-weight:700;padding:2px 7px;border-radius:99px}
+.sb p{font-size:14.5px;color:var(--sub);line-height:1.55}
+/* practices */
+.prac{border-radius:15px;padding:15px 15px 14px;background:var(--bg);border:1px solid var(--line);margin-top:12px}
+.prac:first-of-type{margin-top:0}
+.prac .ph{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:900;color:var(--terra);letter-spacing:.01em;line-height:1.45}
+.prac .ph span{flex:none;white-space:nowrap;background:var(--terra);color:#fff;border-radius:99px;padding:2px 8px;font-size:12px}
+.prac h3{font-size:17.5px;font-weight:900;margin:5px 0 7px;line-height:1.38}
+.prac p{font-size:15px;line-height:1.66}
+.prac .steps{margin:0;padding:0;display:grid;gap:6px}
+.prac .steps li{font-size:15px;line-height:1.58;padding-left:20px;position:relative}
+.prac .steps li::before{content:"";position:absolute;left:5px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--terra)}
+.prac .say{font-size:16.5px;font-weight:900;line-height:1.5;background:var(--soft);border-radius:12px;padding:11px 13px;margin:7px 0 4px;color:var(--ink)}
+.prac .say::before{content:"“";color:var(--terra)}
+.prac .say::after{content:"”";color:var(--terra)}
+.prac .sub{font-size:14px;color:var(--sub);line-height:1.58;margin-top:8px}
+.prac .sub b{color:var(--ink);font-weight:700}
+.prac .why{font-size:13px;color:var(--sub);line-height:1.55;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.prac .why b{color:var(--pine);font-weight:700}
+.copy{width:100%;background:var(--pine);color:#fff;font-size:18px;font-weight:700;min-height:58px;margin-top:18px}
+.again{width:100%;background:transparent;color:var(--ink);border:2px solid var(--line);font-size:16px;font-weight:700;min-height:54px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--pine);color:#fff;padding:12px 18px;border-radius:99px;font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 10px 26px #0005;line-height:1.45}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:350px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= 시작 ================= -->
+<section id="s-start">
+  <div class="hero">
+    <span class="badge">자활센터 자존감 특강</span>
+    <h1>내 마음·성향·강점<br><b>한눈에 보기</b></h1>
+    <p>12문항 · 약 3~5분 · 로그인 없이 바로</p>
+    <div class="strip" aria-hidden="true">
+      <span>🌷<em>따뜻한<br>공감 조율가</em></span>
+      <span>🌳<em>묵직한<br>성실 실행가</em></span>
+      <span>🧭<em>호기심 많은<br>아이디어 탐험가</em></span>
+      <span>🔭<em>신중한<br>내면 관찰자</em></span>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>검사로 알 수 있어요</h2>
+    <ul class="about">
+      <li><b><i>1</i>지금 내 마음</b>요즘 마음의 날씨와, 자존감을 흔드는 내면 대화 패턴</li>
+      <li><b><i>2</i>성향·기질</b>4가지 기질 가운데 나의 중심 기질과 비율</li>
+      <li><b><i>3</i>나의 강점</b>일상과 자활 활동에서 빛나는 강점 3가지</li>
+      <li><b><i>4</i>맞춤 실천법</b>내 결과에 꼭 맞춘 오늘의 실천법 3가지</li>
+    </ul>
+  </div>
+  <button class="cta" id="startBtn">검사 시작하기 →</button>
+  <p class="note">이름·연락처는 <b>묻지 않아요</b>. 정답도 없어요. 평소의 나를 떠올리며 편하게 골라 주세요.</p>
+  <p class="foot">HI lab · 강서연<br>스스로를 돌아보는 간이 진단으로, 의학적 진단이 아닙니다.</p>
+</section>
+
+<!-- ================= 문항 ================= -->
+<section id="s-quiz" class="hide">
+  <div class="top">
+    <div class="meta"><span class="pn" id="partName">지금 내 마음</span><span class="cnt"><b id="qn">1</b> / 12</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </div>
+  <p class="q" id="qt"></p>
+  <p class="qd" id="qd"></p>
+  <div class="opts" id="opts"></div>
+  <button class="back" id="backBtn">← 이전 질문</button>
+</section>
+
+<!-- ================= 강점 고르기 ================= -->
+<section id="s-strength" class="hide">
+  <div class="top">
+    <div class="meta"><span class="pn">마지막 단계 · 강점 3가지</span><span class="cnt"><b id="selCount">3</b> / 3 선택</span></div>
+    <div class="bar"><i style="width:100%"></i></div>
+  </div>
+  <h2 class="sth">나의 강점 3가지를<br>골라 주세요</h2>
+  <p class="sdesc">검사에서 먼저 나온 3가지를 미리 골라 두었어요. 더 와닿는 강점이 있으면 바꿔 보세요. <b>(정확히 3개)</b></p>
+  <div class="chips" id="chips"></div>
+  <button class="cta" id="resultBtn">결과 보기 →</button>
+  <button class="back" id="backStrength">← 이전 질문</button>
+</section>
+
+<!-- ================= 결과 ================= -->
+<section id="s-result" class="hide">
+  <div class="rhead">
+    <small>나의 자존감 리포트</small>
+    <div class="rem" id="rEm"></div>
+    <h1 id="rName"></h1>
+    <p class="rtag" id="rTag"></p>
+    <p class="rsub" id="rSub"></p>
+  </div>
+  <div class="cond" id="condBox"></div>
+  <div class="box">
+    <h2><span class="n">1</span>나의 기질·성향<small>5가지 답으로 본 비율</small></h2>
+    <p class="desc" id="rDesc"></p>
+    <div class="mix">
+      <div class="cap">나의 기질 비율 — 나의 중심 기질에 색이 더 진해요</div>
+      <div id="mixRows"></div>
+    </div>
+    <div class="pat">
+      <div class="pl">자존감을 흔드는 나의 패턴</div>
+      <h3 id="pName"></h3>
+      <p class="pt" id="pTag"></p>
+      <p class="pd" id="pDesc"></p>
+      <div class="brain"><b>🧠 뇌과학 한 줄 — 내 탓이 아니에요</b><span id="pBrain"></span></div>
+      <p class="tip"><b>이럴 땐 이렇게 ·</b> <span id="pTip"></span></p>
+    </div>
+  </div>
+  <div class="box">
+    <h2><span class="n">2</span>내가 가진 강점 3가지</h2>
+    <div id="sbList"></div>
+  </div>
+  <div class="box">
+    <h2><span class="n">3</span>나만의 맞춤 실천법 3가지</h2>
+    <div id="pracList"></div>
+  </div>
+  <button class="copy" id="copyBtn">📋 결과 및 나만의 실천법 복사하기</button>
+  <button class="again" id="againBtn">다시 검사하기</button>
+  <p class="foot">복사한 내용을 메모장·카톡 ‘나에게 보내기’에 붙여넣어 두면<br>7일 실천 카드를 만들 때 바로 쓸 수 있어요.<br>HI lab · 자활센터 자존감 특강</p>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+/* ============================================================
+   데이터
+   ============================================================ */
+const TYPE_ORDER = ['warm', 'doer', 'exp', 'obs'];
+
+const TYPES = {
+  warm: {
+    emoji: '🌷', name: '따뜻한 공감 조율가', short: '따뜻한 공감 조율가',
+    tag: '마음을 읽고, 분위기를 잇는 사람',
+    desc: '상대의 표정과 말투에서 마음을 먼저 읽어요. 사람들 사이의 어색한 기운을 부드럽게 누그러뜨리고, 모두가 편하게 어울리도록 분위기를 잇는 힘이 있어요.',
+    marks: ['배려', '경청', '분위기 메이커'],
+    wobble: '관계 속에서 상대의 기분을 먼저 살피다 보면 내 마음은 뒤로 밀려요. “내가 맞춰 줘야 해”라는 부담이 쌓일 때 자존감이 흔들려요.',
+    brain: '다른 사람의 표정과 기분을 읽는 동안 뇌의 사회적 회로가 분주하게 돌아요. 늘 남을 먼저 읽으면 내 감정을 알아차릴 여유가 줄어들어요.',
+    mission: '괜찮은 사람에게 짧은 안부 메시지 한 줄을 보내 보세요. (답이 오든 안 오든, 보낸 것만으로 오늘의 성공이에요.)',
+    speak: '상대의 기분이 내 잘못을 뜻하지는 않아. 나도 나를 먼저 챙겨도 괜찮아.',
+    apply: '동료·이용자와 함께하는 자리에서 먼저 꺼내 써 보세요.',
+    guide: { best: '자기연민 3단계 — 나에게도 ‘친절한 상대’처럼 말하기', today: '오늘 나에게 “고생했어”라고 소리 내어 한 번 말하기', care: '남의 기분을 내 책임으로 가져오지 않기 — “그 사람의 기분은 그 사람의 몫”' }
+  },
+  doer: {
+    emoji: '🌳', name: '묵직한 성실 실행가', short: '묵직한 성실 실행가',
+    tag: '맡은 일을 조용히, 끝까지 해내는 사람',
+    desc: '계획을 세우고 하나씩 차근차근 해내요. 티를 내지 않아도 맡은 자리를 묵묵히 지켜 내는 신뢰가 있어요. 말보다 행동으로 보여 주는 사람이에요.',
+    marks: ['꾸준함', '책임감', '실행력'],
+    wobble: '잘 해내다가도 “더 잘했어야 하는데”와 “아직 못 끝낸 일”에 마음이 무거워져요. 쉬는 날에도 일 생각이 떠올라 스스로를 몰아붙이기 쉬워요.',
+    brain: '해야 할 일을 붙잡아 두는 뇌(전전두엽)가 늘 켜져 있으면, 몸은 쉬어도 머리는 쉬지 못해요. 조절 뇌가 피로해지면 편도체 경보가 더 쉽게 울려요.',
+    mission: '해야 할 일을 ‘5분 안에 끝나는 크기’로 하나만 잘라 타이머를 5분 누르고, 끝나면 큰 체크(✓)를 그려 보세요.',
+    speak: '다 못 했어도 나는 최선을 다했어. 쉬는 것도 일의 일부야.',
+    apply: '자활 작업·활동에서 맡은 역할을 해내는 데 이 강점을 써 보세요.',
+    guide: { best: '미세 성취(Micro-win) 루프 — 5분 단위로 잘라 끝내기', today: '오늘 할 일 목록에서 5분짜리 하나를 골라 지금 바로 끝내기', care: '‘쉬는 것도 해내는 일’이라는 생각 — 일과 쉼 사이에 경계선 긋기' }
+  },
+  exp: {
+    emoji: '🧭', name: '호기심 많은 아이디어 탐험가', short: '아이디어 탐험가',
+    tag: '새로운 것에서 길을 찾는 사람',
+    desc: '궁금한 게 생기면 일단 해 보고, 새로운 방법이나 다른 길을 찾아내요. 틀에 박히지 않은 생각과 융통성으로 막힌 곳에 작은 출구를 만들어요.',
+    marks: ['창의성', '실행력', '배움의 끈기'],
+    wobble: '재미가 떨어지거나 “이게 정답일까?” 싶은 순간에 마음이 삭아요. 시작은 잘하지만 마무리가 어려울 때, 스스로를 ‘작심삼일’이라 부르며 자존감을 깎아요.',
+    brain: '새로운 것을 만나면 뇌의 보상 회로가 도파민으로 반짝 깨어나요. 하지만 새 자극만 좇으면, 시작한 일을 붙잡고 마무리하는 전전두엽의 힘이 약해지기 쉬워요.',
+    mission: '평소와 다른 것 하나를 5분만 해 보세요. 새로운 길로 한 정거장, 새로운 순서로 정리하기, 새로운 방법으로 한 줄 써 보기처럼요.',
+    speak: '이번엔 안 됐어도 괜찮아. 나는 또 다른 길을 찾을 수 있어.',
+    apply: '새로운 활동이나 배움을 시작하는 자리에서 이 강점을 써 보세요.',
+    guide: { best: '미세 성취 + ‘끝내기 5분’ — 시작한 것 하나를 눈에 보이게 마무리', today: '시작만 하고 끝내지 못한 일 하나를 골라 5분만 더 해서 매듭짓기', care: '호기심이 여러 갈래로 퍼질 때, ‘오늘 하나만’을 정해 두기' }
+  },
+  obs: {
+    emoji: '🔭', name: '신중한 내면 관찰자', short: '신중한 내면 관찰자',
+    tag: '깊이 보고, 조용히 단단해지는 사람',
+    desc: '말수를 줄이고 생각을 깊게 해요. 겉으로 드러나지 않아도 상황과 사람을 세밀하게 살피고, 꼼꼼하게 확인하며 신중하게 결정해요.',
+    marks: ['꼼꼼함', '경청', '위기대처'],
+    wobble: '생각이 많아지는 만큼 “남들은 다 저런데 나는 왜 이렇지?” 하고 나를 의심하기 쉬워요. 표현이 적으면 오해받을까 봐 위축돼서 기회를 놓치기도 해요.',
+    brain: '깊이 생각할 때는 뇌의 ‘기본 모드 네트워크’가 바쁘게 돌아가요. 이 회로가 과열되면 같은 생각이 빙빙 돌며 불안을 키우기 쉬워요.',
+    mission: '머릿속에 도는 생각을 가볍게 메모 한 줄로 적어 보세요. “지금 내가 걱정하는 것: ___” 하고 종이에 꺼내 놓는 것만으로도 생각의 소리가 작아져요.',
+    speak: '생각이 많다는 건 세심하다는 뜻이야. 지금의 나도 충분히 괜찮아.',
+    apply: '혼자 집중하거나 정리하는 시간에 이 강점을 써 보세요.',
+    guide: { best: '사실 vs 해석 분리하기 — 머릿속 소리를 ‘사실/해석’으로 나눠 적기', today: '걱정 하나를 골라 종이에 ‘사실은?’ ‘내 해석은?’ 두 칸으로 나눠 적기', care: '생각을 ‘다 적고 나서’ 결정하기 — 혼자만의 시간을 미리 정해 두기' }
+  }
+};
+
+const PATTERNS = {
+  selfblame: {
+    emoji: '🌀', name: '자책 러시형', tag: '실수 하나가 “역시 나는 안 돼”로 번져요',
+    desc: '실수나 부족함이 보이면 그 장면을 몇 번이고 되돌려 보며 “내가 왜 이랬을까” 하고 나를 탓해요. 남들은 금방 잊을 일을 나만 오래 붙들고 있어요.',
+    brain: '뇌의 경보기 편도체가 “위험!” 하고 먼저 울리면, 이성을 맡은 전전두엽이 잠깐 꺼져요. 그래서 사실을 따지기 전에 나를 깎는 말이 먼저 튀어나와요.',
+    tip: '실수를 ‘나’라는 사람 전체로 넓히지 말고, 고칠 수 있는 ‘행동 한 가지’로만 적어요.',
+    micro: '오늘 내가 해낸 일 1개와 버틴 일 1개를 소리 내어 말하고 종이에 큰 체크(✓)를 그려요. 실수는 “고칠 수 있는 행동 한 가지”로만 적어요.',
+    phrase: '실수한 건 사실이지만, 그게 나의 전부는 아니야.'
+  },
+  compare: {
+    emoji: '📱', name: '비교 스캔형', tag: '남의 잘난 모습이 내 하루를 깎아요',
+    desc: '다른 사람의 결과나 SNS 속 모습을 보며 “나는 왜 이 모양일까” 하고 자주 기가 꺾여요. 사실은 남의 ‘보이는 부분’과 나의 ‘보이지 않는 부분’을 견주고 있는 거예요.',
+    brain: '뇌는 무리 속에서 내 위치를 확인하려는 본능이 있어요. 남과 나를 비교할 때 ‘사회적 통증’을 느끼는 뇌 부위가 실제로 깨어나, 몸이 다친 것처럼 마음이 쓰려요.',
+    tip: '남의 ‘보이는 부분’과 나의 ‘보이지 않는 부분’을 비교하고 있다는 걸 기억해요.',
+    micro: '오늘 “어제의 나보다 나아진 순간” 1개를 찾아 적어요. 남과 비교하지 않고 어제의 나와만 견주는 연습이에요.',
+    phrase: '남의 속도와 내 속도는 달라도 괜찮아. 나는 어제의 나와만 견주면 돼.'
+  },
+  perfect: {
+    emoji: '📐', name: '완벽 기준형', tag: '100점이 아니면 “망했어”로 느껴져요',
+    desc: '100점을 기준에 두고, 90점도 “아쉽다”고 느껴요. 시작 전부터 완벽해야 한다는 부담에 몸이 굳고, 끝난 뒤에도 “더 잘할 수 있었는데”가 남아요.',
+    brain: '기준에 못 미치는 순간을 뇌가 ‘오류·위협’으로 크게 표시해요. 기준이 높을수록 실패 신호가 자주 울리고, 그만큼 편도체와 스트레스 호르몬이 지쳐요.',
+    tip: '“잘 끝내기”보다 “일단 시작하기”. 80점짜리로 마무리하는 연습을 해요.',
+    micro: '일 하나를 “80점짜리”로 시작해서 5분 안에 일단 끝내 보고, “충분히 시작했어”라고 말해 줘요.',
+    phrase: '지금 충분히 애쓰고 있어. 80점도 잘한 거야.'
+  },
+  avoid: {
+    emoji: '🕳️', name: '위축·회피형', tag: '“내가 나서면 안 될 것 같아” 하고 한 걸음 빠져요',
+    desc: '“내가 나서면 안 될 것 같아” 하며 한 걸음 물러서요. 말수를 줄이고 아무 일 없는 척하다 보면, 마음속에는 “나는 저 안에 못 들어가”라는 서운함이 쌓여요.',
+    brain: '위협이 예상될 때 뇌는 몸부터 얼리거나 피하게 해요(위협에 대한 ‘멈춤’ 반응). 회피로 불안이 잠깐 줄면 뇌는 “피하니까 괜찮았어”라고 배워 더 피하게 돼요.',
+    tip: '큰일 전체를 하려 하지 말고, 5분이면 끝날 만큼 작게 잘라 첫 걸음만 떼요.',
+    micro: '가장 가벼운 일 하나(물컵 치우기, 안부 문자 1개)를 고르고 타이머 5분을 눌러 시작만 해 봐요.',
+    phrase: '떨려도 괜찮아. 한 걸음만 떼면 그게 시작이야.'
+  }
+};
+
+const STRENGTHS = {
+  steady:   { emoji: '🌱', name: '꾸준함',        line: '같은 일을 매일 조금씩, 끝까지 이어 가는 힘',
+              apply: '자활 활동에서 “매일 같은 시간 5분” 루틴 하나를 맡아 보세요. 출석 확인, 물 마시기, 도구 정리처럼 눈에 보이는 표에 하나씩 표시하면 꾸준함이 ‘내가 해낸 증거’로 차곡차곡 쌓여요.' },
+  duty:     { emoji: '🛡️', name: '책임감',        line: '맡은 일은 끝까지 해내는 믿음직함',
+              apply: '자활 작업·활동에서 작은 담당 하나를 자원해 보세요. 문단속 확인, 준비물 챙기기처럼 맡은 일을 끝까지 해낸 경험이 “나는 믿을 만한 사람”이라는 기억을 쌓아요.' },
+  learn:    { emoji: '📚', name: '배움의 끈기',    line: '궁금한 것을 끝까지 배워 내 것으로 만드는 힘',
+              apply: '오늘 궁금한 것 하나를 5분만 찾아보고 한 줄로 적어 보세요. “배우는 나”가 되면 잘하고 못하고와 상관없이 나에 대한 존중이 깊어져요.' },
+  craft:    { emoji: '🛠️', name: '손재주',        line: '손으로 직접 무언가를 만들어 내는 힘',
+              apply: '자활 활동이나 집에서 손으로 만드는 일 하나(정리, 수선, 간단한 요리, 작은 만들기)를 10분 해 보세요. 손으로 무언가를 완성하는 경험은 “내가 할 수 있는 것이 있다”는 자존감의 뿌리가 돼요.' },
+  listen:   { emoji: '👂', name: '경청',          line: '상대의 말을 가만히, 끝까지 들어 주는 힘',
+              apply: '대화할 때 상대 말이 끝날 때까지 끊지 않고 고개만 끄덕이며 들어 보세요. “나를 편하게 해 주는 사람”이 된 경험이 쌓이면, 나도 나의 말을 더 다정하게 들어 주게 돼요.' },
+  care:     { emoji: '🤝', name: '배려',          line: '다른 사람의 마음과 필요를 먼저 살피는 힘',
+              apply: '오늘 자활 활동에서 동료 한 명에게 안부 한마디나 작은 도움 하나를 건네 보세요. 먼저 챙기는 순간 “내가 누군가에게 필요한 사람”이라는 감각이 자존감을 받쳐 줘요.' },
+  fun:      { emoji: '🎈', name: '분위기 메이커',  line: '어색한 자리도 밝게 만드는 유쾌한 힘',
+              apply: '자활 활동을 시작하기 전, 어색한 순간에 가벼운 인사나 농담 한마디를 건네 보세요. 분위기를 밝히는 힘은 “내가 있어 이 자리가 더 좋아진다”는 감각을 줘요.' },
+  patience: { emoji: '⏳', name: '인내심',        line: '서두르지 않고 기다려 줄 줄 아는 힘',
+              apply: '기다림이 필요한 순간에 “천천히 해도 돼”라고 나에게 한 번 말해 보세요. 기다릴 줄 아는 사람은 천천히, 그러나 끝내 자라요.' },
+  calm:     { emoji: '⛑️', name: '위기대처',      line: '갑작스러운 상황에서도 중심을 잡는 힘',
+              apply: '내가 침착했던 순간(예: 갑자기 바빠졌을 때)을 하나 떠올려 보고, 다음 돌발 상황에서는 “먼저 숨 한 번”을 해 보세요. 당황해도 중심을 잡는 힘이 이미 있어요.' },
+  act:      { emoji: '⚡', name: '실행력',        line: '생각나면 바로 몸을 움직여 해내는 힘',
+              apply: '“생각나면 5분 안에 몸 움직이기”를 해 보세요. 자활 활동에서 필요한 작은 일(의자 정리, 서류 한 장 챙기기)을 바로 해내는 모습이 “나는 해내는 사람”이라는 증거가 돼요.' },
+  detail:   { emoji: '🔍', name: '꼼꼼함',        line: '빠뜨린 것 없이 꼼꼼하게 확인하는 힘',
+              apply: '맡은 일 하나를 “마지막으로 한 번 더” 확인해 보세요. 빠뜨린 것 없이 마무리하는 순간, “나는 꼼꼼한 사람”이라는 신뢰가 내 안에 쌓이고 주변의 신뢰도 함께 올라가요.' },
+  idea:     { emoji: '💡', name: '창의성',        line: '새롭고 기발한 생각으로 길을 찾는 힘',
+              apply: '오늘 평소와 다른 방법 하나를 제안해 보세요. “이렇게 해 보면 어떨까요?” 한마디가 문제를 풀고, 나도 나를 새롭게 바라보게 돼요.' },
+  honest:   { emoji: '💬', name: '솔직함',        line: '내 마음을 솔직하고 담백하게 표현하는 힘',
+              apply: '불편한 점을 비난 없이 “나는 ~하게 느껴요”로 한 번 표현해 보세요. 솔직하게 말하고도 관계는 괜찮다는 경험이 쌓이면 자신감이 올라가요.' },
+  thanks:   { emoji: '🌼', name: '감사하는 마음', line: '가진 것에서 고마움을 찾아내는 힘',
+              apply: '잠들기 전 오늘 고마웠던 것 한 가지를 떠올려 보세요. 감사는 뇌가 “내게 좋은 것이 있다”에 주의를 두게 해, 덜 위협받고 더 안정되게 해요.' }
+};
+const STRENGTH_KEYS = ['steady', 'duty', 'learn', 'craft', 'listen', 'care', 'fun', 'patience', 'calm', 'act', 'detail', 'idea', 'honest', 'thanks'];
+
+/* 마음의 날씨 (Q1) — 4단계 */
+const COND = {
+  4: { emoji: '☀️', label: '햇살', title: '햇살 — 대체로 괜찮아요', msg: '지금 나를 꽤 괜찮은 눈으로 바라보고 있어요. 이 온기를 오늘의 실천으로 이어 가요.' },
+  3: { emoji: '⛅', label: '구름 사이 햇살', title: '구름 사이 햇살', msg: '대체로 괜찮지만 흔들리는 순간이 있어요. 오늘 배우는 도구가 그 순간에 힘이 될 거예요.' },
+  2: { emoji: '🌥️', label: '흐린 하늘', title: '흐린 하늘', msg: '요즘 나에게 조금 야박해지셨네요. 괜찮아요 — 낮게 느껴질수록 오늘의 작은 실천이 더 크게 작용해요.' },
+  1: { emoji: '🌧️', label: '비 오는 날', title: '비가 오락가락', msg: '많이 지쳐 계시네요. 오늘은 나를 고치려 하지 말고, 물 한 잔과 숨 한 번부터 시작해요. 같이 천천히 올라가요.' }
+};
+
+/* ============================================================
+   문항 (총 12문항)
+   ============================================================ */
+const QUESTIONS = [
+  /* --- 1. 지금 내 마음 (4문항) --- */
+  { part: '지금 내 마음', hint: '요즘의 나를 떠올리며, 가장 가까운 날씨를 골라 주세요.',
+    q: '요즘 내 마음의 날씨에\n가장 가까운 것은요?',
+    opts: [
+      { t: '☀️ 맑음 — 마음이 대체로 편안하고, 나에게 괜찮은 편이에요', cond: 4 },
+      { t: '⛅ 가끔 구름 — 괜찮다가도 한 번씩 마음이 가라앉아요', cond: 3 },
+      { t: '🌥️ 잔뜩 흐림 — 요즘은 나 자신에게 자신이 없어요', cond: 2 },
+      { t: '🌧️ 비가 오락가락 — 자주 가라앉고, 나에게 야박해질 때가 많아요', cond: 1 }
+    ] },
+  { part: '지금 내 마음', hint: '정답은 없어요. 가장 자주 드는 마음을 골라 주세요.',
+    q: '요즘 나를 가장 지치게\n하는 순간은요?',
+    opts: [
+      { t: '일이 서툴게 끝났을 때 — “역시 나는 안 돼”', pat: 'selfblame' },
+      { t: '남이 나보다 잘해 보일 때 — “나는 왜 저 모양일까”', pat: 'compare' },
+      { t: '내 기준에 못 미쳤을 때 — “이 정도면 망한 거지”', pat: 'perfect' },
+      { t: '사람들 앞에 나서야 할 때 — “내가 뭘 했다고”', pat: 'avoid' }
+    ] },
+  { part: '지금 내 마음', hint: '실수했을 때 “먼저” 스치는 말이면 돼요.',
+    q: '실수나 부족함이 보일 때,\n머릿속에 먼저 드는 말은요?',
+    opts: [
+      { t: '“역시 나는 안 돼. 또 그랬어.”', pat: 'selfblame' },
+      { t: '“저 사람은 하는데, 나는 겨우 이 정도야.”', pat: 'compare' },
+      { t: '“이 정도면 아무것도 아니지. 처음부터 다시 해야 해.”', pat: 'perfect' },
+      { t: '“이런 걸로 티 내면 안 되는데… 그냥 넘어가자.”', pat: 'avoid' }
+    ] },
+  { part: '지금 내 마음', hint: '내가 “먼저” 하는 행동을 골라 주세요.',
+    q: '힘든 일이 생겼을 때,\n내가 먼저 하는 행동은요?',
+    opts: [
+      { t: '그 장면을 몇 번이고 되돌려 보며 나를 탓해요', pat: 'selfblame' },
+      { t: '잘 풀린 다른 사람이 자꾸 떠올라요', pat: 'compare' },
+      { t: '혼자서라도 끝까지 다 해 보려고 밤늦게까지 붙들고 있어요', pat: 'perfect' },
+      { t: '아무 일 없는 척, 조용히 자리를 피하고 말수를 줄여요', pat: 'avoid' }
+    ] },
+
+  /* --- 2. 성향·기질 (5문항) --- */
+  { part: '성향·기질', hint: '평소의 나와 가까운 쪽을 골라 주세요.',
+    q: '사람들과 함께 있을 때,\n나는 이런 편이에요.',
+    opts: [
+      { t: '분위기를 살피고, 어색한 사람에게 먼저 말을 건네요', tp: 'warm' },
+      { t: '꼼꼼하게 챙기고, 내 몫은 조용히 해내요', tp: 'doer' },
+      { t: '새로운 이야깃거리를 던지고 분위기를 즐겁게 해요', tp: 'exp' },
+      { t: '먼저 말하기보다 듣고 관찰하며, 편한 사람 곁에 있어요', tp: 'obs' }
+    ] },
+  { part: '성향·기질', hint: '새로운 일이 주어졌을 때를 떠올려 보세요.',
+    q: '새로운 일을 시작할 때\n나는요?',
+    opts: [
+      { t: '할 일을 먼저 순서대로 적고, 작게 쪼개 하나씩 해요', tp: 'doer' },
+      { t: '일단 해 보고, 하면서 고쳐 나가요', tp: 'exp' },
+      { t: '정보와 자료를 꼼꼼히 찾아보고, 계획을 탄탄히 세워요', tp: 'obs' },
+      { t: '함께할 사람과 분위기부터 생각해요', tp: 'warm' }
+    ] },
+  { part: '성향·기질', hint: '에너지가 살아나는 순간을 떠올려 보세요.',
+    q: '나의 에너지가\n충전되는 순간은요?',
+    opts: [
+      { t: '누군가 내 말을 들어 주고, 내가 도움이 됐다고 느낄 때', tp: 'warm' },
+      { t: '미뤄 둔 일을 하나 끝내고, 목록에 체크 표시를 할 때', tp: 'doer' },
+      { t: '처음 보는 것, 새로운 것을 경험할 때', tp: 'exp' },
+      { t: '혼자 조용히 책·생각·정리에 빠져 있을 때', tp: 'obs' }
+    ] },
+  { part: '성향·기질', hint: '스트레스가 클 때 나만의 방법을 골라 주세요.',
+    q: '스트레스가 클 때,\n나는 이렇게 풀려고 해요.',
+    opts: [
+      { t: '마음이 편한 사람에게 이야기하며 털어놓아요', tp: 'warm' },
+      { t: '하던 일을 하나씩 정리하고 마무리하며 안정을 찾아요', tp: 'doer' },
+      { t: '잠깐 자리를 벗어나 산책을 하거나, 새로운 걸 해 봐요', tp: 'exp' },
+      { t: '혼자 조용히 내 마음을 정리해요', tp: 'obs' }
+    ] },
+  { part: '성향·기질', hint: '평소 일을 처리하는 모습에 가까운 쪽을 골라 주세요.',
+    q: '일을 처리하는\n나만의 방식은요?',
+    opts: [
+      { t: '사람들과 맞추며, 함께일 때 효율이 나요', tp: 'warm' },
+      { t: '계획대로 차근차근, 끝까지 해내요', tp: 'doer' },
+      { t: '상황에 따라 유연하게, 새로운 방법을 시도해요', tp: 'exp' },
+      { t: '충분히 생각하고 확인한 뒤, 실수 없이 해요', tp: 'obs' }
+    ] },
+
+  /* --- 3. 나의 강점 찾기 (3문항) --- */
+  { part: '나의 강점 찾기', hint: '내가 가장 편하게 느껴지는 순간이에요.',
+    q: '일이나 배움 앞에서,\n내가 가장 편한 순간은요?',
+    opts: [
+      { t: '정해진 일을 꾸준히 해낼 때', str: 'steady' },
+      { t: '맡은 일은 끝까지 책임질 때', str: 'duty' },
+      { t: '새로운 걸 배워 내 것으로 만들 때', str: 'learn' },
+      { t: '손으로 직접 무언가를 만들어 낼 때', str: 'craft' }
+    ] },
+  { part: '나의 강점 찾기', hint: '주변 사람들이 자주 보는 나의 모습이에요.',
+    q: '주변 사람들과 있을 때,\n제가 자주 하는 쪽은요?',
+    opts: [
+      { t: '상대의 말을 끝까지 가만히 듣는다', str: 'listen' },
+      { t: '챙길 것이 없는지 먼저 살피며 배려한다', str: 'care' },
+      { t: '어색한 분위기를 가벼운 말로 바꾼다', str: 'fun' },
+      { t: '기다려 주며 상대의 속도를 맞춰 준다', str: 'patience' }
+    ] },
+  { part: '나의 강점 찾기', hint: '돌발 상황에서 자연스럽게 나오는 힘이에요.',
+    q: '예상치 못한 일이 생겼을 때,\n내 안에서 먼저 나오는 힘은요?',
+    opts: [
+      { t: '침착하게 대응할 방법을 찾는다', str: 'calm' },
+      { t: '일단 몸을 움직여 해 본다', str: 'act' },
+      { t: '세부까지 빠짐없이 확인한다', str: 'detail' },
+      { t: '기발한 생각으로 다른 길을 찾는다', str: 'idea' }
+    ] }
+];
+const TOTAL_Q = QUESTIONS.length;
+
+/* ============================================================
+   상태
+   ============================================================ */
+const state = { step: 'start', idx: 0, ans: new Array(TOTAL_Q).fill(null), picked: [], derived: [], busy: false };
+const $ = (s) => document.querySelector(s);
+
+function show(step) {
+  ['start', 'quiz', 'strength', 'result'].forEach(s => {
+    $('#s-' + s).classList.toggle('hide', s !== step);
+  });
+  state.step = step;
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   토스트
+   ============================================================ */
+let toastT = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   문항 화면
+   ============================================================ */
+function renderQuiz() {
+  const i = state.idx, q = QUESTIONS[i];
+  $('#partName').textContent = q.part;
+  $('#qn').textContent = i + 1;
+  $('#pbar').style.width = Math.round(((i) / TOTAL_Q) * 100) + '%';
+  $('#qt').textContent = q.q;
+  $('#qd').textContent = q.hint;
+  const box = $('#opts');
+  box.innerHTML = '';
+  q.opts.forEach((o, oi) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-opt', oi);
+    if (state.ans[i] === oi) b.classList.add('on');
+    const letter = document.createElement('i');
+    letter.textContent = 'ABCD'[oi];
+    b.appendChild(letter);
+    b.appendChild(document.createTextNode(o.t));
+    b.addEventListener('click', () => choose(oi));
+    box.appendChild(b);
+  });
+  $('#backBtn').textContent = i === 0 ? '← 처음으로' : '← 이전 질문';
+  show('quiz');
+}
+
+function choose(oi) {
+  if (state.busy) return;
+  state.busy = true;
+  state.ans[state.idx] = oi;
+  const btns = document.querySelectorAll('#opts button');
+  btns.forEach((b, bi) => b.classList.toggle('on', bi === oi));
+  setTimeout(() => {
+    state.busy = false;
+    if (state.idx < TOTAL_Q - 1) {
+      state.idx++;
+      renderQuiz();
+    } else {
+      goStrength();
+    }
+  }, 190);
+}
+
+function goBackQuiz() {
+  if (state.busy) return;
+  if (state.idx === 0) { show('start'); return; }
+  state.idx--;
+  renderQuiz();
+}
+
+/* ============================================================
+   강점 고르기 화면
+   ============================================================ */
+function goStrength() {
+  // 파트 3 문항 답으로 강점 3개 도출
+  state.derived = [];
+  for (let i = 0; i < TOTAL_Q; i++) {
+    const o = QUESTIONS[i].opts[state.ans[i]];
+    if (o && o.str) state.derived.push(o.str);
+  }
+  state.picked = state.derived.slice(0, 3);
+  renderChips();
+  show('strength');
+}
+
+function renderChips() {
+  const box = $('#chips');
+  box.innerHTML = '';
+  STRENGTH_KEYS.forEach(k => {
+    const s = STRENGTHS[k];
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (state.picked.includes(k) ? ' on' : '');
+    b.setAttribute('data-str', k);
+    b.setAttribute('aria-pressed', state.picked.includes(k) ? 'true' : 'false');
+    if (state.derived.includes(k)) {
+      const r = document.createElement('span');
+      r.className = 'rec';
+      r.textContent = '추천';
+      b.appendChild(r);
+    }
+    const em = document.createElement('em');
+    em.textContent = s.emoji;
+    const nm = document.createElement('span');
+    nm.textContent = s.name;
+    b.appendChild(em);
+    b.appendChild(nm);
+    b.addEventListener('click', () => toggleStrength(k));
+    box.appendChild(b);
+  });
+  $('#selCount').textContent = state.picked.length;
+  $('#resultBtn').disabled = state.picked.length !== 3;
+}
+
+function toggleStrength(k) {
+  const at = state.picked.indexOf(k);
+  if (at >= 0) {
+    state.picked.splice(at, 1);
+  } else {
+    if (state.picked.length >= 3) { toast('3개까지만 고를 수 있어요. 하나를 빼고 골라 주세요.'); return; }
+    state.picked.push(k);
+  }
+  renderChips();
+}
+
+/* ============================================================
+   결과 계산
+   ============================================================ */
+function compute() {
+  // 1) 마음의 날씨
+  const condRaw = QUESTIONS[0].opts[state.ans[0]].cond; // 4..1
+  // 2) 패턴: Q2~Q4
+  const ps = { selfblame: 0, compare: 0, perfect: 0, avoid: 0 };
+  for (let i = 1; i <= 3; i++) ps[QUESTIONS[i].opts[state.ans[i]].pat]++;
+  let pat = null, patMax = -1;
+  for (let i = 3; i >= 1; i--) { // 동점이면 더 최근 답(Q4) 우선
+    const k = QUESTIONS[i].opts[state.ans[i]].pat;
+    const v = ps[k];
+    if (v > patMax) { patMax = v; pat = k; }
+  }
+  // 3) 기질: Q5~Q9
+  const ts = { warm: 0, doer: 0, exp: 0, obs: 0 };
+  for (let i = 4; i <= 8; i++) ts[QUESTIONS[i].opts[state.ans[i]].tp]++;
+  const tMax = Math.max(...TYPE_ORDER.map(k => ts[k]));
+  const tie = TYPE_ORDER.filter(k => ts[k] === tMax);
+  let type = tie[0];
+  if (tie.length > 1) { // 동점이면 더 최근에 고른 기질 우선
+    for (let i = 8; i >= 4; i--) {
+      const k = QUESTIONS[i].opts[state.ans[i]].tp;
+      if (tie.includes(k)) { type = k; break; }
+    }
+  }
+  // 기질 비율(합 100)
+  const total = TYPE_ORDER.reduce((a, k) => a + ts[k], 0);
+  const raw = TYPE_ORDER.map(k => (ts[k] / total) * 100);
+  const pct = raw.map(v => Math.floor(v));
+  let rest = 100 - pct.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => i).sort((a, b) => (raw[b] - pct[b]) - (raw[a] - pct[a]));
+  for (let i = 0; i < rest; i++) pct[order[i % 4]]++;
+  const mix = {};
+  TYPE_ORDER.forEach((k, i) => mix[k] = pct[i]);
+  // 4) 강점 3개
+  const S = state.picked.slice(0, 3);
+  return { cond: condRaw, pat, type, mix, S };
+}
+
+/* ============================================================
+   결과 렌더링
+   ============================================================ */
+/* 받침 유무에 따른 조사 선택 */
+function josa(word, withBatchim, withoutBatchim) {
+  const ch = word.trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code < 0xAC00 || code > 0xD7A3) return withoutBatchim;
+  return ((code - 0xAC00) % 28 !== 0) ? withBatchim : withoutBatchim;
+}
+
+function buildResult() {
+  const r = compute();
+  const T = TYPES[r.type], P = PATTERNS[r.pat], C = COND[r.cond];
+  const S = r.S.map(k => STRENGTHS[k]);
+  const S1 = STRENGTHS[r.S[0]];
+  const S2 = r.S.length > 1 ? STRENGTHS[r.S[1]] : S1;
+
+  // 헤더
+  $('#rEm').textContent = T.emoji;
+  $('#rName').textContent = T.name;
+  $('#rTag').textContent = T.tag;
+  $('#rSub').textContent = `${r.S.map(k => STRENGTHS[k].name).join(' · ')}의 힘을 가진 사람`;
+  document.title = `나의 리포트 · ${T.name} — 자활센터 자존감 특강`;
+
+  // 마음의 날씨
+  let segs = '';
+  for (let i = 1; i <= 4; i++) segs += `<i class="${i <= r.cond ? 'on' : ''}"></i>`;
+  $('#condBox').innerHTML = `<span class="wea">${C.emoji}</span><span class="cin">
+    <span class="cl">오늘의 마음 날씨</span>
+    <div class="ct">${C.title}</div>
+    <div class="segs" aria-hidden="true">${segs}</div>
+    <div class="cm">${C.msg}</div></span>`;
+
+  // 기질 설명 + 비율
+  $('#rDesc').textContent = T.desc;
+  $('#mixRows').innerHTML = TYPE_ORDER.map(k => {
+    const t = TYPES[k];
+    return `<div class="mrow ${k}${k === r.type ? ' me' : ''}">
+      <span>${t.short}</span>
+      <div class="tr"><i style="width:${r.mix[k]}%"></i></div>
+      <b>${r.mix[k]}%</b></div>`;
+  }).join('');
+
+  // 패턴
+  $('#pName').textContent = `${P.emoji} ${P.name}`;
+  $('#pTag').textContent = P.tag;
+  $('#pDesc').textContent = P.desc;
+  $('#pBrain').textContent = P.brain;
+  $('#pTip').textContent = P.tip;
+
+  // 강점 배지
+  $('#sbList').innerHTML = r.S.map((k, i) => {
+    const s = STRENGTHS[k];
+    return `<div class="sb"><div class="se">${s.emoji}</div><div>
+      <h3>${s.name}${i === 0 ? ' <span>대표 강점</span>' : ''}</h3>
+      <p>${s.line}</p></div></div>`;
+  }).join('');
+
+  // 맞춤 실천법 3
+  $('#pracList').innerHTML = `
+    <div class="prac">
+      <div class="ph"><span>실천 ①</span> 오늘 바로, 5분 미세 성취</div>
+      <h3>“5분이면 되는 작은 성공 하나”로 도파민 스위치 켜기</h3>
+      <p>${P.micro} ${T.mission}</p>
+      <p class="why"><b>왜 통할까요?</b> 작은 성공 경험은 뇌의 보상 회로(도파민)를 깨워 “나도 해낼 수 있다”는 자기효능감의 씨앗이 돼요.</p>
+    </div>
+    <div class="prac">
+      <div class="ph"><span>실천 ②</span> 부정적인 생각이 올라올 때, 전전두엽 켜는 한마디</div>
+      <h3>3초 숨 → 이름 붙이기 → 나에게 건네는 한마디</h3>
+      <ul class="steps">
+        <li><b>3초 멈춤</b> — 숨을 들이쉬며 4, 내쉬며 6으로 한 번 쉬어요.</li>
+        <li><b>이름 붙이기</b> — “아, 지금 ${P.name}이 왔구나.” 하고 마음속으로 말해요.</li>
+        <li><b>한마디</b> — 아래 문장을 마음속으로, 가능하면 소리 내어 말해요.</li>
+      </ul>
+      <div class="say">${P.phrase}</div>
+      <p class="sub"><b>내 기질(${T.name})에 꼭 맞는 한마디 ·</b> “${T.speak}”</p>
+      <p class="why"><b>왜 통할까요?</b> 감정에 이름을 붙이면(정서 라벨링) 편도체의 경보가 잦아들고, 잠시 꺼졌던 전전두엽이 다시 켜져요.</p>
+    </div>
+    <div class="prac">
+      <div class="ph"><span>실천 ③</span> 내 강점을 일상·자활 활동에 쓰기</div>
+      <h3>${S1.emoji} ${r.S.length > 1 ? `‘${S1.name}’${josa(S1.name, '과', '와')} ‘${S2.name}’${josa(S2.name, '을', '를')}` : `‘${S1.name}’${josa(S1.name, '을', '를')}`} 오늘 한 번 꺼내 쓰기</h3>
+      <p>${S1.apply} ${T.apply}</p>
+      <p class="sub"><b>${T.name}의 회복 포인트 ·</b> ${T.wobble} 이럴 때일수록 잘하는 강점을 먼저 꺼내 쓰면 중심이 잡혀요.</p>
+      <p class="why"><b>왜 통할까요?</b> 자기 강점을 일상에서 쓸 때 자존감·활력·회복탄력성이 함께 올라간다는 연구가 있어요(긍정심리학).</p>
+    </div>`;
+  return r;
+}
+
+/* ============================================================
+   복사하기
+   ============================================================ */
+async function copyText(text) {
+  let ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  return ok;
+}
+
+function resultText(r) {
+  const T = TYPES[r.type], P = PATTERNS[r.pat], C = COND[r.cond];
+  const S = r.S.map(k => STRENGTHS[k]);
+  const S1 = S[0];
+  return [
+    '🌿 내 마음·성향·강점 리포트 — 자활센터 자존감 특강 (HI lab)',
+    '',
+    `◆ 기질·성향: ${T.emoji} ${T.name} — ${T.tag}`,
+    `◆ 오늘의 마음 날씨: ${C.emoji} ${C.title}`,
+    `◆ 자존감을 흔드는 패턴: ${P.emoji} ${P.name} — ${P.tag}`,
+    `   · ${P.brain}`,
+    `◆ 나의 강점 3가지: ${S.map(s => `${s.emoji} ${s.name}`).join(' / ')}`,
+    '',
+    '■ 나만의 맞춤 실천법 3가지',
+    '',
+    '① 오늘 바로, 5분 미세 성취 (도파민 루프)',
+    `   ${P.micro}`,
+    `   ${T.mission}`,
+    '',
+    '② 부정적인 생각이 올라올 때, 전전두엽 켜는 한마디',
+    `   · 3초 멈춤: 숨을 들이쉬며 4, 내쉬며 6으로 한 번`,
+    `   · 이름 붙이기: “아, 지금 ${P.name}이 왔구나.”`,
+    `   · 한마디: “${P.phrase}”`,
+    `   · 내 기질(${T.name})에 꼭 맞는 한마디: “${T.speak}”`,
+    '',
+    `③ 내 강점 ‘${S1.name}’ 쓰기`,
+    `   ${S1.apply}`,
+    `   (${T.name}에게: ${T.apply})`,
+    '',
+    '—',
+    '자활센터 자존감 특강 · 강서연 (HI lab)'
+  ].join('\n');
+}
+
+/* ============================================================
+   이벤트 바인딩
+   ============================================================ */
+$('#startBtn').addEventListener('click', () => {
+  state.ans = new Array(TOTAL_Q).fill(null);
+  state.idx = 0;
+  state.picked = [];
+  state.derived = [];
+  renderQuiz();
+});
+$('#backBtn').addEventListener('click', goBackQuiz);
+$('#backStrength').addEventListener('click', () => {
+  state.idx = TOTAL_Q - 1;
+  renderQuiz();
+  // 이전 답을 다시 고를 수 있도록 강조 표시 (renderQuiz에서 처리됨)
+});
+$('#resultBtn').addEventListener('click', () => {
+  if (state.picked.length !== 3) return;
+  const r = buildResult();
+  show('result');
+  state.result = r;
+});
+$('#copyBtn').addEventListener('click', async () => {
+  const r = state.result || buildResult();
+  const ok = await copyText(resultText(r));
+  toast(ok ? '복사했어요! 메모장이나 카톡에 붙여넣어 보관하세요.' : '복사에 실패했어요. 결과 화면을 길게 눌러 직접 복사해 주세요.');
+});
+$('#againBtn').addEventListener('click', () => {
+  state.ans = new Array(TOTAL_Q).fill(null);
+  state.idx = 0;
+  state.picked = [];
+  state.derived = [];
+  state.result = null;
+  document.title = '내 마음·성향·강점 한눈에 보기 — 자활센터 자존감 특강';
+  show('start');
+});
+</script>
+</body>
+</html>
