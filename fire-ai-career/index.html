@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1E3A">
+<title>HI lab · AI 시대 나의 소방·미래 직업군 찾기 (인천소방고 2학년)</title>
+<meta name="description" content="12문항, 약 2분. 로그인·비밀번호 없이 바로 시작! 2026년 소방 현장을 바꾸는 AI×소방 미래 직업군 6종 중 나에게 맞는 직업군과 학과 맞춤 자격증·로드맵을 알려 드려요.">
+<style>
+:root{
+  --navy:#0F1E3A;--navy2:#1D3766;--red:#E13D2E;--red-d:#B92C20;--amber:#F59E0B;--amber-l:#FFD28A;
+  --bg:#F4F6FB;--card:#FFFFFF;--ink:#16223A;--sub:#5A667A;--line:#E2E8F1;
+  --soft:#FFF4E8;--soft2:#EAF1FF;--ok:#0F9D8A;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+main{max-width:560px;margin:0 auto;padding:0 18px 48px;min-height:100dvh}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:54px;touch-action:manipulation;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.hide{display:none!important}
+/* ---------- start ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(158deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;margin:0 -18px;padding:32px 22px 26px;border-radius:0 0 28px 28px}
+.hero::before{content:"";position:absolute;right:-58px;top:-64px;width:200px;height:200px;border-radius:50%;background:var(--red);opacity:.32}
+.hero::after{content:"";position:absolute;right:72px;top:92px;width:48px;height:48px;border-radius:50%;background:var(--amber);opacity:.35}
+.hero>*{position:relative}
+.badge{display:inline-block;background:var(--amber);color:#2B1D02;font-weight:800;font-size:13.5px;padding:4px 12px;border-radius:99px;letter-spacing:-.01em}
+.hero h1{font-size:clamp(28px,8.4vw,38px);line-height:1.17;font-weight:900;margin:14px 0 8px;letter-spacing:-.025em}
+.hero h1 b{color:var(--amber-l)}
+.hero-sub{color:#C8D5EA;font-size:16px;font-weight:500}
+.hero-sub strong{color:#fff;font-weight:800;background:#FFFFFF1F;border:1px solid #FFFFFF38;border-radius:99px;padding:2px 10px;display:inline-block;margin-top:4px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}
+.strip span{background:#FFFFFF14;border:1px solid #FFFFFF2A;border-radius:14px;padding:8px 3px 7px;text-align:center;font-size:22px;line-height:1.2}
+.strip em{display:block;font-style:normal;font-size:10.5px;color:#DCE6F5;font-weight:600;margin-top:3px;line-height:1.3;letter-spacing:-.02em}
+.sec{margin-top:22px}
+.sec h2{font-size:19px;font-weight:800;margin-bottom:11px;display:flex;align-items:baseline;gap:7px;letter-spacing:-.01em}
+.sec h2 small{font-size:12.5px;color:var(--sub);font-weight:500}
+.about{display:grid;gap:8px}
+.about li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14.5px;color:var(--sub);line-height:1.5}
+.about li b{display:block;color:var(--ink);font-size:16px;margin-bottom:1px;font-weight:800}
+.about li b i{font-style:normal;color:var(--red);margin-right:6px;font-weight:900}
+.about li b em{font-style:normal;margin-right:5px}
+.field{width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 15px;font:inherit;font-size:16.5px;color:var(--ink);min-height:52px}
+.field::placeholder{color:#9AA5B5}
+.dept-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dept-chips button{background:var(--card);border:2px solid var(--line);border-radius:13px;padding:9px 6px;min-height:48px;font-size:14.5px;font-weight:700;line-height:1.25}
+.dept-chips button.on{border-color:var(--red);background:var(--soft);color:var(--red-d)}
+.dept-chips button:last-child{grid-column:1/-1}
+.dept-hint{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.5}
+.cta{width:100%;background:var(--red);color:#fff;font-size:19px;font-weight:800;min-height:60px;margin-top:20px;box-shadow:0 8px 20px #E13D2E33;letter-spacing:-.01em}
+.cta:active{transform:translateY(1px)}
+.note{background:var(--soft);border-radius:14px;padding:12px 15px;font-size:14px;margin-top:14px;line-height:1.55;color:var(--ink)}
+.note b{color:var(--red-d);font-weight:800}
+.foot{font-size:12.5px;color:var(--sub);text-align:center;margin-top:22px;line-height:1.55}
+/* ---------- quiz ---------- */
+.top{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:2}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;color:var(--sub);font-weight:700}
+.meta .pn{display:inline-flex;align-items:center;gap:5px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px}
+.meta .cnt b{color:var(--red);font-size:16px}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:99px;transition:width .25s}
+.qzone{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 16px 5px;margin-top:4px}
+.qtag{display:inline-block;font-size:12px;font-weight:800;color:var(--red-d);background:var(--soft);border-radius:99px;padding:2px 9px;margin-bottom:6px}
+.q{font-size:clamp(19.5px,5.4vw,23px);font-weight:800;line-height:1.42;letter-spacing:-.015em}
+.qd{font-size:14px;color:var(--sub);margin-top:5px}
+.opts{display:grid;gap:9px;margin-top:14px;padding-bottom:12px}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:11px 13px;font-size:16px;font-weight:600;min-height:58px;text-align:left;line-height:1.42;width:100%;transition:transform .12s,border-color .12s,background .12s}
+.opts button i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft2);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:14px}
+.opts button.on{border-color:var(--red);background:var(--soft);transform:scale(.985)}
+.opts button.on i{background:var(--red);color:#fff}
+.back{margin-top:16px;background:transparent;color:var(--sub);border:2px solid var(--line);width:100%;font-size:15.5px;font-weight:600;min-height:52px}
+/* ---------- result ---------- */
+.rhead{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;margin:0 -18px;padding:24px 20px 22px;border-radius:0 0 28px 28px;text-align:center;position:relative;overflow:hidden}
+.rhead::before{content:"";position:absolute;left:-50px;top:-54px;width:180px;height:180px;border-radius:50%;background:var(--red);opacity:.3}
+.rhead>*{position:relative}
+.rhead .rlab{color:#C8D5EA;font-size:13.5px;font-weight:600;letter-spacing:.02em}
+.rchar{width:216px;height:216px;margin:12px auto 6px;border-radius:30px;overflow:hidden;background:#fff;border:4px solid #FFFFFF;box-shadow:0 12px 30px #00000040}
+.rchar img{display:block;width:100%;height:100%;object-fit:cover}
+.rrank{display:inline-block;background:var(--amber);color:#2B1D02;font-weight:900;font-size:13.5px;padding:3px 12px;border-radius:99px;letter-spacing:.02em}
+.rhead h1{font-size:clamp(24px,7vw,31px);font-weight:900;line-height:1.2;color:#FFE0A8;letter-spacing:-.02em;margin-top:7px}
+.rhead .rtag{font-size:15.5px;font-weight:700;margin-top:6px;color:#fff;line-height:1.45}
+.rscore{display:inline-flex;align-items:baseline;gap:6px;background:#FFFFFF1A;border:1px solid #FFFFFF38;border-radius:99px;padding:5px 16px;margin-top:12px;font-weight:700}
+.rscore b{font-size:25px;font-weight:900;color:#fff;line-height:1.1}
+.rscore span{font-size:14px;color:#C8D5EA}
+.rwho{font-size:13.5px;color:#C8D5EA;margin-top:9px;line-height:1.5}
+.box{background:var(--card);border-radius:18px;padding:18px 16px;margin-top:14px;border:1px solid var(--line)}
+.box h2{font-size:18.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:11px;letter-spacing:-.015em}
+.box h2 .n{flex:none;width:27px;height:27px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13.5px;font-weight:900}
+.box h2 small{font-size:12px;color:var(--sub);font-weight:500;margin-left:auto;text-align:right;flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desc{font-size:15.5px;line-height:1.66;color:var(--ink)}
+.why{margin-top:12px;background:var(--soft);border-radius:13px;padding:12px 13px;font-size:14.5px;line-height:1.6}
+.why b{display:block;color:var(--red-d);font-weight:800;font-size:13px;margin-bottom:3px}
+.src{display:block;font-size:11.5px;color:var(--sub);margin-top:5px;line-height:1.45}
+.subjob{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:15px;padding:11px;border:1px solid var(--line)}
+.subjob img{flex:none;width:92px;height:92px;border-radius:13px;object-fit:cover;background:var(--soft2)}
+.subjob h3{font-size:16.5px;font-weight:900;line-height:1.3}
+.subjob .pct{display:inline-block;font-size:11.5px;font-weight:800;background:var(--navy);color:#fff;border-radius:99px;padding:1px 8px;margin-right:5px}
+.subjob p{font-size:13.5px;color:var(--sub);line-height:1.55;margin-top:4px}
+.weapon{background:var(--navy);color:#fff;border-radius:15px;padding:15px 15px 14px}
+.weapon .wl{font-size:11.5px;color:var(--amber-l);font-weight:700;letter-spacing:.02em}
+.weapon h3{font-size:19px;font-weight:900;color:#FFE0A8;margin:3px 0 5px;line-height:1.3}
+.weapon p{font-size:14.5px;line-height:1.6;color:#E8EEF8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.chips span{background:var(--soft2);color:var(--navy);font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}
+.chips span.hi{background:var(--red);color:#fff}
+.road{display:grid;gap:9px}
+.rstep{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.rstep .when{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--navy);border-radius:99px;padding:1px 9px;margin-bottom:4px}
+.rstep h3{font-size:15.5px;font-weight:800;line-height:1.4}
+.rstep p{font-size:14px;color:var(--sub);line-height:1.55;margin-top:2px}
+.paths{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}
+.paths li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.5;font-weight:600}
+.paths li b{display:inline;font-size:14px;font-weight:900;color:var(--navy);margin-right:5px}
+.paths li em{font-style:normal;color:var(--red-d);font-weight:800}
+.cheat{background:var(--navy);color:#fff;border-radius:14px;padding:14px 14px 13px;font-size:15.5px;line-height:1.6;font-weight:600;letter-spacing:-.005em}
+.cheat::before{content:"💬 ChatGPT·제미나이에 이 한 줄 그대로!";display:block;font-size:11.5px;color:var(--amber-l);font-weight:700;margin-bottom:6px;letter-spacing:.01em}
+.copyline{width:100%;background:var(--navy);color:#fff;font-size:15.5px;font-weight:700;min-height:50px;margin-top:9px}
+.gallery-btn{width:100%;background:var(--card);border:2px solid var(--navy);color:var(--navy);font-weight:800;font-size:16.5px;min-height:54px;margin-top:14px}
+.actions{display:grid;gap:9px;margin-top:16px}
+.copy{width:100%;background:var(--red);color:#fff;font-size:17.5px;font-weight:800;min-height:56px}
+.save{width:100%;background:var(--navy);color:#fff;font-size:17.5px;font-weight:800;min-height:56px}
+.nextlink{display:flex;align-items:center;justify-content:center;width:100%;background:var(--amber);color:#2B1D02;font-size:17px;font-weight:800;min-height:58px;border-radius:14px;text-decoration:none;text-align:center;padding:10px 14px;line-height:1.35;box-shadow:0 8px 18px #F59E0B33}
+.again{width:100%;background:transparent;color:var(--ink);border:2px solid var(--line);font-size:15.5px;font-weight:700;min-height:54px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:#0F1E3ACC;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.msheet{background:var(--bg);width:100%;max-width:560px;max-height:88dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.mhead h2{font-size:18px;font-weight:900;letter-spacing:-.015em}
+.mhead button{min-height:40px;width:40px;border-radius:12px;background:var(--bg);font-size:18px;font-weight:800;flex:none}
+.mlist{overflow-y:auto;padding:12px 14px 22px;display:grid;gap:10px}
+.gitem{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;align-items:flex-start}
+.gitem.me{border:2px solid var(--red);background:var(--soft)}
+.gitem img{flex:none;width:88px;height:88px;border-radius:13px;object-fit:cover;background:var(--soft2)}
+.gitem .gi{flex:1;min-width:0}
+.gitem .gl{display:inline-block;background:var(--navy);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px}
+.gitem.me .gl{background:var(--red)}
+.gitem h3{font-size:15.5px;font-weight:900;margin-top:3px;line-height:1.3}
+.gitem p{font-size:13px;color:var(--sub);line-height:1.5;margin-top:3px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:99px;font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:80;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 10px 26px #0005;line-height:1.45}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:350px){.dept-chips{grid-template-columns:1fr}.dept-chips button:last-child{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= 시작 ================= -->
+<section id="s-start">
+  <div class="hero">
+    <span class="badge">HI lab × 인천소방고 2학년</span>
+    <h1>AI 시대 나의<br><b>소방·미래 직업군 찾기</b></h1>
+    <p class="hero-sub">12문항 · <strong>로그인·비밀번호 없이 2분 컷!</strong></p>
+    <div class="strip" aria-hidden="true">
+      <span>🛩️<em>피지컬 AI<br>드론·로봇</em></span>
+      <span>🎧<em>스마트 119<br>AI 관제·지휘</em></span>
+      <span>🏗️<em>디지털트윈<br>소방설계·BIM</em></span>
+      <span>⚡<em>지능형 전력·<br>배터리 안전</em></span>
+      <span>🔧<em>소방로봇·<br>자동화 설비</em></span>
+      <span>📊<em>AI 재난데이터·<br>안전 컨설턴트</em></span>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>검사로 알 수 있어요</h2>
+    <ul class="about">
+      <li><b><i>1</i><em>🎯</em>나에게 맞는 직업군 1위 + 2위</b>AI×소방 미래 직업군 6종 중 매칭 %까지</li>
+      <li><b><i>2</i><em>🔥</em>2026 실제 현장 연결</b>“왜 지금 뜨는 직업인가?” — 소방청·서울소방·PwC 2026 자료 기준</li>
+      <li><b><i>3</i><em>🛡️</em>AI가 못 하는 나의 무기</b>WEF·PwC가 말하는 사람만의 강점</li>
+      <li><b><i>4</i><em>🗺️</em>인천소방고 2학년 로드맵</b>내 학과 맞춤 자격증 + 소꿈디·프로젝트 + 졸업 후 진출 경로</li>
+    </ul>
+  </div>
+  <div class="sec">
+    <h2>내 학과 고르기 <small>추천 · 맞춤 로드맵이 열려요</small></h2>
+    <div class="dept-chips" id="deptChips" role="group" aria-label="학과 선택">
+      <button type="button" data-dept="소방안전관리과">소방안전관리과</button>
+      <button type="button" data-dept="소방전기과">소방전기과</button>
+      <button type="button" data-dept="소방기계과">소방기계과</button>
+      <button type="button" data-dept="소방설비과">소방설비과</button>
+      <button type="button" data-dept="아직 탐색 중">아직 탐색 중</button>
+    </div>
+    <p class="dept-hint">학과를 고르면 그 학과에 맞는 자격증·프로젝트·진출 경로가 열려요. (고르지 않아도 “아직 탐색 중”으로 시작할 수 있어요!)</p>
+  </div>
+  <div class="sec">
+    <h2>이름·별명 <small>선택 · 안 써도 돼요</small></h2>
+    <input class="field" id="nickname" type="text" maxlength="12" autocomplete="off" placeholder="별명이나 이름 (결과 카드에만 표시)">
+  </div>
+  <button class="cta" id="startBtn">▶ 직업군 찾기 시작하기</button>
+  <p class="note">이름·연락처는 <b>어디에도 저장하지 않아요</b>. 정답도 없어요. 지금의 나에게 끌리는 쪽을 편하게 골라 주세요.</p>
+  <p class="foot">HI lab · 강서연 · AI산업과 미래직업 특강<br>학습 참고용 진로 탐색 간이 진단이에요.</p>
+</section>
+
+<!-- ================= 문항 ================= -->
+<section id="s-quiz" class="hide">
+  <div class="top">
+    <div class="meta"><span class="pn" id="axisName">🎯 나의 소방·AI 스타일</span><span class="cnt"><b id="qn">1</b> / 12</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </div>
+  <div class="qzone">
+    <span class="qtag" id="qtag">상황 속 나의 선택</span>
+    <h2 class="q" id="qtext"></h2>
+    <p class="qd" id="qd"></p>
+    <div class="opts" id="opts"></div>
+  </div>
+  <button class="back" id="backBtn">← 이전 질문</button>
+</section>
+
+<!-- ================= 결과 ================= -->
+<section id="s-result" class="hide">
+  <div class="rhead">
+    <div class="rlab">나의 AI 시대 직업군 리포트</div>
+    <div class="rchar"><img id="rImg" alt="나의 직업군 캐릭터"></div>
+    <div class="rrank" id="rRank">1위 매칭</div>
+    <h1 id="rName"></h1>
+    <p class="rtag" id="rTag"></p>
+    <div class="rscore"><span>매칭</span><b id="rPct">0%</b></div>
+    <p class="rwho" id="rWho"></p>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">1</span>왜 나에게 맞을까? <small id="rEmoji"></small></h2>
+    <p class="desc" id="rDesc"></p>
+    <div class="why"><b>🔥 왜 지금 뜨는 직업인가? — 2026 실제 현장 연결</b><span id="rWhy"></span><span class="src" id="rSrc"></span></div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">2</span>2순위 추천 직업군</h2>
+    <div class="subjob" id="subJob"></div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">3</span>AI가 대신 못하는 ‘나의 진짜 무기’</h2>
+    <div class="weapon">
+      <div class="wl">HUMAN EDGE · 사람만의 강점</div>
+      <h3 id="wName"></h3>
+      <p id="wText"></p>
+    </div>
+    <p style="font-size:12.5px;color:var(--sub);line-height:1.5;margin-top:9px">WEF 『미래 일자리 보고서 2025』는 분석적 사고·회복탄력성·리더십·공감 같은 인간 역량을 핵심 기술로 꼽고, PwC 『2026 글로벌 AI 일자리 지표』는 AI 시대에 <b>전문성·판단력·소통</b>의 가치가 오히려 커진다고 짚었어요.</p>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">4</span>2학년 맞춤 로드맵 <small id="rDept"></small></h2>
+    <div class="chips" id="certChips"></div>
+    <div class="road" id="roadList"></div>
+    <ul class="paths" id="pathList"></ul>
+    <div class="why" style="margin-top:12px"><b>🎯 소꿈디 · 프로젝트 아이디어</b><span id="rProject"></span></div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">5</span>진로 질문 프롬프트 1줄</h2>
+    <div class="cheat" id="cheatText"></div>
+    <button class="copyline" id="cheatCopyBtn">📋 프롬프트 복사하기</button>
+  </div>
+
+  <button class="gallery-btn" id="galleryBtn">👥 직업군 6종 전체 도감 보기</button>
+
+  <div class="actions">
+    <button class="copy" id="copyBtn">📋 결과 텍스트 복사하기</button>
+    <button class="save" id="saveBtn">🖼️ 결과 이미지 저장(PNG)</button>
+    <a class="nextlink" href="../fire-ai-check/">← AI 역량 레벨 검사하러 가기</a>
+    <a class="again" id="againBtn" href="#start" role="button">↻ 다시 검사하기</a>
+  </div>
+  <p class="foot">서버에 개인정보가 저장되지 않아요. 결과를 캡처하거나 복사해서 보관하세요!<br>HI lab × 인천소방고 2학년 · AI산업과 미래직업</p>
+</section>
+
+<!-- ================= 도감 모달 ================= -->
+<div class="modal hide" id="gallery" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+  <div class="msheet">
+    <div class="mhead"><h2 id="galleryTitle">직업군 6종 전체 도감</h2><button type="button" id="galleryClose" aria-label="닫기">✕</button></div>
+    <div class="mlist" id="galleryList"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+/* ============================================================
+   데이터
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const JOB_ORDER = ['drone', 'command', 'twins', 'electrical', 'robot_maint', 'safety_consult'];
+
+const JOBS = {
+  drone: {
+    img: 'img/job_drone.jpg', emoji: '🛩️', name: '피지컬 AI 드론·로봇 오퍼레이터', short: '드론·로봇 오퍼레이터',
+    tag: '하늘과 땅에서 AI의 눈과 손이 돼요',
+    desc: '드론과 4족 보행 로봇, 무인소방로봇을 직접 조종하고, AI가 보내는 열화상·영상 데이터를 읽어 현장을 파악해요. 사람이 들어가기 어려운 곳에 먼저 들어가는 “AI의 눈과 손”이에요. 소방기계과의 소방드론 교육과 바로 이어지는 직업군이에요.',
+    why: '소방청은 무인소방로봇을 2026년 실증 기간 동안 시험 운영하고, 행동 데이터를 반영한 피지컬 AI 무인소방로봇을 2027년부터 고위험 시설에 본격 투입할 계획이에요. 서울시 소방재난본부도 지하 공동구 같은 곳에 4족 보행 로봇을 먼저 투입하고, 화재순찰로봇을 전통시장으로 확대해요. 드론·로봇을 “조종하고 데이터를 읽는 사람”을 현장이 기다리고 있어요.',
+    src: '근거: 경향신문 2026.10.07(소방청 무인소방로봇 도입 추진) · 서울시 소방재난본부 신년 업무계획(연합뉴스 2026.01) · 연합뉴스 2026.08.05(AI 기반 119시스템)',
+    weaponName: '현장을 바로 읽는 공간 감각',
+    weapon: '화면 너머의 바람·연기·건물 구조를 읽고 “저 안에 사람이 있을 수 있다”고 판단하는 눈은 AI가 대신할 수 없어요. 데이터를 실제 현장으로 옮기는 순간, 사람이 이겨요.',
+    project: '소방드론으로 학교 주변을 촬영한 영상을 AI로 정리해 “우리 학교 화재 위험 구역 미니 지도”를 만들어 보세요. 소꿈디나 동아리에서 발표하면 포트폴리오가 바로 됩니다.',
+    prompt: '소방드론과 무인소방로봇에 AI가 어떻게 쓰이는지 고2 소방기계과 눈높이로 설명하고, 2학년이 방과 후에 해 볼 수 있는 미니 프로젝트 1개를 알려 줘.',
+    pairs: { robot_maint: '드론을 띄우는 사람은 로봇이 현장에서 고장 나지 않게 관리하는 기술도 함께 알면 훨씬 강해져요. 하늘(드론)과 땅(로봇)을 같이 다루는 “피지컬 AI” 세트예요.', command: '드론이 보내는 영상 데이터를 관제·지휘로 연결하면 현장의 결정을 돕는 사람이 돼요.' }
+  },
+  command: {
+    img: 'img/job_command.jpg', emoji: '🎧', name: '스마트 119 AI 관제·지휘 전략가', short: '스마트 119 AI 관제·지휘',
+    tag: '많은 신고 속에서 ‘가장 급한 곳’을 찾아내요',
+    desc: '119 신고·출동 데이터·건물 정보를 한 화면에서 읽고, AI가 정리한 우선순위를 검토해 출동과 지휘를 돕는 전략가예요. 감정이 섞인 신고 내용에서도 핵심(장소·상황·사람)을 뽑아내고, 지금 어디로 누구를 먼저 보낼지 판단해요. 소방안전관리과의 소방학개론·소방법규·행정법 공부가 그대로 밑거름이 돼요.',
+    why: '2026년 8월 소방청은 대통령 업무보고에서 AI 기반 119시스템 구축에 속도를 내고 지능형 화재감지기와 무인장비 도입을 확대한다고 밝혔어요. 서울시가 도입한 “AI 119 콜봇”은 신고가 폭주할 때 운영을 더 강화해요. 신고를 AI가 정리하면, 사람은 “무엇이 가장 급한가”를 결정하는 일을 맡게 됩니다.',
+    src: '근거: 연합뉴스 2026.08.05(소방청, AI 기반 119시스템 구축 속도) · 서울시 소방재난본부 신년 업무계획(AI 119 콜봇 운영 강화)',
+    weaponName: '책임 있는 최종 결정',
+    weapon: 'AI는 “이쪽이 급해 보여요”라고 추천만 해요. 무엇을 먼저 보낼지, 어떤 자원을 남길지 결정하고 책임지는 건 사람이에요. 빠르지만 냉정하게 판단하는 힘이 진짜 무기예요.',
+    project: '공개된 출동 통계나 뉴스 자료를 AI로 정리해 “우리 지역 소방 출동이 몰리는 시간대” 인포그래픽을 만들고, “AI 119 콜봇이 정리하면 좋은 신고 항목 5가지”를 제안해 보세요.',
+    prompt: '스마트 119 관제에서 AI가 하는 일과 사람이 최종 결정해야 하는 일을 표로 나눠서, 고2 소방안전관리과 눈높이로 설명해 줘.',
+    pairs: { safety_consult: '관제·지휘로 쌓은 판단력은 안전 컨설팅에서 “왜 이 대응이 맞는지”를 설명하는 힘으로 이어져요.', drone: '드론이 보내는 현장 영상이 관제실로 들어오면, 지휘하는 사람의 눈이 더 넓어져요.' }
+  },
+  twins: {
+    img: 'img/job_twins.jpg', emoji: '🏗️', name: '디지털트윈 소방설계·BIM 엔지니어', short: '디지털트윈 소방설계·BIM',
+    tag: '건물을 가상으로 먼저 지어 보고 안전을 설계해요',
+    desc: '실제 건물을 3D 모델로 옮겨 놓고, AI로 화재 확산·피난 동선·소방시설 배치를 미리 시험해요. 도면(CAD)을 그리고 점검 결과를 데이터로 남기는 설계 엔지니어예요. 소방설비과·소방안전관리과의 CAD·도면·소방시설 설계 과목이 그대로 무기가 돼요.',
+    why: '소방시설의 설계·감리·시공·점검은 특성화고 출신이 바로 뛰어들 수 있는 대표 전문 분야예요. 최근에는 실제 건물의 3D 모델(BIM)에 화재·피난 시뮬레이션을 얹어 “쌓기 전에 시험해 보는” 디지털트윈 방식이 설계·점검 현장으로 빠르게 퍼지고 있어요. AI가 초안을 그려 주는 시대일수록, 현장과 법규를 아는 설계자가 더 귀해져요.',
+    src: '근거: 인천광역시교육청 학과 소개(소방설비 설계·감리, CAD) · PwC 2026 AI 일자리 지표(전문화 일자리 성장)',
+    weaponName: '현장을 아는 설계 감각',
+    weapon: 'AI가 그린 도면은 예쁘지만 “이 배관, 실제로 시공이 가능한가?”는 판단하지 못해요. 법규와 시공 현실을 함께 아는 사람만이 진짜 지을 수 있는 설계를 만들어요.',
+    project: '우리 학교 본관 평면도를 간단히 그려 3D로 띄워 보고, AI에게 “피난 경로와 소화기 배치에서 놓친 점”을 질문해 개선안 3가지를 만들어 보세요.',
+    prompt: '소방설비 디지털트윈(BIM)이 무엇인지 고2 눈높이로 설명하고, CAD를 잘 다루면 어떤 직업으로 이어지는지 진로 경로 3가지와 필요한 자격증을 알려 줘.',
+    pairs: { electrical: '건물의 소방전기 설비를 함께 이해하면 도면이 “불이 났을 때 실제로 작동하는 설계”가 돼요.', robot_maint: '설계를 알면 로봇·설비를 고치는 일도 훨씬 수월해져요. 설계와 정비의 짝꿍 조합이에요.' }
+  },
+  electrical: {
+    img: 'img/job_electrical.jpg', emoji: '⚡', name: '지능형 전력·배터리 안전 스페셜리스트', short: '지능형 전력·배터리 안전',
+    tag: '전기와 배터리의 위험 신호를 AI로 먼저 잡아요',
+    desc: '전기 설비와 배터리의 전압·온도·전류 데이터를 AI로 분석해 이상 징후를 먼저 찾아내요. 소방전기 시공·점검 지식이 있어야 AI의 결과를 현장에서 제대로 해석할 수 있어요. 소방전기과의 전기기능사·회로 실습이 그대로 경쟁력이 돼요.',
+    why: '전기차·에너지저장장치(ESS)와 대형 배터리가 늘면서 배터리 발열·전기 이상을 데이터로 미리 감지하는 수요가 커지고 있어요. PwC 2026 보고서는 AI 노출도가 높은 기업일수록 직원 수가 오히려 늘고, 전문성·판단력이 더 비싸진다고 분석해요. 전기를 아는 사람이 AI 데이터 분석을 얹으면 대체되기 어려운 희소 인재가 돼요.',
+    src: '근거: PwC 2026 Global AI Jobs Barometer(전문화 일자리 2배 성장·임금 42% 높음) · 인천광역시교육청 학과 소개(전기기능사·승강기기능사·생산자동화기능사)',
+    weaponName: '위험을 무시하지 않는 안전 감수성',
+    weapon: '숫자가 “정상”처럼 보여도 이상하다고 느끼는 순간 멈출 줄 아는 사람의 판단은 AI가 갖지 못해요. “이건 그냥 넘기면 안 된다”는 감각이 사람을 살려요.',
+    project: '전기 콘센트·배터리 발열 사진 자료를 모아 “배터리 위험 신호 체크리스트”를 만들고, ChatGPT·제미나이로 점검 항목을 정리해 안전 포스터로 만들어 보세요.',
+    prompt: '배터리 화재를 예방하기 위해 AI가 전압·온도 데이터를 어떻게 분석하는지 고2 소방전기과 수준으로 설명하고, 관련 자격증과 진로를 알려 줘.',
+    pairs: { robot_maint: '전기를 알면 로봇·자동화 설비의 고장 원인을 데이터로 읽는 정비 마이스터로 바로 이어져요.', twins: '전기 설비 지식에 도면 실력을 더하면 “소방전기 설계” 영역까지 넓어져요.' }
+  },
+  robot_maint: {
+    img: 'img/job_robot_maint.jpg', emoji: '🔧', name: '소방로봇·자동화 설비 마이스터', short: '소방로봇·자동화 설비',
+    tag: 'AI 로봇이 현장에서 제몫을 하게 만드는 손기술',
+    desc: '소방로봇과 자동화 설비를 설치하고, 고장을 찾아 고치고, 점검 매뉴얼을 짜요. 기계·용접·배관·전기 기술에 AI 모니터링 도구를 붙여 일해요. 소방기계과·소방설비과의 손 실습이 바로 경쟁력이에요.',
+    why: '무인소방로봇·화재순찰로봇·자동화 설비가 현장에 들어와도, 설치·정비·고장 대응은 사람의 손이 필요해요. 소방청이 2027년부터 무인소방로봇을 본격 투입할 계획을 밝히면 그만큼 “현장에서 로봇을 책임지는 기술자”의 수요도 함께 커져요. AI·로봇 시대에 자격증과 손기술을 가진 기술 인재의 몸값이 오르고 있어요.',
+    src: '근거: 경향신문 2026.10.07(소방청 무인소방로봇 2027년 본격 투입 계획·피지컬 AI) · 인천광역시교육청 학과 소개(기계가공조립·용접·배관·온수온돌기능사)',
+    weaponName: '손끝으로 이해하는 기계',
+    weapon: 'AI는 센서에 찍힌 숫자만 봐요. 소리가 이상하고, 진동이 다르고, 냄새가 다르다는 걸 느끼는 건 오래 만져 본 사람이에요. 손으로 이해한 기계는 AI로 그리기 어려워요.',
+    project: '교내 소방시설(소화기·경종·유도등) 점검표를 만들고, 점검 결과를 AI로 정리·요약하는 “우리 학교 소방점검 루틴”을 만들어 보세요. 소꿈디와 함께하면 발표·기록까지 됩니다.',
+    prompt: '소방로봇과 자동화 설비를 유지·관리하는 직업은 어떤 일을 하는지 고2 기계과 눈높이로 설명하고, 필요한 자격증 3개와 준비 순서를 알려 줘.',
+    pairs: { drone: '로봇을 고칠 줄 아는 사람이 드론까지 다루면 “피지컬 AI 정비+운용”으로 범위가 넓어져요.', electrical: '전기 회로를 읽으면 로봇·설비 고장의 절반은 데이터로 먼저 찾아낼 수 있어요.' }
+  },
+  safety_consult: {
+    img: 'img/job_safety_consult.jpg', emoji: '📊', name: 'AI 재난데이터·안전 컨설턴트', short: 'AI 재난데이터·안전 컨설턴트',
+    tag: '데이터로 ‘어디가 위험한지’ 먼저 말해 줘요',
+    desc: '화재·재난 데이터를 분석해 “어느 건물·계절·시간대가 위험한지” 찾아내고, 안전 교육·대응 매뉴얼·보고서를 만들어요. AI의 분석을 사람이 이해하는 말로 바꿔 전하는 소통이 핵심이에요. 소방안전관리과의 점검·법규 지식이 바탕이 돼요.',
+    why: 'PwC 2026 보고서는 AI 시대에 전문성·판단력·창의성의 가치가 커지고, 한국고용정보원도 AI를 “일자리 파괴자”가 아니라 “직무 재구성의 파트너”로 봐요. 기업·학교·건물의 안전 점검을 데이터로 자문하는 일은 AI가 정리한 자료를 사람이 해석해 “우리에게 맞는 안전 대책”으로 바꿔 줄 사람을 찾고 있어요.',
+    src: '근거: PwC 2026 Global AI Jobs Barometer · 고용노동부·한국고용정보원 『고용이슈』 2026 여름호(AI는 직무 재구성의 파트너)',
+    weaponName: '사람의 마음을 움직이는 설명',
+    weapon: 'AI는 “위험도 87%”라고 말하지만, 사람들이 실제로 안전 수칙을 지키게 만드는 건 “왜 이걸 지켜야 하는지”를 함께 납득시키는 말이에요. 위험을 ‘함께 지킬 약속’으로 바꾸는 힘이 진짜 무기예요.',
+    project: '우리 학교 기숙사·교실·실습실의 안전 불안 요소를 간단한 설문으로 모으고, AI로 분석해 “우리 학교 안전 캠페인 포스터 1장 + 3줄 슬로건”을 만들어 보세요.',
+    prompt: 'AI 재난데이터 안전 컨설턴트가 하는 일을 고2 눈높이로 설명하고, 인천소방고 2학년이 지금부터 해 볼 수 있는 활동 3가지를 알려 줘.',
+    pairs: { command: '관제·지휘의 현장 감각이 있으면 데이터 분석이 “실제로 통하는 대책”이 돼요.', twins: '건물 모델(디지털트윈)을 읽을 줄 알면 위험 분석에 “어디서, 왜”를 그림으로 보여 줄 수 있어요.' }
+  }
+};
+
+/* ---------- 학과별 로드맵 ---------- */
+const DEPTS = {
+  '소방안전관리과': {
+    boost: { command: 2, safety_consult: 2, twins: 1 },
+    certs: ['CAD기능사', 'ITQ(한글·엑셀)', '온수온돌기능사', '소방안전관리자(경력 후)'],
+    note: '점검·관리·법규 과목이 강점! 소방시설 점검표를 AI로 정리하는 습관이 곧 실무력.',
+    road: [
+      { when: '2학년 지금', h: 'CAD기능사 · ITQ(한글·엑셀) 필기부터', p: '도면과 문서는 소방안전관리의 기본기예요. 방과 후 시간에 조금씩 기출을 돌려 보세요.' },
+      { when: '2학년 방학 ~ 3학년', h: '소방설비기사(초급) 맛보기 + 소방안전관리 실무 과목 집중', p: '소방시설 점검·법규 과목 성적을 챙기고, 소방안전관리자 제도가 어떻게 운영되는지 직접 정리해 보세요.' },
+      { when: '3학년 졸업 전', h: '소방공무원 경채 대비 + 자격증 1개 이상 취득', p: '소방학개론·소방법규·행정법을 소꿈디와 함께 정리하면 경채 응시 준비가 훨씬 수월해요.' }
+    ]
+  },
+  '소방전기과': {
+    boost: { electrical: 2, robot_maint: 2, command: 1 },
+    certs: ['전기기능사', '승강기기능사', '생산자동화기능사', 'ITQ(한글·엑셀)'],
+    note: '회로·시공 실습이 강점! 전기기능사 취득 뒤 배터리·전력 데이터 분석을 얹으면 희소성이 확 올라가요.',
+    road: [
+      { when: '2학년 지금', h: '전기기능사 필기 시작 + ITQ', p: '가장 기본이면서 취업·진학에 바로 쓰는 자격증이에요. 회로 실습을 기출 문제와 연결해 공부해 보세요.' },
+      { when: '2학년 방학 ~ 3학년', h: '전기기능사 실기 → 승강기기능사·생산자동화기능사로 확장', p: '실기 실력은 수업 실습 그대로예요. 관심 가는 분야 하나를 골라 3학년 전에 도전해 보세요.' },
+      { when: '3학년 졸업 전', h: '한국전력·발전소 등 공기업 / 소방전기 전문기업 / 대학(전기·소방) 진학 준비', p: '전기 분야는 자격증과 성적을 함께 보니, 3학년 1학기까지 마무리하는 것이 유리해요.' }
+    ]
+  },
+  '소방기계과': {
+    boost: { drone: 2, robot_maint: 2, twins: 1 },
+    certs: ['전산응용기계제도기능사', '기계가공조립기능사', '소방안전관리자(경력 후)', 'ITQ'],
+    note: '설계·제작·소방드론이 강점! 드론 조종·제작에 AI 영상 분석 프로젝트를 붙이면 바로 차별화돼요.',
+    road: [
+      { when: '2학년 지금', h: '전산응용기계제도기능사(CAD) · 기계가공조립기능사 준비', p: '도면을 읽고 그리는 힘은 설계·정비·드론 정비까지 전부에 쓰여요.' },
+      { when: '2학년 방학 ~ 3학년', h: '소방드론 동아리·드론 관련 자격 관심 + 소방안전관리 과목', p: '드론 조종·촬영을 직접 해 보고, 촬영 영상을 AI로 분석하는 미니 프로젝트를 만들어 보세요.' },
+      { when: '3학년 졸업 전', h: '소방공무원 경채 / 소방기계·설계·제작 기업 / 대학(기계·소방) 진학', p: '실습 포트폴리오(도면·제작물·드론 프로젝트)를 남겨 두면 면접에서 큰 힘이 돼요.' }
+    ]
+  },
+  '소방설비과': {
+    boost: { twins: 2, robot_maint: 2, safety_consult: 1 },
+    certs: ['배관기능사', '용접기능사', '특수용접기능사', '온수온돌기능사', '소방안전관리자(경력 후)'],
+    note: '배관·용접 실습이 강점! 도면(CAD)과 디지털트윈을 더하면 설계·감리 쪽 문이 넓어져요.',
+    road: [
+      { when: '2학년 지금', h: '배관기능사 · 용접기능사(특수용접) 필기부터', p: '실습에서 다루는 배관·용접을 기출과 연결하면 실기에서 강해져요.' },
+      { when: '2학년 방학 ~ 3학년', h: '실기 도전 + 온수온돌기능사 + CAD 도면 읽기', p: '설계·감리로 가려면 도면을 읽고 그리는 힘이 꼭 필요해요. CAD 연습을 조금씩 붙여 보세요.' },
+      { when: '3학년 졸업 전', h: '소방설비 설계·감리·점검·시공 전문회사 / 소방공무원 경채 / 대학(소방·설비) 진학', p: '자격증 여러 개를 단계적으로 모으면 졸업 때 선택지가 넓어져요.' }
+    ]
+  },
+  '아직 탐색 중': {
+    boost: {},
+    certs: ['ITQ(한글·엑셀)', 'CAD기능사', '관심 학과 기능사 1개'],
+    note: '아직 학과를 못 정했어도 괜찮아요! 4개 학과 공통 소방학개론·소방법규·행정법이 모든 출발점이에요.',
+    road: [
+      { when: '2학년 지금', h: '공통 과목(소방학개론·소방법규·행정법) 성적 챙기기 + ITQ·CAD 맛보기', p: '공통 과목은 소방공무원 경력경쟁채용의 기본이에요. 지금 챙기면 나중에 큰 차이가 나요.' },
+      { when: '2학년 방학 ~ 3학년', h: '관심 학과 기능사 1개 정해 도전 + 소꿈디 가입', p: '소꿈디는 소방공무원·공기업·대기업 취업을 준비하는 소방전문학습동아리예요. 선배들이 어떻게 준비하는지 직접 볼 수 있어요.' },
+      { when: '3학년 졸업 전', h: '소방공무원 경채 / 공기업 / 소방 전문기업 / 대학 진학 중 하나는 반드시 열어 두기', p: '졸업 전까지 소방 관련 학과 졸업 요건을 갖추면 소방공무원 경력경쟁채용에 응시할 수 있어요.' }
+    ]
+  }
+};
+
+const COMMON_PATHS = [
+  { b: '🚒 소방공무원 경채', t: '소방 관련 학과 졸업 시 경력경쟁채용 응시 가능 — <em>소방학개론·소방법규·행정법</em>이 공통 시험 과목이에요.' },
+  { b: '🏢 공기업', t: '한국전력·발전소(전기), 시설관리·안전 분야 등 자격증을 가진 기술 인재를 뽑아요.' },
+  { b: '🏗️ 민간 전문기업', t: '소방시설 설계·감리·점검·시공, 소방기구 제작, 안전관리 회사로 바로 갈 수 있어요.' },
+  { b: '🎓 대학 진학', t: '소방학과·소방안전공학과·소방방재학과, 기계·전기공학과 등으로 이어져요.' }
+];
+
+/* ---------- 질문 12개 ---------- */
+const QUESTIONS = [
+  { q: '화재 현장 상황이 뉴스에 나올 때, 나는 어느 장면에 가장 끌릴까?', d: '정답은 없어요. 끌리는 쪽을 골라 주세요.',
+    opts: [
+      { t: '드론이 하늘에서 열화상으로 불길을 찾아내는 장면', w: { drone: 3, command: 1 } },
+      { t: '119 상황실에서 여러 신고를 읽고 출동 순서를 정하는 장면', w: { command: 3, safety_consult: 1 } },
+      { t: '로봇이 무너진 건물 안으로 들어가 불을 끄고 사람을 찾는 장면', w: { robot_maint: 3, drone: 1 } },
+      { t: '사고 데이터를 분석해 “이 건물이 위험하다”고 미리 알려 주는 장면', w: { safety_consult: 3, twins: 1 } }
+    ] },
+  { q: '내가 가장 편하고 재미있는 작업 환경은?', d: '',
+    opts: [
+      { t: '도면·3D 모델을 보며 건물을 가상으로 설계하는 설계실', w: { twins: 3, electrical: 1 } },
+      { t: '전압·온도 계측기와 배터리 데이터를 들여다보는 실험실', w: { electrical: 3, robot_maint: 1 } },
+      { t: '공구 들고 로봇·설비를 분해하고 조립하는 정비실', w: { robot_maint: 3, drone: 1 } },
+      { t: '조종기를 잡고 드론을 띄우는 야외 현장', w: { drone: 3, command: 1 } }
+    ] },
+  { q: '어려운 문제를 만났을 때, 나는 이렇게 푼다.', d: '',
+    opts: [
+      { t: '정보를 한곳에 모아 우선순위를 정하고 지휘한다', w: { command: 3, safety_consult: 1 } },
+      { t: '그림을 그려 보며 구조를 한눈에 정리한다', w: { twins: 3, electrical: 1 } },
+      { t: '남에게 설명하며 같이 답을 찾는다', w: { safety_consult: 3, twins: 1 } },
+      { t: '직접 실험하고 수치로 확인한다', w: { electrical: 3, robot_maint: 1 } }
+    ] },
+  { q: 'AI와 함께 일하고 싶은 방식은?', d: '',
+    opts: [
+      { t: 'AI가 분석한 영상을 보며 내가 조종·판단한다', w: { drone: 3, command: 1 } },
+      { t: 'AI가 이상 신호를 알려 주면 내가 현장에서 확인한다', w: { electrical: 3, robot_maint: 1 } },
+      { t: 'AI가 정리한 데이터로 사람들에게 설명한다', w: { safety_consult: 3, command: 1 } },
+      { t: 'AI에게 설계 대안을 여러 개 받아 비교한다', w: { twins: 3, electrical: 1 } }
+    ] },
+  { q: '팀 프로젝트에서 나는 주로 이 역할을 맡는다.', d: '',
+    opts: [
+      { t: '장비·도구·역할을 나누고 실제로 만드는 사람', w: { robot_maint: 3, drone: 1 } },
+      { t: '도면·프레젠테이션 등 전체 그림을 그리는 사람', w: { twins: 3, electrical: 1 } },
+      { t: '일정과 우선순위를 정하고 팀을 이끄는 사람', w: { command: 3, safety_consult: 1 } },
+      { t: '발표하고 사람들에게 알리는 사람', w: { safety_consult: 3, command: 1 } }
+    ] },
+  { q: '2026년 소방 뉴스 중 가장 눈이 가는 기사는?', d: '',
+    opts: [
+      { t: '소방드론·열화상으로 산불·화재를 찾는 기술', w: { drone: 3, command: 1 } },
+      { t: 'AI 119 콜봇으로 폭주하는 신고를 정리하는 시스템', w: { command: 3, safety_consult: 1 } },
+      { t: '전기차·에너지저장장치(ESS) 배터리 화재를 미리 막는 기술', w: { electrical: 3, robot_maint: 1 } },
+      { t: '기업·학교 안전 점검을 데이터로 바꾸는 컨설팅', w: { safety_consult: 3, twins: 1 } }
+    ] },
+  { q: '실습 시간에 가장 즐거운 순간은?', d: '',
+    opts: [
+      { t: '기계를 조립해서 내 손으로 굴러가게 만들 때', w: { robot_maint: 3, drone: 1 } },
+      { t: '조사한 내용을 표·차트로 정리해 발표할 때', w: { safety_consult: 3, twins: 1 } },
+      { t: 'CAD로 도면을 예쁘게 완성할 때', w: { twins: 3, electrical: 1 } },
+      { t: '드론을 띄워 원하는 위치에 착륙시킬 때', w: { drone: 3, robot_maint: 1 } }
+    ] },
+  { q: '내가 가장 자신 있는 것은?', d: '',
+    opts: [
+      { t: '전기 회로·계측기·수치 읽기', w: { electrical: 3, robot_maint: 1 } },
+      { t: '공구 사용·용접·배관·정비', w: { robot_maint: 3, electrical: 1 } },
+      { t: '상황 판단·우선순위·지휘', w: { command: 3, safety_consult: 1 } },
+      { t: '공간 감각·도면·3D 모델링', w: { twins: 3, electrical: 1 } }
+    ] },
+  { q: '“왜?”라는 질문을 가장 많이 던지는 대상은?', d: '',
+    opts: [
+      { t: '“이 출동 순서가 최선일까?” — 더 나은 대응 순서를 생각한다', w: { command: 3, safety_consult: 1 } },
+      { t: '“이 건물, 불이 나면 사람들이 어디로 빠져나가지?”', w: { twins: 3, drone: 1 } },
+      { t: '“저 위험 구역, 사람이 못 들어가면 어떻게 볼까?”', w: { drone: 3, robot_maint: 1 } },
+      { t: '“이 사고, 왜 반복될까? 어떻게 알려 줄까?”', w: { safety_consult: 3, command: 1 } }
+    ] },
+  { q: '가장 끌리는 과목·활동은?', d: '',
+    opts: [
+      { t: '전기·회로·배터리 실습', w: { electrical: 3, twins: 1 } },
+      { t: '드론 조종·촬영·영상 분석', w: { drone: 3, command: 1 } },
+      { t: '기계·용접·로봇 제작', w: { robot_maint: 3, drone: 1 } },
+      { t: '안전 홍보·발표·캠페인 기획', w: { safety_consult: 3, command: 1 } }
+    ] },
+  { q: '10년 뒤 출근한 나의 풍경은?', d: '',
+    opts: [
+      { t: '119 상황실에서 AI 화면을 보며 출동을 지휘하고 있다', w: { command: 3, safety_consult: 1 } },
+      { t: '3D 설계 프로그램으로 소방 안전 건물을 설계하고 있다', w: { twins: 3, electrical: 1 } },
+      { t: '배터리·전력 안전 데이터를 점검하며 이상 신호를 잡고 있다', w: { electrical: 3, robot_maint: 1 } },
+      { t: '소방로봇·자동화 설비가 잘 돌아가게 정비하고 있다', w: { robot_maint: 3, electrical: 1 } }
+    ] },
+  { q: '나를 한 문장으로 소개하면?', d: '',
+    opts: [
+      { t: '하늘에서 AI의 눈으로 현장을 보는 사람', w: { drone: 3, command: 1 } },
+      { t: 'AI 로봇이 현장에서 제몫을 하게 만드는 손기술의 사람', w: { robot_maint: 3, drone: 1 } },
+      { t: '숫자로 위험을 미리 읽는 사람', w: { electrical: 3, twins: 1 } },
+      { t: '좋은 대응을 설계하고 사람들을 이끄는 사람', w: { command: 3, safety_consult: 1 } }
+    ] }
+];
+const TOTAL_Q = QUESTIONS.length; // 12
+
+/* ============================================================
+   상태
+   ============================================================ */
+const state = { ans: [], idx: 0, nick: '', dept: '', result: null, locked: false };
+
+function show(name) {
+  ['start', 'quiz', 'result'].forEach(n => $('#s-' + n).classList.toggle('hide', n !== name));
+  window.scrollTo(0, 0);
+}
+let toastT;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- 시작 화면 ---------- */
+$('#deptChips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dept]');
+  if (!b) return;
+  $('#deptChips').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  state.dept = b.dataset.dept;
+});
+$('#startBtn').addEventListener('click', () => {
+  if (!state.dept) {
+    toast('학과를 먼저 골라 주세요! 모르면 “아직 탐색 중”을 누르면 돼요.');
+    $('#deptChips').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  state.nick = ($('#nickname').value || '').trim().slice(0, 12);
+  state.ans = new Array(TOTAL_Q).fill(null);
+  state.idx = 0;
+  state.result = null;
+  renderQuiz();
+  show('quiz');
+});
+
+/* ---------- 문항 ---------- */
+function renderQuiz() {
+  const q = QUESTIONS[state.idx];
+  $('#qn').textContent = state.idx + 1;
+  $('#pbar').style.width = Math.round((state.idx / TOTAL_Q) * 100) + '%';
+  $('#qtext').textContent = q.q;
+  $('#qd').textContent = q.d || '';
+  $('#qd').classList.toggle('hide', !q.d);
+  $('#qtag').textContent = `Q${state.idx + 1} · 끌리는 쪽을 골라요`;
+  const letters = ['A', 'B', 'C', 'D'];
+  $('#opts').innerHTML = q.opts.map((o, i) =>
+    `<button type="button" data-i="${i}"${state.ans[state.idx] === i ? ' class="on"' : ''}><i>${letters[i]}</i><span>${o.t}</span></button>`
+  ).join('');
+  $('#backBtn').style.visibility = state.idx === 0 ? 'hidden' : 'visible';
+  state.locked = false;
+  window.scrollTo(0, 0);
+}
+$('#opts').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b || state.locked) return;
+  state.locked = true;
+  const i = Number(b.dataset.i);
+  state.ans[state.idx] = i;
+  $('#opts').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  setTimeout(() => {
+    if (state.idx < TOTAL_Q - 1) { state.idx++; renderQuiz(); }
+    else finishQuiz();
+  }, 230);
+});
+$('#backBtn').addEventListener('click', () => {
+  if (state.idx === 0) return;
+  state.idx--;
+  renderQuiz();
+});
+
+/* ---------- 채점 ---------- */
+function finishQuiz() {
+  if (state.ans.some(a => a === null)) {
+    state.idx = state.ans.findIndex(a => a === null);
+    renderQuiz();
+    toast('아직 답하지 않은 문항이 있어요.');
+    return;
+  }
+  const D = DEPTS[state.dept] || DEPTS['아직 탐색 중'];
+  const quiz = {}, boost = {};
+  JOB_ORDER.forEach(k => { quiz[k] = 0; boost[k] = (D.boost && D.boost[k]) || 0; });
+  QUESTIONS.forEach((q, i) => {
+    const w = q.opts[state.ans[i]].w;
+    Object.keys(w).forEach(k => { quiz[k] += w[k]; });
+  });
+  const total = {}; JOB_ORDER.forEach(k => total[k] = quiz[k] + boost[k]);
+  // 직업별 이론 최대치 (질문별 최대 + 학과 보너스)
+  const maxOf = {}; JOB_ORDER.forEach(k => {
+    let m = 0;
+    QUESTIONS.forEach(q => { m += Math.max(...q.opts.map(o => o.w[k] || 0)); });
+    maxOf[k] = m + boost[k];
+  });
+  // 정렬: 총점 내림차순 → 질문 점수 → 기본 순서
+  const ranked = JOB_ORDER.slice().sort((a, b) => total[b] - total[a] || quiz[b] - quiz[a] || JOB_ORDER.indexOf(a) - JOB_ORDER.indexOf(b));
+  const pct = k => Math.min(99, Math.max(40, Math.round(100 * total[k] / maxOf[k])));
+  state.result = { quiz, boost, total, maxOf, ranked, pct, dept: state.dept };
+  buildResult();
+  show('result');
+}
+
+/* ============================================================
+   결과 렌더링
+   ============================================================ */
+function buildResult() {
+  const r = state.result, top = JOBS[r.ranked[0]], sub = JOBS[r.ranked[1]], subKey = r.ranked[1];
+  const D = DEPTS[r.dept] || DEPTS['아직 탐색 중'];
+  const who = [state.nick ? `${state.nick}의 결과` : '인천소방고 2학년의 결과', r.dept].filter(Boolean).join(' · ');
+  $('#rImg').src = top.img; $('#rImg').alt = `${top.name} 캐릭터`;
+  $('#rRank').textContent = `1위 매칭 · ${top.emoji} AI×소방 미래 직업군`;
+  $('#rName').textContent = top.name;
+  $('#rTag').textContent = top.tag;
+  $('#rPct').textContent = r.pct(r.ranked[0]) + '%';
+  $('#rWho').textContent = who;
+  $('#rEmoji').textContent = top.emoji;
+  $('#rDesc').textContent = top.desc;
+  $('#rWhy').textContent = top.why;
+  $('#rSrc').textContent = top.src;
+
+  // 2순위
+  const pairLine = (top.pairs && top.pairs[subKey]) || `${top.short}의 강점에 ${sub.short}의 시선을 더하면 팀에서 내 역할이 또렷해져요. 두 직업군은 현장에서 자주 함께 일해요.`;
+  $('#subJob').innerHTML = `<img src="${sub.img}" alt="${sub.name} 캐릭터" width="92" height="92">
+    <div><h3><span class="pct">${r.pct(subKey)}%</span>${sub.emoji} ${sub.name}</h3>
+    <p>${pairLine}</p></div>`;
+
+  // 무기
+  $('#wName').textContent = top.weaponName;
+  $('#wText').textContent = top.weapon;
+
+  // 로드맵
+  $('#rDept').textContent = r.dept;
+  $('#certChips').innerHTML = D.certs.map((c, i) => `<span${i === 0 ? ' class="hi"' : ''}>${i === 0 ? '⭐ ' : ''}${c}</span>`).join('');
+  $('#roadList').innerHTML = D.road.map(s => `<div class="rstep"><span class="when">${s.when}</span><h3>${s.h}</h3><p>${s.p}</p></div>`).join('')
+    + `<div class="rstep" style="background:var(--soft);border-color:#F7D9BE"><span class="when" style="background:var(--red)">학과 한 줄 팁</span><p style="color:var(--ink);font-weight:600;margin-top:2px">${D.note}</p></div>`;
+  $('#pathList').innerHTML = COMMON_PATHS.map(p => `<li><b>${p.b}</b>${p.t}</li>`).join('');
+  $('#rProject').textContent = top.project;
+
+  // 프롬프트
+  $('#cheatText').textContent = top.prompt;
+
+  // 도감
+  $('#galleryList').innerHTML = JOB_ORDER.map(k => {
+    const J = JOBS[k], isMe = k === r.ranked[0], isSub = k === r.ranked[1];
+    return `<div class="gitem${isMe ? ' me' : ''}">
+      <img data-src="${J.img}" alt="${J.name} 캐릭터" width="88" height="88">
+      <div class="gi"><span class="gl">${isMe ? '🥇 1위 · 내 직업군' : isSub ? '🥈 2위 · 서브 추천' : J.emoji + ' AI×소방 직업군'}</span>
+        <h3>${J.name}</h3>
+        <p><b>${J.tag}</b><br>${J.short} · ${J.weaponName}</p></div></div>`;
+  }).join('');
+
+  document.title = `${r.ranked[0] ? top.name : ''} — AI 시대 나의 소방·미래 직업군 (인천소방고 2학년)`;
+}
+
+/* ============================================================
+   결과 텍스트
+   ============================================================ */
+function resultText() {
+  const r = state.result, top = JOBS[r.ranked[0]], sub = JOBS[r.ranked[1]], subKey = r.ranked[1];
+  const D = DEPTS[r.dept] || DEPTS['아직 탐색 중'];
+  return [
+    '🚒 AI 시대 나의 소방·미래 직업군 리포트 — HI lab × 인천소방고 2학년',
+    '',
+    `◆ 이름: ${state.nick || '인천소방고 2학년'} / ${r.dept}`,
+    `◆ 1위 매칭: ${top.emoji} ${top.name} (매칭 ${r.pct(r.ranked[0])}%) — ${top.tag}`,
+    `   · ${top.desc}`,
+    `   · 왜 지금 뜨는 직업인가? ${top.why}`,
+    `◆ 2순위 추천: ${sub.emoji} ${sub.name} (매칭 ${r.pct(subKey)}%) — ${sub.tag}`,
+    `◆ AI가 대신 못하는 나의 진짜 무기: ${top.weaponName} — ${top.weapon}`,
+    '',
+    `■ 인천소방고 2학년 맞춤 로드맵 (${r.dept})`,
+    `   · 관련 자격증: ${D.certs.join(' / ')}`,
+    ...D.road.map(s => `   · [${s.when}] ${s.h} — ${s.p}`),
+    `   · 소꿈디·프로젝트 아이디어: ${top.project}`,
+    '   · 졸업 후 진출 경로: 소방공무원 경채 / 공기업 / 민간 소방 전문기업 / 대학 진학',
+    '',
+    `■ 진로 질문 프롬프트 1줄: ${top.prompt}`,
+    '',
+    '—',
+    'HI lab · 강서연 · AI산업과 미래직업 특강 (인천소방고 2학년)',
+    '결과는 서버에 저장되지 않아요. 캡처·복사해서 보관하세요!'
+  ].join('\n');
+}
+
+/* ============================================================
+   복사 / 토스트
+   ============================================================ */
+async function copyText(text) {
+  let ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  return ok;
+}
+$('#copyBtn').addEventListener('click', async () => {
+  if (!state.result) return;
+  const ok = await copyText(resultText());
+  toast(ok ? '복사했어요! 메모장·카톡에 붙여넣어 보관하세요.' : '복사에 실패했어요. 결과 화면을 길게 눌러 복사해 주세요.');
+});
+$('#cheatCopyBtn').addEventListener('click', async () => {
+  const ok = await copyText($('#cheatText').textContent);
+  toast(ok ? '프롬프트를 복사했어요! 바로 붙여넣어 보세요.' : '복사에 실패했어요. 프롬프트를 길게 눌러 복사해 주세요.');
+});
+
+/* ============================================================
+   결과 이미지 저장 (순수 Canvas)
+   ============================================================ */
+function loadImg(src) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function wrapLines(ctx, text, maxW) {
+  const words = text.split(/(\s+)/);
+  const lines = []; let cur = '';
+  for (const w of words) {
+    if (ctx.measureText(cur + w).width > maxW && cur.trim()) { lines.push(cur.trim()); cur = w.trimStart(); }
+    else cur += w;
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines;
+}
+function drawWrapped(ctx, text, x, y, maxW, lh, maxLines) {
+  const lines = wrapLines(ctx, text, maxW);
+  const use = maxLines ? lines.slice(0, maxLines) : lines;
+  if (maxLines && lines.length > maxLines) use[use.length - 1] = use[use.length - 1].slice(0, -1) + '…';
+  use.forEach((ln, i) => ctx.fillText(ln, x, y + i * lh));
+  return y + use.length * lh;
+}
+function fitFont(ctx, text, maxW, size, weight, family) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 14) { s -= 2; ctx.font = `${weight} ${s}px ${family}`; }
+  return s;
+}
+async function renderResultCard() {
+  const r = state.result, top = JOBS[r.ranked[0]], subKey = r.ranked[1], sub = JOBS[subKey];
+  const D = DEPTS[r.dept] || DEPTS['아직 탐색 중'];
+  const FONT = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  const W = 1080;
+  // --- 먼저 레이아웃 측정 (로드맵 높이 가변) ---
+  const meas = document.createElement('canvas').getContext('2d');
+  meas.font = `700 24px ${FONT}`;
+  const stepLines = D.road.map(s => wrapLines(meas, s.h, 900).slice(0, 2));
+  meas.font = `600 23px ${FONT}`;
+  const certLines = wrapLines(meas, '⭐ 자격증: ' + D.certs.join(' / '), 900).slice(0, 2);
+  meas.font = `600 22px ${FONT}`;
+  const projLines = wrapLines(meas, '🎯 프로젝트: ' + top.project, 900).slice(0, 2);
+  let stepsH = 0;
+  stepLines.forEach(ls => { stepsH += 30 + ls.length * 30 + 16; });
+  const roadTop = 1020;
+  const roadH = 92 + certLines.length * 31 + 22 + stepsH + 14 + projLines.length * 29 + 30;
+  const promptTop = roadTop + roadH + 20;
+  const H = promptTop + 190 + 80;
+
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#F4F6FB'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, W, 400);
+  g.addColorStop(0, '#0F1E3A'); g.addColorStop(1, '#1D3766');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
+  ctx.fillStyle = '#FFD28A'; ctx.font = `800 32px ${FONT}`;
+  ctx.fillText('HI lab × 인천소방고 2학년 · AI 시대 미래 직업군', 56, 66);
+  ctx.fillStyle = '#fff';
+  fitFont(ctx, top.name, 968, 58, 900, FONT);
+  ctx.fillText(top.name, 56, 148);
+  ctx.fillStyle = '#FFE0A8'; ctx.font = `700 34px ${FONT}`;
+  fitFont(ctx, top.tag, 968, 34, 700, FONT);
+  ctx.fillText(top.tag, 56, 206);
+  ctx.fillStyle = '#C8D5EA'; ctx.font = `600 30px ${FONT}`;
+  ctx.fillText([state.nick || '인천소방고 2학년', r.dept, '1위 매칭 ' + r.pct(r.ranked[0]) + '%'].join(' · '), 56, 262);
+
+  // character
+  const im = await loadImg(top.img);
+  rr(ctx, 56, 322, 380, 380, 34); ctx.fillStyle = '#fff'; ctx.fill();
+  if (im) { ctx.save(); rr(ctx, 66, 332, 360, 360, 26); ctx.clip(); ctx.drawImage(im, 66, 332, 360, 360); ctx.restore(); }
+
+  // why box
+  rr(ctx, 454, 322, 570, 450, 30); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = '#B92C20'; ctx.font = `800 25px ${FONT}`;
+  ctx.fillText('🔥 왜 지금 뜨는 직업인가? (2026 현장)', 484, 368);
+  ctx.fillStyle = '#16223A'; ctx.font = `600 23px ${FONT}`;
+  drawWrapped(ctx, top.why, 484, 406, 510, 31, 8);
+  ctx.fillStyle = '#0F1E3A';
+  fitFont(ctx, '🥈 2위 추천: ' + sub.name, 510, 25, 800, FONT);
+  ctx.fillText('🥈 2위 추천: ' + sub.name, 484, 700);
+  ctx.fillStyle = '#5A667A';
+  fitFont(ctx, sub.tag, 510, 22, 600, FONT);
+  ctx.fillText(sub.tag, 484, 736);
+
+  // weapon
+  let by = 800;
+  rr(ctx, 56, by, 968, 190, 28); ctx.fillStyle = '#0F1E3A'; ctx.fill();
+  ctx.fillStyle = '#FFD28A'; ctx.font = `800 25px ${FONT}`;
+  ctx.fillText('AI가 대신 못하는 나의 진짜 무기', 88, by + 44);
+  ctx.fillStyle = '#FFE0A8';
+  fitFont(ctx, top.weaponName, 900, 36, 900, FONT);
+  ctx.fillText(top.weaponName, 88, by + 92);
+  ctx.fillStyle = '#E8EEF8'; ctx.font = `600 23px ${FONT}`;
+  drawWrapped(ctx, top.weapon, 88, by + 130, 900, 30, 2);
+
+  // roadmap (dynamic)
+  rr(ctx, 56, roadTop, 968, roadH, 28); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = '#16223A';
+  fitFont(ctx, `🗺️ 2학년 맞춤 로드맵 · ${r.dept}`, 900, 30, 800, FONT);
+  ctx.fillText(`🗺️ 2학년 맞춤 로드맵 · ${r.dept}`, 88, roadTop + 48);
+  let ry = roadTop + 92;
+  ctx.fillStyle = '#0F1E3A'; ctx.font = `700 23px ${FONT}`;
+  certLines.forEach((ln, i) => ctx.fillText(ln, 88, ry + i * 31));
+  ry += certLines.length * 31 + 22;
+  D.road.forEach((s, idx) => {
+    ctx.fillStyle = '#B92C20'; ctx.font = `800 23px ${FONT}`;
+    ctx.fillText('[' + s.when + ']', 88, ry);
+    ctx.fillStyle = '#16223A'; ctx.font = `700 24px ${FONT}`;
+    stepLines[idx].forEach((ln, i) => ctx.fillText(ln, 88, ry + 30 + i * 30));
+    ry += 30 + stepLines[idx].length * 30 + 16;
+  });
+  ctx.fillStyle = '#5A667A'; ctx.font = `600 22px ${FONT}`;
+  projLines.forEach((ln, i) => ctx.fillText(ln, 88, ry + 6 + i * 29));
+
+  // prompt
+  rr(ctx, 56, promptTop, 968, 170, 26); ctx.fillStyle = '#FFF4E8'; ctx.fill();
+  ctx.fillStyle = '#B92C20'; ctx.font = `800 25px ${FONT}`;
+  ctx.fillText('💬 진로 질문 프롬프트 1줄 (ChatGPT·제미나이)', 88, promptTop + 42);
+  ctx.fillStyle = '#16223A'; ctx.font = `600 23px ${FONT}`;
+  drawWrapped(ctx, top.prompt, 88, promptTop + 80, 900, 31, 3);
+
+  ctx.fillStyle = '#5A667A'; ctx.font = `600 24px ${FONT}`; ctx.textAlign = 'center';
+  ctx.fillText('HI lab · 강서연 · AI산업과 미래직업 특강  |  서버에 개인정보가 저장되지 않아요', 540, H - 36);
+  ctx.textAlign = 'left';
+  return cv;
+}
+$('#saveBtn').addEventListener('click', async () => {
+  if (!state.result) return;
+  try {
+    const cv = await renderResultCard();
+    const name = `AI소방직업군_${JOBS[state.result.ranked[0]].short.replace(/\s/g, '')}.png`;
+    const finish = url => {
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('결과 이미지를 저장했어요! 사진첩·카톡으로 보관하세요.');
+    };
+    if (cv.toBlob) cv.toBlob(b => finish(URL.createObjectURL(b)), 'image/png');
+    else finish(cv.toDataURL('image/png'));
+  } catch (e) {
+    toast('이미지 저장이 안 되면 화면을 캡처해서 보관해 주세요.');
+  }
+});
+
+/* ---------- 도감 모달 ---------- */
+let galOpen = false;
+function openGallery() {
+  galOpen = true;
+  $('#gallery').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+  $('#galleryList').querySelectorAll('img[data-src]').forEach(im => {
+    if (!im.getAttribute('src')) im.src = im.dataset.src;
+  });
+}
+function closeGallery() {
+  galOpen = false;
+  $('#gallery').classList.add('hide');
+  document.body.style.overflow = '';
+}
+$('#galleryBtn').addEventListener('click', openGallery);
+$('#galleryClose').addEventListener('click', closeGallery);
+$('#gallery').addEventListener('click', e => { if (e.target === $('#gallery')) closeGallery(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && galOpen) closeGallery(); });
+
+/* ---------- 다시 검사하기 ---------- */
+$('#againBtn').addEventListener('click', e => {
+  e.preventDefault();
+  state.ans = new Array(TOTAL_Q).fill(null);
+  state.idx = 0; state.result = null;
+  document.title = 'HI lab · AI 시대 나의 소방·미래 직업군 찾기 (인천소방고 2학년)';
+  closeGallery();
+  show('start');
+});
+</script>
+</body>
+</html>
