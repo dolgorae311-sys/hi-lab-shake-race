@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2E6F62">
+<meta name="color-scheme" content="light">
+<title>강사용 대시보드 · 돌봄소통 통합 기질검사 (HI lab)</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --cream:#FAF8F3; --card:#FFFFFF; --sage:#2E6F62; --sage-d:#245A50; --sage-l:#EAF1EE;
+  --terra:#D97757; --terra-d:#C4623F; --terra-l:#FBEDE6;
+  --ink:#1F2E2B; --sub:#5C6C66; --line:#E7DFD2; --sand:#F2ECE1;
+  --gold:#C79A28; --blue:#3C6D8C; --shadow:0 10px 26px -18px rgba(31,46,43,.4);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:11px}
+button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+input,select{font:inherit;color:inherit}
+.hide{display:none!important}
+
+/* ---------- 잠금 ---------- */
+#lock{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#16302B,#2E6F62 70%,#3C8574);padding:20px;z-index:100}
+#lock .box{background:#fff;border-radius:22px;padding:26px 24px;max-width:380px;width:100%;box-shadow:0 40px 80px -30px #000a;text-align:center}
+#lock .ico{width:58px;height:58px;border-radius:18px;background:var(--sage-l);display:grid;place-items:center;margin:0 auto 12px;font-size:28px}
+#lock h1{font-size:20px;font-weight:900}
+#lock p{font-size:14px;color:var(--sub);margin-top:6px;line-height:1.55}
+#lock input{width:100%;margin-top:16px;border:2px solid var(--line);border-radius:13px;padding:14px;font-size:26px;text-align:center;letter-spacing:.4em;font-weight:800}
+#lock input:focus{outline:0;border-color:var(--sage)}
+#lock .go{width:100%;margin-top:10px;min-height:52px;background:var(--sage);color:#fff;font-size:17px;font-weight:800}
+#lock .err{color:#A4482D;font-size:13.5px;font-weight:700;margin-top:9px;min-height:18px}
+#lock .tiny{font-size:11.5px;color:#8D958F;margin-top:14px;line-height:1.5}
+#lock.shake .box{animation:sh .4s}
+@keyframes sh{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-6px)}}
+
+/* ---------- 헤더 ---------- */
+header{position:sticky;top:0;z-index:30;background:rgba(250,248,243,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1280px;margin:0 auto;padding:9px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hbar .ttl{font-size:15px;font-weight:900;letter-spacing:-.01em}
+.hbar .ttl small{display:block;font-size:11.5px;font-weight:600;color:var(--sub);letter-spacing:0}
+.sesspill{display:flex;align-items:center;gap:7px;background:var(--sage-l);border:1px solid #D5E4DF;border-radius:99px;padding:5px 11px}
+.sesspill .lb{font-size:11.5px;font-weight:800;color:var(--sage)}
+.sesspill input{width:104px;border:0;background:transparent;font-size:15px;font-weight:900;letter-spacing:.02em;padding:1px 2px}
+.sesspill input:focus{outline:0}
+.live{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.live i{width:8px;height:8px;border-radius:50%;background:#B9C2BC}
+.live.ok i{background:#2E9E6B;box-shadow:0 0 0 3px #2E9E6B24}
+.live.warn i{background:#D9A441}
+.hbar .sp{flex:1}
+.btn{min-height:40px;padding:0 13px;border:1.5px solid var(--line);background:var(--card);font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.sage{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.terra{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.sm{min-height:36px;padding:0 11px;font-size:12.8px}
+.btn:active{transform:translateY(1px)}
+
+main{max-width:1280px;margin:0 auto;padding:16px 18px 70px}
+.sect{margin-top:20px}
+.sect>h2{font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.sect>h2 .n{width:24px;height:24px;border-radius:8px;background:var(--sage);color:#fff;display:grid;place-items:center;font-size:12.5px}
+.sect>h2 small{font-size:12.5px;font-weight:600;color:var(--sub);margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1080px){.grid3{grid-template-columns:1fr}}
+.card h3{font-size:14.5px;font-weight:900;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card h3 small{font-size:11.5px;color:var(--sub);font-weight:600;margin-left:auto}
+.statrow{display:flex;gap:14px;align-items:flex-end;margin-bottom:4px}
+.statrow b{font-size:30px;font-weight:900;line-height:1;color:var(--sage)}
+.statrow span{font-size:12.5px;color:var(--sub);font-weight:600}
+
+/* bars */
+.brow{display:grid;grid-template-columns:6.4em minmax(0,1fr) 2.6em;gap:7px;align-items:center;margin:6px 0;font-size:12.5px;font-weight:700}
+.brow .tr{height:10px;background:var(--sand);border-radius:99px;overflow:hidden}
+.brow .tr i{display:block;height:100%;border-radius:99px;background:var(--c,var(--sage))}
+.brow .vv{text-align:right;font-size:12px;color:var(--sub)}
+.brow .nm small{display:block;font-size:10.5px;color:var(--sub);font-weight:500}
+.axis{display:grid;grid-template-columns:5.4em minmax(0,1fr) 5.4em;gap:6px;align-items:center;margin:7px 0;font-size:11.5px;font-weight:700}
+.axis>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axis>span:last-child{text-align:right}
+.axis .tr{display:flex;height:11px;border-radius:99px;background:var(--sand);overflow:hidden;gap:2px}
+.axis .tr i{display:block;height:100%}
+.axis .tr i:first-child{border-radius:99px 0 0 99px}
+.axis .tr i:last-child{border-radius:0 99px 99px 0}
+.axis .vv{text-align:center;font-size:11.5px;color:var(--sub)}
+.insights{display:grid;gap:8px;margin-top:2px}
+.insights li{position:relative;padding-left:20px;font-size:14px;line-height:1.6}
+.insights li::before{content:"💡";position:absolute;left:0;top:0;font-size:12px}
+.chipbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--sand);border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:800;color:var(--sub)}
+.chip.warn{background:var(--terra-l);color:#A4553A}
+.chip.sage{background:var(--sage-l);color:var(--sage)}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:11px;align-items:center}
+.filters input,.filters select{min-height:38px;border:1.5px solid var(--line);border-radius:11px;padding:0 10px;font-size:13.5px;background:#fff;font-weight:600}
+.filters input{min-width:150px}
+.filters .sp{flex:1}
+.filters .cnt{font-size:13px;color:var(--sub);font-weight:700}
+
+/* 개인 카드 */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.cards{grid-template-columns:1fr}}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+.pcard .top{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.pcard .who{font-size:16.5px;font-weight:900}
+.pcard .who em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--sage);background:var(--sage-l);border-radius:99px;padding:2px 7px;margin-left:5px;vertical-align:2px}
+.pcard .badges{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.pcard .codes{display:flex;gap:5px;flex-wrap:wrap}
+.pcard .codes span{background:#F7F4EC;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;color:#4B5B55}
+.pcard .codes span.t{background:var(--sage);border-color:var(--sage);color:#fff}
+.block{border-top:1px dashed var(--line);padding-top:9px}
+.block h4{font-size:13px;font-weight:900;color:var(--sage);margin-bottom:5px;letter-spacing:-.01em}
+.block p{font-size:14px;line-height:1.62}
+.block p+p{margin-top:5px}
+.coach{display:grid;gap:7px}
+.coach li{font-size:13.8px;line-height:1.6;padding-left:2px}
+.coach li b{display:inline-block;font-size:11.5px;font-weight:900;color:#fff;background:var(--sage);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.coach li.q b{background:var(--terra)}
+.line{background:var(--sage-l);border-radius:10px;padding:8px 10px;font-size:13.8px;font-weight:700;line-height:1.55;color:#20463F}
+.promise{background:var(--terra-l);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;color:#8C4A31}
+.empty{background:#FFFDF8;border:1px dashed #E3D6C2;border-radius:14px;padding:22px;text-align:center;color:var(--sub);font-size:14px;line-height:1.6}
+
+/* 조 편성 */
+.teamctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:11px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.seg button{padding:8px 12px;font-size:13px;font-weight:800;color:var(--sub)}
+.seg button.on{background:var(--sage);color:#fff}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--shadow)}
+.team h4{font-size:14px;font-weight:900;color:var(--sage);margin-bottom:7px;display:flex;justify-content:space-between}
+.team h4 span{font-size:11.5px;color:var(--sub);font-weight:700}
+.team li{display:flex;align-items:center;gap:6px;font-size:13.5px;padding:4px 0;border-top:1px dashed var(--line)}
+.team li:first-of-type{border-top:0}
+.team li b{font-weight:800}
+.team li em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--c,#2E6F62);border-radius:6px;padding:1px 5px;margin-left:auto}
+
+/* 관리 */
+.admin-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.act{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;text-align:left;min-height:74px;box-shadow:var(--shadow)}
+.act b{font-size:14.5px;font-weight:900}
+.act small{font-size:12px;color:var(--sub);line-height:1.5}
+.notice{background:var(--sage-l);border:1px solid #D5E4DF;border-radius:13px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:12px}
+.notice b{color:var(--sage)}
+.tinyfoot{font-size:11.5px;color:#8D958F;margin-top:14px;line-height:1.6}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(20,30,27,.55);display:none;place-items:center;z-index:90;padding:18px}
+.modal.show{display:grid}
+.modal .mcard{background:#fff;border-radius:20px;padding:20px;max-width:440px;width:100%;box-shadow:0 30px 60px #0005}
+.modal h3{font-size:18px;font-weight:900;margin-bottom:6px}
+.modal p{font-size:14px;color:var(--sub);line-height:1.6}
+.modal .mact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal .mact button{flex:1;min-height:46px;font-size:14.5px;font-weight:800;border-radius:11px;min-width:110px}
+.modal .cancel{background:var(--sand)}
+.modal .ok{background:var(--terra);color:#fff}
+#qrModal .mcard{max-width:420px;text-align:center}
+#qrBox{display:grid;place-items:center;margin:12px auto;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;width:fit-content}
+#qrBox canvas{display:block;image-rendering:pixelated}
+.qrurl{font-size:11.5px;color:var(--sub);word-break:break-all;background:var(--sand);border-radius:9px;padding:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:#1F3B34;color:#fff;padding:11px 17px;border-radius:99px;
+  font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:95;max-width:calc(100vw - 30px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= 잠금 ================= -->
+<div id="lock">
+  <div class="box">
+    <div class="ico">🔒</div>
+    <h1>강사용 대시보드</h1>
+    <p>현장 진행자만 여는 화면입니다.<br>참가자에게는 이 주소를 알려 주지 마세요.</p>
+    <form id="lockForm">
+      <input id="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4자리 비밀번호" placeholder="••••">
+      <div class="err" id="lockErr"></div>
+      <button class="go" type="submit">열기</button>
+    </form>
+    <p class="tiny">정적 페이지 + 현장 편의용 가벼운 잠금입니다(비밀번호는 화면에 표시되지 않아요).<br>별명·번호만 수집하고 실명·연락처는 받지 않습니다.</p>
+  </div>
+</div>
+
+<!-- ================= 본문 ================= -->
+<div id="app" class="hide">
+<header>
+  <div class="hbar">
+    <div class="ttl">돌봄소통 통합 기질검사 <small>강사용 대시보드 · HI lab · 강서연</small></div>
+    <div class="sesspill">
+      <span class="lb">세션</span>
+      <input id="sessionCode" aria-label="세션 코드" spellcheck="false">
+      <button class="btn sm" id="applySession" title="이 코드로 적용">적용</button>
+    </div>
+    <div class="live" id="live"><i></i><span>연결 안 됨</span></div>
+    <div class="sp"></div>
+    <button class="btn sage" id="qrBtn">📱 참가자 QR</button>
+    <button class="btn" id="newSession">🔄 새 세션</button>
+    <button class="btn" id="refreshBtn">↻ 새로고침</button>
+  </div>
+</header>
+
+<main>
+  <!-- ① 분포 -->
+  <section class="sect">
+    <h2><span class="n">1</span>우리 팀 종합 분포 & 사각지대 <small id="statMeta">응답 0명</small></h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>TCI 기질 · 성격 평균 <small>0~100</small></h3>
+        <div id="tciAvg"></div>
+      </div>
+      <div class="card">
+        <h3>MBTI 6축 분포 <small>응답자 선택 비율</small></h3>
+        <div id="mbtiDist"></div>
+      </div>
+      <div class="card">
+        <h3>DiSC 주 유형 분포 <small>1인 1주유형</small></h3>
+        <div id="discDist"></div>
+        <div class="chipbar" id="badgeDist"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>💡 우리 팀 소통 사각지대 인사이트 <small>자동 문장</small></h3>
+      <ul class="insights" id="insights"></ul>
+    </div>
+  </section>
+
+  <!-- ② 개인 코칭 -->
+  <section class="sect">
+    <h2><span class="n">2</span>개인별 '3종 종합' 직설 코칭 <small id="cardCount"></small></h2>
+    <div class="filters">
+      <input id="fSearch" placeholder="별명 검색" aria-label="별명 검색">
+      <select id="fGroup" aria-label="조 필터"><option value="">전체 조</option></select>
+      <select id="fTci" aria-label="TCI 필터"><option value="">TCI 전체</option></select>
+      <select id="fDisc" aria-label="DiSC 필터"><option value="">DiSC 전체</option></select>
+      <select id="fBadge" aria-label="케어 배지 필터"><option value="">배지 전체</option></select>
+      <span class="sp"></span>
+      <span class="cnt" id="filterCount"></span>
+      <button class="btn sm" id="clearFilter">필터 초기화</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="empty hide" id="cardsEmpty">아직 도착한 결과가 없어요.<br>참가자 화면에서 <b>④ 소통 설명서 → 강사님께 결과 제출하기</b>를 누르면 여기에 실시간으로 쌓입니다.<br><br>수업 전에 화면을 미리 보려면 아래 <b>🧪 샘플 6명 넣기</b>를 눌러 보세요.</div>
+  </section>
+
+  <!-- ③ 조 편성 -->
+  <section class="sect">
+    <h2><span class="n">3</span>자동 조 편성 <small>유형 분포 기준</small></h2>
+    <div class="teamctl">
+      <span style="font-size:13px;font-weight:800;color:#5C6C66">조 수</span>
+      <select id="teamCount" class="filters" style="min-height:38px;border:1.5px solid var(--line);border-radius:11px;padding:0 8px;font-weight:700">
+        <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+      </select>
+      <div class="seg" id="teamMode">
+        <button data-mode="balance" class="on">⚖️ 균형형(유형 섞기)</button>
+        <button data-mode="similar">🤝 유사형(비슷한 유형끼리)</button>
+      </div>
+      <button class="btn sage sm" id="teamBtn">조 편성하기</button>
+      <span class="cnt" id="teamMeta"></span>
+    </div>
+    <div class="teams" id="teamsOut"></div>
+    <p class="empty hide" id="teamsEmpty">응답이 2명 이상 모이면 조 편성을 만들 수 있어요.</p>
+  </section>
+
+  <!-- ④ 관리 -->
+  <section class="sect">
+    <h2><span class="n">4</span>관리</h2>
+    <div class="admin-actions">
+      <button class="act" id="csvBtn"><b>📊 CSV(엑셀) 다운로드</b><small>별명·조·3종 점수·유형·케어배지·코칭 핵심 (UTF-8 BOM, 한글 안 깨짐)</small></button>
+      <button class="act" id="demoBtn"><b>🧪 샘플 6명 넣기</b><small>수업 전 화면 점검용. 실제 제출과 구분(샘플 표시)됩니다.</small></button>
+      <button class="act" id="demoDelBtn"><b>🧹 샘플만 지우기</b><small>샘플 6명만 골라 삭제합니다.</small></button>
+      <button class="act" id="delAllBtn"><b>🗑️ 이 세션 응답 전체 삭제</b><small>현재 세션의 모든 응답을 지웁니다. 되돌릴 수 없어요.</small></button>
+    </div>
+    <div class="notice">
+      <b>개인정보</b> — 이 대시보드는 <b>별명(또는 번호)·조·요약 점수</b>만 받습니다. 실명·연락처·주민번호는 수집하지 않으며, 참가자 화면에서도 입력 금지를 안내합니다.
+      데이터는 Firebase Realtime Database의 <code>care_sessions/{세션코드}/responses</code>에만 저장되고, <b>테스트 모드 보안 규칙은 2027-01-13까지</b> 열려 있습니다(이후 사용 시 규칙 갱신 필요).
+      이 잠금은 <b>현장 편의용</b>이며, 주소를 아는 사람은 누구나 페이지를 열 수 있으니 링크를 공개하지 마세요.
+    </div>
+    <p class="tinyfoot">참가자용 주소: <span id="participantUrlText"></span></p>
+  </section>
+</main>
+</div>
+
+<!-- QR 모달 -->
+<div class="modal" id="qrModal">
+  <div class="mcard">
+    <h3>📱 참가자 접속 QR</h3>
+    <p>참가자가 카메라로 찍으면 <b>이 세션</b>에 자동으로 연결됩니다.</p>
+    <div id="qrBox"></div>
+    <div class="qrurl" id="qrUrl"></div>
+    <div class="mact">
+      <button class="cancel" id="qrClose">닫기</button>
+      <button class="ok" id="qrCopy">주소 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 모달 -->
+<div class="modal" id="confirmModal">
+  <div class="mcard">
+    <h3 id="cTitle">확인</h3>
+    <p id="cText"></p>
+    <div class="mact">
+      <button class="cancel" id="cCancel">취소</button>
+      <button class="ok" id="cOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data-tci.js"></script>
+<script src="data-mbti.js"></script>
+<script src="data-disc.js"></script>
+<script src="texts.js"></script>
+<script src="engine.js"></script>
+<script src="qrcode.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

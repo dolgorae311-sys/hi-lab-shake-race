@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2E6F62">
+<meta name="color-scheme" content="light">
+<title>나를 알고, 상대를 이해하는 기질·소통 검사 (TCI · MBTI64 · DiSC)</title>
+<meta name="description" content="동료와 어르신 모두에게 통하는 나의 소통 설명서. TCI 기질·성격 28문항, MBTI 64형 18문항, DiSC 12문항을 한 번에. 가입 없이 약 7~10분, 결과는 내 폰에 저장됩니다.">
+<style>
+:root{
+  --cream:#FAF8F3; --card:#FFFFFF; --sage:#2E6F62; --sage-d:#245A50; --sage-l:#EAF1EE;
+  --terra:#D97757; --terra-d:#C4623F; --terra-l:#FBEDE6;
+  --ink:#1F2E2B; --sub:#5C6C66; --line:#E7DFD2; --sand:#F2ECE1;
+  --gold:#C79A28; --blue:#3C6D8C; --shadow:0 10px 30px -18px rgba(31,46,43,.35);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font:17px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;border-radius:14px}
+button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- 상단 ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(250,248,243,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:760px;margin:0 auto;padding:8px 14px 6px}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--sage);letter-spacing:.01em}
+.brand span{font-weight:500;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--card);font-size:12.8px;font-weight:700;color:var(--sub);min-height:42px;white-space:nowrap;letter-spacing:-.02em}
+.tab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.tab .tick{display:none;font-size:9.5px;font-weight:900;background:#fff;color:var(--sage);border-radius:99px;width:14px;height:14px;line-height:14px;text-align:center;flex:none}
+.tab.done .tick{display:inline-block}
+.tab.on .tick{background:#fff;color:var(--sage)}
+
+main{max-width:760px;margin:0 auto;padding:0 16px calc(56px + env(safe-area-inset-bottom))}
+
+/* ---------- 시작 화면 ---------- */
+.hero{position:relative;overflow:hidden;margin:0 -16px;padding:30px 22px 26px;color:#fff;
+  background:linear-gradient(155deg,var(--sage-d) 0%,var(--sage) 58%,#3C8574 100%);border-radius:0 0 26px 26px}
+.hero::before{content:"";position:absolute;right:-56px;top:-62px;width:196px;height:196px;border-radius:50%;background:#F2C79E;opacity:.2}
+.hero::after{content:"";position:absolute;right:86px;top:96px;width:44px;height:44px;border-radius:50%;background:#FBE6D2;opacity:.25}
+.hero>*{position:relative}
+.hero .kicker{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;
+  font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px}
+.hero h1{font-size:clamp(27px,7.4vw,36px);line-height:1.25;font-weight:900;letter-spacing:-.02em;margin:14px 0 8px}
+.hero h1 em{font-style:normal;color:#F7D9B6}
+.hero p{color:#DCEAE4;font-size:15.5px;font-weight:500}
+.hero .facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.hero .facts span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:99px;
+  padding:6px 11px;font-size:13px;font-weight:600;color:#fff}
+.cta{display:block;width:100%;margin-top:20px;background:var(--terra);color:#fff;font-size:19px;font-weight:800;min-height:58px;
+  box-shadow:0 12px 26px -14px rgba(217,119,87,.9)}
+.cta:active{transform:translateY(1px)}
+.ghost{display:block;width:100%;margin-top:10px;min-height:52px;border:1.5px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:16px;font-weight:700}
+.sect{margin-top:22px}
+.sect>h2{font-size:19px;font-weight:800;margin-bottom:10px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.sect>h2 small{font-size:13px;font-weight:600;color:var(--sub);margin-left:auto}
+.about{display:grid;gap:9px}
+.about li{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px;font-size:15px;color:var(--sub);line-height:1.55}
+.about li b{display:block;color:var(--ink);font-size:16.5px;margin-bottom:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 16px;box-shadow:var(--shadow)}
+.startcards{display:grid;gap:10px}
+.scard{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:13px 15px;min-height:76px}
+.scard .num{flex:none;width:38px;height:38px;border-radius:12px;background:var(--sage-l);color:var(--sage);display:grid;place-items:center;font-weight:900;font-size:16px}
+.scard .tx{flex:1;min-width:0}
+.scard .tx b{display:block;font-size:16.5px}
+.scard .tx small{color:var(--sub);font-size:13px}
+.scard .st{flex:none;font-size:12.5px;font-weight:800;color:var(--sub);background:var(--sand);border-radius:99px;padding:3px 9px}
+.scard.done .st{background:var(--sage-l);color:var(--sage)}
+.note{background:var(--sage-l);border:1px solid #D8E5E0;border-radius:14px;padding:13px 15px;font-size:14.5px;line-height:1.6;color:var(--ink);margin-top:14px}
+.note b{color:var(--sage)}
+.warn{background:var(--terra-l);border:1px solid #F3D9CB;border-radius:14px;padding:13px 15px;font-size:14.5px;line-height:1.6;margin-top:14px}
+.warn b{color:var(--terra-d)}
+.foot{text-align:center;font-size:12.5px;color:var(--sub);margin-top:22px;line-height:1.6}
+
+/* ---------- 고지 배지 ---------- */
+.rights{display:flex;gap:9px;align-items:flex-start;background:#FFFDF8;border:1px dashed #E3D6C2;border-radius:14px;
+  padding:11px 13px;font-size:12.8px;line-height:1.55;color:#6B6459;margin:14px 0}
+.rights b{color:#8A6B47;flex:none;white-space:nowrap}
+
+/* ---------- 퀴즈 ---------- */
+.qwrap{padding-top:4px}
+.qmeta{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--sub)}
+.qmeta .pill{background:var(--sage);color:#fff;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:99px}
+.qmeta .cnt{margin-left:auto}
+.qmeta .cnt b{color:var(--terra-d);font-size:16px}
+.bar{height:9px;background:var(--sand);border-radius:99px;overflow:hidden;margin:9px 0 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--terra),#E4A183);border-radius:99px;transition:width .25s}
+.qtext{font-size:clamp(20px,5.2vw,24px);font-weight:800;line-height:1.42;letter-spacing:-.01em;margin:18px 0 4px}
+.qsub{font-size:14px;color:var(--sub);margin-bottom:4px}
+.opts{display:grid;gap:9px;margin-top:14px}
+.opts button, .dopts button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);
+  border:2px solid var(--line);border-radius:15px;padding:12px 14px;min-height:54px;font-size:16.5px;font-weight:600;line-height:1.45}
+.opts button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage-l);color:var(--sage);
+  display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px}
+.opts button:active,.dopts button:active{border-color:var(--terra);background:var(--terra-l)}
+.opts button.on,.dopts button.on{border-color:var(--terra);background:var(--terra-l)}
+.opts button.on i{background:var(--terra);color:#fff}
+.opts .scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);padding:0 4px;margin-top:2px}
+.backbtn{width:100%;margin-top:16px;min-height:50px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font-size:15.5px;font-weight:600}
+.dopts{display:grid;gap:10px;margin-top:14px}
+.dopts button{padding:13px 15px;font-weight:600;font-size:16px}
+.dopts button .k{flex:none;width:26px;height:26px;border-radius:8px;background:var(--sand);color:var(--sub);display:grid;place-items:center;font-size:13px;font-weight:800}
+
+/* ---------- 결과 공통 ---------- */
+.rhead{background:linear-gradient(155deg,var(--sage-d),var(--sage));color:#fff;margin:0 -16px;padding:24px 20px 22px;
+  border-radius:0 0 26px 26px;text-align:center;position:relative;overflow:hidden}
+.rhead::before{content:"";position:absolute;right:-46px;top:-52px;width:160px;height:160px;border-radius:50%;background:#F2C79E;opacity:.18}
+.rhead>*{position:relative}
+.rhead .lab{font-size:13px;font-weight:700;color:#CFE2DB;letter-spacing:.02em}
+.rhead .eng{font-size:clamp(25px,7vw,32px);font-weight:900;color:#F7D9B6;line-height:1.24;margin-top:6px;letter-spacing:-.02em}
+.rhead .nick{display:inline-block;margin-top:9px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  border-radius:99px;padding:5px 13px;font-size:14.5px;font-weight:700}
+.rhead .sub{font-size:14px;color:#DCEAE4;margin-top:10px;line-height:1.55}
+.rhead .code{font-size:clamp(30px,9vw,42px);font-weight:900;letter-spacing:.06em;margin:6px 0 2px;color:#fff}
+.rbody{margin-top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 16px;margin-top:13px;box-shadow:var(--shadow)}
+.box h3{font-size:17.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:10px;letter-spacing:-.01em}
+.box h3 small{font-size:12.5px;font-weight:600;color:var(--sub);margin-left:auto}
+.box p{font-size:15.5px;line-height:1.66}
+.box p+p{margin-top:9px}
+.muted{color:var(--sub)}
+.tag{display:inline-block;background:var(--sage-l);color:var(--sage);border-radius:99px;padding:2px 9px;font-size:12.5px;font-weight:800;margin-right:4px}
+.tag.terra{background:var(--terra-l);color:var(--terra-d)}
+.tag.gold{background:#FBF1D9;color:#8A6A12}
+
+/* 축 그래프 */
+.axes{margin-top:6px}
+.axttl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--sage);margin:14px 0 8px}
+.axttl::after{content:"";flex:1;height:1px;background:var(--line)}
+.axrow{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:8px 0}
+.axrow .nm{font-size:13.5px;font-weight:700;line-height:1.3}
+.axrow .nm small{display:block;font-size:11.5px;font-weight:500;color:var(--sub)}
+.axrow .tr{height:13px;background:var(--sand);border-radius:99px;overflow:hidden}
+.axrow .tr i{display:block;height:100%;border-radius:99px;background:var(--c,var(--sage))}
+.axrow .vv{text-align:right;font-size:13px;font-weight:800}
+.axrow .vv small{display:block;font-size:10.5px;color:var(--sub);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px;color:var(--sub)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+
+/* 양극 막대 */
+.poles{margin-top:8px}
+.pole{margin:11px 0}
+.pole .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.pole .top .win{color:var(--terra-d)}
+.pole .tr{display:flex;height:14px;border-radius:99px;background:var(--sand);overflow:hidden;gap:2px}
+.pole .tr i{display:block;height:100%}
+.pole .tr i:first-child{border-radius:99px 0 0 99px}
+.pole .tr i:last-child{border-radius:0 99px 99px 0}
+.pole .cap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:3px;font-weight:700}
+
+/* DiSC 도넛 */
+.discwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut{flex:none;width:150px;height:150px}
+.discbars{flex:1;min-width:180px}
+.db{display:grid;grid-template-columns:3.4em minmax(0,1fr) 2.6em;gap:7px;align-items:center;font-size:13.5px;margin:6px 0;font-weight:700}
+.db .tr{height:12px;background:var(--sand);border-radius:99px;overflow:hidden}
+.db .tr i{display:block;height:100%;background:var(--c);border-radius:99px}
+.db .vv{text-align:right;font-size:12.5px}
+.saytable{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+.saytable{table-layout:fixed}
+.saytable th,.saytable td{border-top:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top;line-height:1.5}
+.saytable th:first-child,.saytable td:first-child{width:3.2em}
+.saytable td,.saytable th{font-size:13px}
+.saytable th{font-size:12.5px;color:var(--sub);font-weight:800;background:#FCFAF5;border-top:0}
+.saytable td.g{color:#2C6B57;font-weight:600}
+.saytable td.b{color:#A4553A;font-weight:600}
+
+/* DiSC 유형별 통하는 말 */
+.saytype{border:1px solid var(--line);border-left:4px solid var(--c,#2E6F62);border-radius:14px;padding:11px 12px;margin-top:10px;background:#FEFCF8}
+.saytype.mine{box-shadow:0 0 0 2px rgba(217,119,87,.18)}
+.saytype .who{font-size:15px;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.saytype .who span{font-size:12px;font-weight:600;color:var(--sub)}
+.saytype .who em{font-style:normal;font-size:11.5px;font-weight:900;color:#fff;background:var(--terra);border-radius:99px;padding:2px 7px}
+.saytype .say{margin-top:6px;font-size:14.5px;padding:7px 9px}
+/* 실전 대사 */
+.sc{border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin-top:10px;background:#FEFCF8}
+.sc h4{font-size:15.5px;font-weight:800;margin-bottom:8px}
+.say{display:flex;gap:9px;font-size:15px;line-height:1.62;padding:8px 10px;border-radius:11px;margin-top:7px}
+.say.bad{background:#FBEFEA;color:#7E4232}
+.say.good{background:#EAF2EE;color:#245043}
+.say .mk{flex:none;font-weight:900;font-size:15px;line-height:1.5}
+.say b{font-weight:800}
+.react{background:var(--sand);border-radius:11px;padding:9px 11px;font-size:14.5px;line-height:1.6;margin:6px 0 2px}
+.react b{color:var(--terra-d)}
+.switchcard{border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin-top:10px;background:#FEFCF8}
+.switchcard .who{font-size:15.5px;font-weight:800}
+.switchcard .pr{font-size:13.5px;color:var(--sub);margin:4px 0 8px;line-height:1.55}
+.switchcard .line{background:var(--sage-l);border-radius:11px;padding:10px 12px;font-size:15.5px;font-weight:700;line-height:1.55;color:#1F4540}
+
+/* ==== 설명서 ==== */
+.ghead{background:linear-gradient(155deg,#245A50,#2E6F62);color:#fff;margin:0 -16px;padding:22px 20px;border-radius:0 0 26px 26px}
+.ghead .k{font-size:12.5px;color:#CFE2DB;font-weight:700;letter-spacing:.03em}
+.ghead h2{font-size:clamp(22px,6vw,27px);font-weight:900;margin:5px 0 8px;line-height:1.3}
+.ghead .sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ghead .sum span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:99px;
+  padding:5px 11px;font-size:13px;font-weight:700}
+.done-badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#F7D9B6;color:#4A2F18;border-radius:99px;
+  padding:6px 13px;font-size:13.5px;font-weight:900}
+.sec5{counter-reset:s}
+.sec5 .sect{border-top:0}
+.secblock{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.secblock h3{font-size:17.5px;font-weight:800;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.secblock h3 em{flex:none;font-style:normal;width:26px;height:26px;border-radius:9px;background:var(--sage);color:#fff;
+  display:grid;place-items:center;font-size:13.5px;font-weight:900;margin-top:1px}
+.secblock .txt{font-size:15.5px;line-height:1.66;margin-top:9px}
+.secblock .txt b{color:var(--terra-d)}
+.inline{margin-top:10px;display:grid;gap:7px}
+.inline li{position:relative;padding-left:19px;font-size:15.5px;line-height:1.6}
+.inline li::before{content:"";position:absolute;left:5px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--terra)}
+.promise{width:100%;margin-top:10px;border:2px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;
+  font-family:inherit;line-height:1.5;background:#FFFDF9;color:var(--ink);resize:vertical;min-height:76px}
+.promise:focus{outline:0;border-color:var(--sage)}
+.hint{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.55}
+.actions{display:grid;gap:9px;margin-top:16px}
+.btn-primary{min-height:56px;background:var(--sage);color:#fff;font-size:17px;font-weight:800}
+.btn-terra{min-height:56px;background:var(--terra);color:#fff;font-size:17px;font-weight:800}
+.btn-line{min-height:52px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:700}
+.btn-primary:active,.btn-terra:active,.btn-line:active{transform:translateY(1px)}
+
+/* 제출 */
+.submitbox{background:#FFFDF8;border:1.5px solid #EADFCB;border-radius:18px;padding:16px;margin-top:16px}
+.submitbox h3{font-size:17px;font-weight:800;display:flex;gap:7px;align-items:center}
+.fld{margin-top:11px}
+.fld label{display:block;font-size:14px;font-weight:800;color:var(--sub);margin-bottom:5px}
+.fld input{width:100%;border:2px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.fld input:focus{outline:0;border-color:var(--sage)}
+.fld .row{display:flex;gap:8px}
+.fld .row input{flex:1}
+.consent{display:flex;gap:9px;align-items:flex-start;background:var(--sage-l);border-radius:13px;padding:12px;margin-top:12px;font-size:14px;line-height:1.55;cursor:pointer}
+.consent input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--sage)}
+.substat{font-size:14.5px;line-height:1.6;margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--sand)}
+.substat.ok{background:#E4F0EA;color:#1F5445;font-weight:700}
+.substat.err{background:#FBEFEA;color:#8C4732;font-weight:600}
+
+/* 토스트/모달 */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:#1F3B34;color:#fff;padding:12px 18px;border-radius:99px;font-size:14.5px;font-weight:700;opacity:0;
+  pointer-events:none;transition:opacity .22s,transform .22s;z-index:80;max-width:calc(100vw - 32px);
+  text-align:center;line-height:1.45;box-shadow:0 12px 30px #0004}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;background:rgba(20,30,27,.55);display:none;place-items:center;z-index:90;padding:20px}
+#modal.show{display:grid}
+#modal .mcard{background:var(--card);border-radius:20px;padding:20px;max-width:400px;width:100%;box-shadow:0 30px 60px #0005}
+#modal h3{font-size:18.5px;font-weight:900;margin-bottom:8px}
+#modal p{font-size:15px;line-height:1.6;color:var(--sub)}
+#modal .mact{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+#modal .mact button{min-height:50px;font-size:16px;font-weight:800;border-radius:13px}
+#modal .cancel{background:var(--sand);color:var(--ink)}
+#modal .ok{background:var(--terra);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:360px){
+  .axrow{grid-template-columns:6.6em minmax(0,1fr) 3.2em}
+  .tab{font-size:13.5px;padding:8px 11px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="in">
+    <div class="brand">HI lab · 돌봄소통 기질검사 <span>· 강서연</span></div>
+    <nav class="tabs" aria-label="검사 탭">
+      <button class="tab" data-tab="tci" aria-label="① TCI 기질·성격 28문항"><span class="tick" aria-hidden="true">✓</span>① TCI 기질</button>
+      <button class="tab" data-tab="mbti" aria-label="② MBTI 64형 18문항"><span class="tick" aria-hidden="true">✓</span>② MBTI64</button>
+      <button class="tab" data-tab="disc" aria-label="③ DiSC 12문항"><span class="tick" aria-hidden="true">✓</span>③ DiSC</button>
+      <button class="tab" data-tab="guide" aria-label="④ 나의 소통 설명서"><span class="tick" aria-hidden="true">✓</span>④ 설명서</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 시작 ================= -->
+  <section id="v-start" class="view">
+    <div class="hero">
+      <span class="kicker">기업 성인 · 노인 돌봄 현장 소통 특강</span>
+      <h1>나를 알고, 상대를 이해하는<br><em>기질 · 소통 검사</em></h1>
+      <p>동료와 어르신 모두에게 통하는<br>나의 소통 설명서 만들기</p>
+      <div class="facts">
+        <span>가입 없이 바로</span>
+        <span>3종 합쳐 약 7~10분</span>
+        <span>내 폰에만 저장</span>
+      </div>
+    </div>
+    <button class="cta" id="startBtn">검사 시작하기 →</button>
+
+    <div class="note">
+      <b>이렇게 진행돼요.</b> 세 검사를 <u>순서대로</u> 해도 되고, 궁금한 것부터 해도 됩니다.
+      결과는 이 폰(브라우저)에만 저장되고, <b>새로고침하거나 다른 탭으로 옮겨 다녀도 그대로 남아요.</b>
+    </div>
+
+    <div class="sect">
+      <h2>3종 검사 + 소통 설명서</h2>
+      <div class="startcards" id="startCards"></div>
+    </div>
+
+    <div class="sect">
+      <h2>검사로 알 수 있어요</h2>
+      <ul class="about">
+        <li><b>① TCI 기질·성격 28문항</b>타고난 기질 4축(자극추구·위험회피·사회적 민감성·인내력)과 키우는 성격 3축(자율성·연대감·자기초월)</li>
+        <li><b>② MBTI 64형 18문항</b>기본 4축에 A/T(스트레스 반응)와 C/S(협력·자립)를 더한 6축 64유형</li>
+        <li><b>③ DiSC 12문항</b>현장에서 쓰는 말투·속도 — D 주도 · i 사교 · S 안정 · C 신중</li>
+        <li><b>④ 나의 소통 설명서</b>세 결과를 합쳐, 오늘부터 바로 쓸 수 있는 실전 대사까지</li>
+      </ul>
+    </div>
+
+    <div class="warn">
+      <b>개인정보 안내.</b> 이름·연락처·주민번호 같은 정보는 <b>어디에도 입력하지 마세요.</b>
+      강사에게 보내는 것은 선택이며, 보낼 때도 <b>별명(또는 번호)과 요약 결과만</b> 전달됩니다.
+    </div>
+    <p class="foot">HI lab · 강서연 · 워크숍용 자체 간이 탐색 (정식 심리검사가 아닙니다)</p>
+  </section>
+
+  <!-- ================= ① TCI ================= -->
+  <section id="v-tci" class="view hide">
+    <div class="rights">
+      <b>필수 안내</b>
+      <span>Cloninger의 기질·성격 이론을 모티브로 한 <b>자체 워크숍용 간이 탐색</b>입니다. 정식 TCI 유료 검사(㈜마음사랑) 문항을 복제하지 않으며, 임상·인사 진단이 아닌 자기이해·소통용입니다.</span>
+    </div>
+    <div id="tciQuiz"></div>
+    <div id="tciResult" class="hide"></div>
+  </section>
+
+  <!-- ================= ② MBTI 64 ================= -->
+  <section id="v-mbti" class="view hide">
+    <div class="rights">
+      <b>필수 안내</b>
+      <span>공식 MBTI가 아닌, 기본 4축에 <b>A/T(스트레스 반응)</b> + <b>C/S(협력·자립)</b> 두 축을 더한 워크숍용 6축(64유형) 간이 탐색입니다.</span>
+    </div>
+    <div id="mbtiQuiz"></div>
+    <div id="mbtiResult" class="hide"></div>
+  </section>
+
+  <!-- ================= ③ DiSC ================= -->
+  <section id="v-disc" class="view hide">
+    <div class="rights">
+      <b>필수 안내</b>
+      <span>DiSC 행동 유형 이론을 기반으로 한 워크숍용 자체 간이 탐색입니다. 각 문항에서 <b>"가장 나다운 것" 하나</b>만 골라 주세요.</span>
+    </div>
+    <div id="discQuiz"></div>
+    <div id="discResult" class="hide"></div>
+  </section>
+
+  <!-- ================= ④ 설명서 ================= -->
+  <section id="v-guide" class="view hide">
+    <div id="guideBody"></div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mcard">
+    <h3 id="mtitle">확인</h3>
+    <p id="mtext"></p>
+    <div class="mact">
+      <button class="cancel" id="mCancel">취소</button>
+      <button class="ok" id="mOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="data-tci.js"></script>
+<script src="data-mbti.js"></script>
+<script src="data-disc.js"></script>
+<script src="texts.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
