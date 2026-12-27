@@ -1,6 +1,7 @@
 /* ============================================================================
-   강사용 대시보드 · 돌봄소통 통합 기질검사 (HI lab)
+   강사용 대시보드 · 심층 기질 · 소통 진단 (IPIP-NEO-120 · HI lab)
    - Firebase Realtime Database (care_sessions/{세션}/responses) 실시간 수신
+   - v2_ipip120 레코드만 집계 (이전 v1 레코드는 안전하게 분리 표시)
    - 개인정보: 별명(번호)·조·요약 점수만. 실명·연락처 수집 없음.
    ========================================================================== */
 (function () {
@@ -11,7 +12,7 @@
   var UNLOCK_KEY = 'hilab.care.unlocked';
   var SESS_KEY = 'care.admin.session.v1';
 
-  var S = { session: '', rows: {}, es: null, poll: null, lastFetch: 0, teams: null, mode: 'balance', dirty: false };
+  var S = { session: '', rows: {}, es: null, poll: null, lastFetch: 0, teams: null, mode: 'balance' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -130,7 +131,6 @@
         S.es.addEventListener('error', function () { setLive('재연결 중… (자동 새로고침 유지)', 'warn'); });
       } catch (e) { S.es = null; }
     }
-    /* 폴링 보조: 스트림이 끊겨도 8초마다 확인 */
     S.poll = setInterval(function () { if (Date.now() - S.lastFetch > 7000) fetchRows(true); }, 4000);
     fetchRows();
   }
@@ -148,12 +148,27 @@
     } catch (e) { fetchRows(true); }
   }
 
-  function rows() {
+  /* 행 정리: v2만 집계, v1은 legacy로 분리 */
+  function rawList() {
     return Object.keys(S.rows).map(function (k) {
       var r = S.rows[k];
-      if (!r || !r.tci || !r.mbti || !r.disc) return null;
+      if (!r || typeof r !== 'object') return null;
       r._id = k;
       return r;
+    }).filter(Boolean);
+  }
+  function legacyRows() {
+    return rawList().filter(function (r) { return !CARE.isV2Row(r); });
+  }
+  function rows() {
+    return rawList().filter(CARE.isV2Row).map(function (r) {
+      var ip = CARE.rehydrate(r);
+      if (!ip) return null;
+      return {
+        _id: r._id, rec: r, ipip: ip,
+        nick: r.nick, group: r.group, ts: r.ts, isDemo: r.isDemo, promise: r.promise,
+        tci: r.tci, mbti: r.mbti, disc: r.disc
+      };
     }).filter(Boolean).sort(function (a, b) {
       var ga = String(a.group || ''), gb = String(b.group || '');
       if (ga !== gb) return ga < gb ? -1 : 1;
@@ -164,66 +179,114 @@
   /* ---------------- 렌더 ---------------- */
   function renderAll() {
     var rs = rows();
-    $('statMeta').textContent = '응답 ' + rs.length + '명' + (rs.filter(function (r) { return r.isDemo; }).length ? ' (샘플 ' + rs.filter(function (r) { return r.isDemo; }).length + '명 포함)' : '');
+    var lg = legacyRows();
+    var demoN = rs.filter(function (r) { return r.isDemo; }).length;
+    $('statMeta').textContent = '응답 ' + rs.length + '명' + (demoN ? ' (샘플 ' + demoN + '명 포함)' : '') + (lg.length ? ' · 이전 v1 ' + lg.length + '건 제외' : '');
     renderStats(rs);
+    renderLegacy(lg);
     syncFilters(rs);
     renderCards(rs);
     if (S.teams) renderTeams();
     $('participantUrlText').textContent = participantUrl();
     $('sessionCode').value = S.session;
   }
+  function renderLegacy(lg) {
+    var box = $('legacyBox');
+    if (!lg.length) { box.classList.add('hide'); return; }
+    box.classList.remove('hide');
+    box.innerHTML = '<b>이전 버전(v1) 응답 ' + lg.length + '건</b>이 이 세션에 남아 있어요. 새 v2 리포트(IPIP-NEO-120) 통계·카드·CSV에는 포함하지 않고 안전하게 건너뜁니다.';
+  }
 
-  var COLORS = { NS: '#C79A28', HA: '#3C6D8C', RD: '#D97757', P: '#2E6F62', SD: '#5A8B7D', C: '#A9703F', ST: '#7C6A9E' };
+  var DCOLORS = { N: '#3C6D8C', E: '#D97757', O: '#7C6A9E', A: '#2E6F62', C: '#C79A28' };
+  var TCI_COLORS = { NS: '#C79A28', HA: '#3C6D8C', RD: '#D97757', P: '#2E6F62', SD: '#5A8B7D', C: '#A9703F', ST: '#7C6A9E' };
 
   function renderStats(rs) {
     var n = rs.length;
-    /* TCI 평균 */
+    /* Big Five 5요인 평균 */
     if (!n) {
-      $('tciAvg').innerHTML = '<p style="font-size:13.5px;color:#5C6C66">응답이 오면 자동으로 채워집니다.</p>';
+      $('bigFiveAvg').innerHTML = '<p style="font-size:13.5px;color:#5C6C66">응답이 오면 자동으로 채워집니다.</p>';
     } else {
-      var keys = ['NS', 'HA', 'RD', 'P', 'SD', 'C', 'ST'];
-      $('tciAvg').innerHTML = keys.map(function (k) {
-        var avg = CARE.avgOf(rs, function (r) { return r.tci.pct[k]; });
-        return '<div class="brow" style="--c:' + COLORS[k] + '"><span class="nm">' + CARE.tciTraits[k].name + '<small>' + CARE.tciTraits[k].tag + '</small></span>' +
+      $('bigFiveAvg').innerHTML = CARE.ipipDomainOrder.map(function (k) {
+        var dm = CARE.ipipDomains[k];
+        var avg = CARE.avgOf(rs, function (r) { return r.ipip.domainPct[k]; });
+        return '<div class="brow" style="--c:' + dm.color + '"><span class="nm">' + k + ' ' + esc(dm.name) + '<small>' + esc(dm.tag) + '</small></span>' +
           '<span class="tr"><i style="width:' + avg + '%"></i></span><span class="vv">' + avg + '</span></div>';
       }).join('');
     }
-    /* MBTI 6축 */
+    /* 팀 최고 TOP5 / 주의 LOW5 세부 지표 */
+    if (!n) {
+      $('facetTop').innerHTML = '<p style="font-size:12.5px;color:#5C6C66">응답이 오면 채워집니다.</p>';
+      $('facetLow').innerHTML = '';
+    } else {
+      var rank = CARE.facetRank(rs);
+      $('facetTop').innerHTML = rank.top5.map(function (f) {
+        return '<div class="frow2" style="--c:' + DCOLORS[f.domain] + '"><span>' + f.key + ' ' + esc(f.name) + '</span>' +
+          '<span class="tr"><i style="width:' + f.avg + '%"></i></span><span class="vv">' + f.avg + '<small>원 ' + f.pctAvg + '</small></span></div>';
+      }).join('');
+      $('facetLow').innerHTML = rank.low5.map(function (f) {
+        return '<div class="frow2" style="--c:' + DCOLORS[f.domain] + '"><span>' + f.key + ' ' + esc(f.name) + '</span>' +
+          '<span class="tr"><i style="width:' + f.avg + '%"></i></span><span class="vv">' + f.avg + '<small>원 ' + f.pctAvg + '</small></span></div>';
+      }).join('');
+    }
+    /* TCI 기질 분포 (주 기질) + 7축 평균 */
+    if (!n) {
+      $('tciDist').innerHTML = '<p style="font-size:13.5px;color:#5C6C66">응답이 오면 자동으로 채워집니다.</p>';
+      $('tciAvg').innerHTML = '';
+    } else {
+      var pkeys = ['NS', 'HA', 'RD', 'P', 'BAL'];
+      var cnt = {}; pkeys.forEach(function (k) { cnt[k] = 0; });
+      rs.forEach(function (r) { var p = (r.tci && r.tci.primary) || 'BAL'; cnt[p] = (cnt[p] || 0) + 1; });
+      $('tciDist').innerHTML = pkeys.map(function (k) {
+        var name = k === 'BAL' ? '균형형' : CARE.tciTraits[k].name;
+        var c = cnt[k]; var pct = Math.round(c / n * 100);
+        return '<div class="brow" style="--c:' + (TCI_COLORS[k] || '#5A8B7D') + '"><span class="nm">' + k + ' ' + name + '</span>' +
+          '<span class="tr"><i style="width:' + pct + '%"></i></span><span class="vv">' + c + '명</span></div>';
+      }).join('');
+      $('tciAvg').innerHTML = ['NS', 'HA', 'RD', 'P', 'SD', 'C', 'ST'].map(function (k) {
+        var avg = CARE.avgOf(rs, function (r) { return r.tci && r.tci.pct ? r.tci.pct[k] : 0; });
+        return '<div class="brow" style="--c:' + TCI_COLORS[k] + '"><span class="nm">' + k + ' ' + CARE.tciTraits[k].name + '</span>' +
+          '<span class="tr"><i style="width:' + avg + '%"></i></span><span class="vv">' + avg + '</span></div>';
+      }).join('');
+    }
+    /* MBTI 6축 분포 — 방향 정확히: left% 만큼 왼쪽 칸, right% 만큼 오른쪽 칸 */
     if (!n) {
       $('mbtiDist').innerHTML = '<p style="font-size:13.5px;color:#5C6C66">응답이 오면 자동으로 채워집니다.</p>';
     } else {
-      $('mbtiDist').innerHTML = CARE.mbtiAxes.map(function (a, i) {
-        var left = 0;
+      $('mbtiDist').innerHTML = CARE.mbtiAxes.map(function (a) {
+        var left = 0, bad = 0;
         rs.forEach(function (r) {
-          var code = r.mbti.code6 || '';
-          if (code.charAt(i) === a.left) left++;
+          var ax = r.mbti && r.mbti.axes ? r.mbti.axes[a.key] : null;
+          var pick = ax ? ax.pick : (r.mbti && r.mbti.base ? r.mbti.base.charAt(CARE.mbtiAxes.indexOf(a)) : '');
+          if (pick === a.left) left++; else if (pick === a.right) bad++;
         });
-        var pct = Math.round(left / n * 100);
-        return '<div class="axis"><span>' + a.left + ' ' + a.leftName + '</span>' +
-          '<span class="tr"><i style="width:' + pct + '%;background:#D97757"></i><i style="width:' + (100 - pct) + '%;background:#2E6F62"></i></span>' +
-          '<span>' + a.rightName + ' ' + a.right + '</span></div>' +
-          '<div style="text-align:center;font-size:11px;color:#5C6C66;margin:-3px 0 4px">' + a.left + ' ' + pct + '% · ' + a.right + ' ' + (100 - pct) + '%</div>';
+        var leftPct = Math.round(left / n * 100);
+        var rightPct = 100 - leftPct;
+        var bars = (leftPct > 0 ? '<i class="l" style="width:' + leftPct + '%;background:#D97757"></i>' : '') +
+          (rightPct > 0 ? '<i class="r" style="width:' + rightPct + '%;background:#2E6F62"></i>' : '');
+        return '<div class="axis" data-axis="' + a.key + '" data-left="' + leftPct + '" data-right="' + rightPct + '">' +
+          '<span>' + a.left + ' ' + esc(a.leftName) + '</span>' +
+          '<span class="tr">' + bars + '</span>' +
+          '<span>' + esc(a.rightName) + ' ' + a.right + '</span></div>' +
+          '<div class="axisnum">' + a.left + ' ' + leftPct + '% · ' + a.right + ' ' + rightPct + '%</div>';
       }).join('');
     }
     /* DiSC */
     if (!n) {
       $('discDist').innerHTML = '<p style="font-size:13.5px;color:#5C6C66">응답이 오면 자동으로 채워집니다.</p>';
     } else {
-      $('discDist').innerHTML = CARE.discOrder.map(function (k) {
-        var c = rs.filter(function (r) { return r.disc.primary === k; }).length;
+      $('discDist').innerHTML = ['D', 'i', 'S', 'C'].map(function (k) {
+        var c = rs.filter(function (r) { return r.disc && r.disc.primary === k; }).length;
         var pct = Math.round(c / n * 100);
-        return '<div class="brow" style="--c:' + CARE.discTypes[k].color + '"><span class="nm">' + k + ' ' + CARE.discTypes[k].name + '<small>' + CARE.discTypes[k].word + '</small></span>' +
+        return '<div class="brow" style="--c:' + CARE.discTypes[k].color + '"><span class="nm">' + k + ' ' + esc(CARE.discTypes[k].name) + '<small>' + esc(CARE.discTypes[k].word) + '</small></span>' +
           '<span class="tr"><i style="width:' + pct + '%"></i></span><span class="vv">' + c + '명</span></div>';
       }).join('');
     }
-    /* 배지 분포 */
     var badgeCount = {};
-    rs.forEach(function (r) { (r.badges || []).forEach(function (b) { badgeCount[b] = (badgeCount[b] || 0) + 1; }); });
+    rs.forEach(function (r) { (r.rec.badges || []).forEach(function (b) { badgeCount[b] = (badgeCount[b] || 0) + 1; }); });
     var bk = Object.keys(badgeCount).sort(function (a, b) { return badgeCount[b] - badgeCount[a]; });
     $('badgeDist').innerHTML = bk.length ? bk.slice(0, 4).map(function (b) {
       return '<span class="chip ' + (b === '안정형' ? 'sage' : 'warn') + '">' + esc(b) + ' ' + badgeCount[b] + '</span>';
     }).join('') : '';
-    /* 인사이트 */
     $('insights').innerHTML = n ? CARE.insights(rs).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('')
       : '<li>응답이 1명이라도 오면 우리 팀의 사각지대를 문장으로 정리해 드립니다.</li>';
   }
@@ -242,51 +305,74 @@
       return out.sort();
     }
     fill($('fGroup'), uniq(rs.map(function (r) { return r.group; })), '전체 조');
-    fill($('fTci'), uniq(rs.map(function (r) { return (CARE.tciEngines[r.tci.primary] || CARE.tciEngines.BAL).name; })), 'TCI 전체');
-    fill($('fDisc'), uniq(rs.map(function (r) { return r.disc.primary ? r.disc.primary + ' ' + CARE.discTypes[r.disc.primary].name : ''; })), 'DiSC 전체');
+    fill($('fTci'), uniq(rs.map(function (r) {
+      var p = r.tci && r.tci.primary;
+      return p === 'BAL' ? '균형형' : (CARE.tciTraits[p] ? CARE.tciTraits[p].name : '');
+    })), 'TCI 전체');
+    fill($('fDisc'), uniq(rs.map(function (r) { return r.disc && r.disc.primary ? r.disc.primary + ' ' + CARE.discTypes[r.disc.primary].name : ''; })), 'DiSC 전체');
     var badges = [];
-    rs.forEach(function (r) { (r.badges || []).forEach(function (b) { badges.push(b); }); });
+    rs.forEach(function (r) { (r.rec.badges || []).forEach(function (b) { badges.push(b); }); });
     fill($('fBadge'), uniq(badges), '배지 전체');
   }
 
-  function cardHTML(r) {
-    var d = CARE.describeRow(r);
+  function tciLabel(r) {
+    var p = r.tci && r.tci.primary;
+    return p === 'BAL' || !p ? '균형형' : CARE.tciTraits[p].name;
+  }
+
+  function cardHTML(row) {
+    var r = row.rec;
+    var d = CARE.describe(row.ipip);
     if (!d) return '';
-    var discColor = CARE.discTypes[r.disc.primary] ? CARE.discTypes[r.disc.primary].color : '#2E6F62';
+    var ip = row.ipip, L = d.lens;
+    var discColor = CARE.discTypes[L.disc.primary] ? CARE.discTypes[L.disc.primary].color : '#2E6F62';
     var h = '<article class="pcard" data-id="' + esc(r._id) + '">';
     h += '<div class="top"><span class="who">' + esc(r.nick || '익명') + (r.group ? '<em>' + esc(r.group) + '</em>' : '') +
       (r.isDemo ? '<em style="background:#FBEDE6;color:#A4553A">샘플</em>' : '') + '</span>' +
       '<span class="badges">' + d.badges.map(function (b) {
         return '<span class="chip ' + (b.name === '안정형' ? 'sage' : 'warn') + '">' + esc(b.name) + '</span>';
       }).join('') + '</span></div>';
-    h += '<div class="codes"><span class="t" style="background:' + discColor + ';border-color:' + discColor + '">' + esc(d.engineName) + '</span>' +
-      '<span>' + esc(d.mbtiCode6) + '</span><span>DiSC ' + esc(d.discPrimary) + '·' + esc(d.discSecondary) + '</span>' +
-      '<span>' + esc(d.nickname) + '</span></div>';
+    h += '<div class="codes">' +
+      '<span class="t" style="background:' + discColor + ';border-color:' + discColor + '">' + esc(d.archetype.name) + '</span>' +
+      '<span>' + esc(d.codes.mbti) + '</span><span>DiSC ' + esc(d.codes.disc) + '</span>' +
+      '<span>TCI ' + esc(tciLabel(r)) + '</span><span>' + esc(d.codes.tciTop) + '</span></div>';
+    h += '<div class="bf5">' + CARE.ipipDomainOrder.map(function (k) {
+      return '<div>' + k + ' ' + esc(CARE.ipipDomains[k].name.slice(0, 2)) + '<b>' + ip.domainPct[k] + '</b></div>';
+    }).join('') + '</div>';
     h += '<div class="block"><h4>🎯 쉽게 말해, 넌 어떤 사람이야?</h4>' +
       d.identity.map(function (x, i) { return '<p' + (i ? ' style="margin-top:4px"' : '') + '>' + esc(x) + '</p>'; }).join('') + '</div>';
+    h += '<div class="block"><h4>📊 30세부지표 근거 — 상위 3 · 취약 2</h4>' +
+      '<div class="evid"><b>강점 3</b>' + d.coach.focusHigh.map(function (x) {
+        return '<span class="ev">▲ ' + x.key + ' ' + esc(x.name) + ' ' + x.pct + '<small>' + LEVEL_LABEL(x.level) + '</small></span>';
+      }).join('') + '</div>' +
+      '<div class="evid"><b>취약 2</b>' + d.coach.focusLow.map(function (x) {
+        return '<span class="ev down">▼ ' + x.key + ' ' + esc(x.name) + ' ' + x.pct + '<small>' + LEVEL_LABEL(x.level) + '</small></span>';
+      }).join('') + '</div></div>';
     h += '<div class="block"><h4>💡 그래서 어떻게 해야 해? (강사 코칭)</h4><ul class="coach">' +
       '<li><b>말 거는 법</b>' + esc(d.coach.open) + '</li>' +
       '<li><b>칭찬 1줄</b><span class="line">' + esc(d.coach.praise) + '</span></li>' +
+      '<li class="fb"><b>피드백 1줄</b><span class="line fb">' + esc(d.coach.feedback) + '</span></li>' +
       '<li><b>조 편성</b>' + esc(d.coach.teamTip) + '</li>' +
       '<li><b>어르신 돌봄</b>' + esc(d.elderStrength) + ' <span style="color:#5C6C66">/ ' + esc(d.elderSignal.replace('지침 신호: ', '')) + '</span></li>' +
-      '<li class="q"><b>던질 질문</b><span class="line" style="background:#FBEDE6;color:#8C4A31">' + esc(d.coach.question) + '</span></li>' +
+      '<li class="q"><b>던질 질문</b><span class="line q">' + esc(d.coach.question) + '</span></li>' +
       '</ul></div>';
     if (r.promise) h += '<div class="promise">✍️ 오늘의 약속 — ' + esc(r.promise) + '</div>';
     h += '</article>';
     return h;
   }
+  function LEVEL_LABEL(lv) { return lv === 'high' ? '높음' : (lv === 'low' ? '낮음' : '중간'); }
 
   function renderCards(rs) {
     var q = ($('fSearch').value || '').trim().toLowerCase();
     var fg = $('fGroup').value, ft = $('fTci').value, fd = $('fDisc').value, fb = $('fBadge').value;
     var list = rs.filter(function (r) {
-      var d = CARE.describeRow(r);
+      var d = CARE.describe(r.ipip);
       if (!d) return false;
       if (q && String(r.nick || '').toLowerCase().indexOf(q) < 0) return false;
       if (fg && String(r.group || '') !== fg) return false;
-      if (ft && d.engineName !== ft) return false;
+      if (ft && tciLabel(r) !== ft) return false;
       if (fd && (r.disc.primary + ' ' + CARE.discTypes[r.disc.primary].name) !== fd) return false;
-      if (fb && (r.badges || []).indexOf(fb) < 0) return false;
+      if (fb && (r.rec.badges || []).indexOf(fb) < 0) return false;
       return true;
     });
     $('cards').innerHTML = list.map(cardHTML).join('');
@@ -307,45 +393,14 @@
     }
     $('teamsEmpty').classList.add('hide');
     var cnt = parseInt($('teamCount').value, 10) || 4;
-    var sorted = rs.slice();
-    var buckets = [];
-    for (var i = 0; i < cnt; i++) buckets.push([]);
-    if (S.mode === 'similar') {
-      sorted.sort(function (a, b) {
-        var ka = a.tci.primary + a.disc.primary, kb = b.tci.primary + b.disc.primary;
-        return ka < kb ? -1 : (ka > kb ? 1 : 0);
-      });
-      var cap = Math.ceil(sorted.length / cnt), t = 0;
-      sorted.forEach(function (r) { if (buckets[t].length >= cap && t < cnt - 1) t++; buckets[t].push(r); });
-    } else {
-      var groups = {}, order = [], guard = 0;
-      sorted.forEach(function (r) { (groups[r.disc.primary] = groups[r.disc.primary] || []).push(r); });
-      while (order.length < sorted.length && guard < 5000) {
-        var added = false;
-        CARE.discOrder.forEach(function (k) { if (groups[k] && groups[k].length) { order.push(groups[k].shift()); added = true; } });
-        if (!added) break; guard++;
-      }
-      order.forEach(function (r) {
-        var best = 0, bestScore = 1e9;
-        buckets.forEach(function (t, ti) {
-          var same = 0;
-          t.forEach(function (x) {
-            if (x.disc.primary === r.disc.primary) same += 1.0;
-            if (x.tci.primary === r.tci.primary) same += 0.5;
-          });
-          var sc = t.length * 1.6 + same;
-          if (sc < bestScore) { bestScore = sc; best = ti; }
-        });
-        buckets[best].push(r);
-      });
-    }
+    var buckets = CARE.teamAssign(rs, cnt, S.mode);
     $('teamMeta').textContent = '응답 ' + rs.length + '명 → ' + cnt + '조 (' + (S.mode === 'similar' ? '유사형' : '균형형') + ')';
     $('teamsOut').innerHTML = buckets.map(function (b, i) {
       var body = b.length ? b.map(function (r) {
-        var d = CARE.describeRow(r);
+        var d = CARE.describe(r.ipip);
         var col = CARE.discTypes[r.disc.primary] ? CARE.discTypes[r.disc.primary].color : '#2E6F62';
         return '<li><b>' + esc(r.nick || '익명') + '</b>' + (r.group ? ' <span style="color:#5C6C66;font-size:11.5px">원 ' + esc(r.group) + '</span>' : '') +
-          '<em style="--c:' + col + '">' + esc(d.discPrimary) + '</em></li>';
+          '<em style="--c:' + col + '">' + esc(d.codes.disc) + '</em></li>';
       }).join('') : '<li style="color:#8D958F">빈 조</li>';
       return '<div class="team"><h4>' + (i + 1) + '조 <span>' + b.length + '명</span></h4><ul>' + body + '</ul></div>';
     }).join('');
@@ -355,67 +410,48 @@
   function downloadCSV() {
     var rs = rows();
     if (!rs.length) { toast('내려받을 응답이 없어요'); return; }
-    var full = rs.map(function (r) {
-      var x = CARE.rehydrate(r);
-      x.nick = r.nick; x.group = r.group; x.ts = r.ts; x.isDemo = r.isDemo;
-      return x;
-    });
-    var csv = CARE.toCSV(full);
+    var csv = CARE.toCSV(rs);
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '돌봄소통_기질검사_' + S.session + '.csv';
+    a.download = '심층기질_소통진단_' + S.session + '.csv';
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
     toast('CSV로 저장했어요 (엑셀에서 바로 열림)');
   }
 
-  /* ---------------- 샘플 6명 ---------------- */
-  function tciAns(primary, charKey, level) {
-    return CARE.tciQuestions.map(function (q) {
-      var target = (q.t === primary || q.t === charKey) ? level : 3;
-      return q.rev ? (6 - target) : target;
+  /* ---------------- 샘플 6명 (v2 120문항 합성) ---------------- */
+  function demoIP(map) {
+    var ans = CARE.ipipQuestions.map(function (q) {
+      var t = (map[q.fk] != null) ? map[q.fk] : 3;
+      return q.k === 'plus' ? t : (6 - t);
     });
-  }
-  function mbtiAns(l4, at, cs) {
-    return CARE.mbtiQuestions.map(function (q) {
-      var want = null;
-      if (q.axis === 'EI') want = l4[0];
-      if (q.axis === 'SN') want = l4[1];
-      if (q.axis === 'TF') want = l4[2];
-      if (q.axis === 'JP') want = l4[3];
-      if (q.axis === 'AT') want = at;
-      if (q.axis === 'CS') want = cs;
-      return q.dir === want ? 5 : 1;
-    });
-  }
-  function discAns(primary) {
-    var i0 = CARE.discOrder.indexOf(primary);
-    var order = [primary, CARE.discOrder[(i0 + 1) % 4], CARE.discOrder[(i0 + 2) % 4], CARE.discOrder[(i0 + 3) % 4]];
-    var w = [5, 3, 2, 2], out = [];
-    order.forEach(function (k, i) { for (var j = 0; j < w[i]; j++) out.push(k); });
-    return out;
+    return CARE.scoreIPIP(ans);
   }
   var DEMOS = [
-    { nick: '행복한고래', group: '1조', tci: 'RD', ch: 'C', m: 'ENFJ', at: 'T', cs: 'C', disc: 'S', promise: '어르신께 묻기 전에 3초 기다리기' },
-    { nick: '3번', group: '1조', tci: 'P', ch: 'SD', m: 'ISTJ', at: 'A', cs: 'S', disc: 'C', promise: '인수인계는 세 줄로 적기' },
-    { nick: '새벽별', group: '2조', tci: 'NS', ch: 'ST', m: 'ENFP', at: 'A', cs: 'C', disc: 'i', promise: '새 활동은 한 번에 하나만 제안하기' },
-    { nick: '튼튼이', group: '2조', tci: 'HA', ch: 'C', m: 'ISFJ', at: 'T', cs: 'C', disc: 'S', promise: '지적은 사람이 아니라 일로 말하기' },
-    { nick: '웃음꽃', group: '3조', tci: 'RD', ch: 'SD', m: 'ESFJ', at: 'A', cs: 'C', disc: 'i', promise: '하루 한 번은 내 얘기 하기' },
-    { nick: '조용한바다', group: '3조', tci: 'HA', ch: 'SD', m: 'INTJ', at: 'T', cs: 'S', disc: 'D', promise: '오늘 한 가지는 동료에게 맡기기' }
+    { nick: '행복한고래', group: '1조', promise: '어르신께 묻기 전에 3초 기다리기',
+      map: { A3: 5, A6: 5, E1: 4, O3: 5, A4: 5, N2: 1, O4: 2, E3: 2, C4: 4, C5: 4, C3: 4 } },
+    { nick: '3번', group: '1조', promise: '인수인계는 세 줄로 적기',
+      map: { C4: 5, C5: 5, C3: 5, C2: 5, C6: 4, O5: 4, A4: 2, A6: 1, E3: 2, E1: 2, E2: 2, E6: 2, O3: 2, A3: 3 } },
+    { nick: '새벽별', group: '2조', promise: '새 활동은 한 번에 하나만 제안하기',
+      map: { E5: 5, O4: 5, C6: 2, E1: 4, E2: 5, E6: 5, O3: 4, A4: 2, E3: 4, E4: 4, N4: 2, C2: 3, C3: 3 } },
+    { nick: '튼튼이', group: '2조', promise: '지적은 사람이 아니라 일로 말하기',
+      map: { N1: 5, N4: 4, N6: 4, E3: 1, A4: 5, A6: 4, N2: 1, O4: 2, A3: 4, E1: 3, O3: 3, C4: 3, C5: 3, C3: 4, E5: 2 } },
+    { nick: '웃음꽃', group: '3조', promise: '하루 한 번은 내 얘기 하기',
+      map: { A3: 5, A6: 5, E1: 5, E2: 5, E6: 5, O3: 5, A4: 5, N2: 1, O4: 2, E3: 3, E4: 3, N4: 2 } },
+    { nick: '조용한바다', group: '3조', promise: '오늘 한 가지는 동료에게 맡기기',
+      map: { N1: 5, N6: 5, N4: 3, E3: 3, E4: 5, A4: 1, A6: 2, E1: 2, E2: 2, E6: 2, O3: 2, N2: 4, O4: 3, O5: 4, C2: 4, C6: 3, C3: 3, E5: 4, A3: 2 } }
   ];
   function addDemos() {
     var jobs = DEMOS.map(function (d, i) {
-      var tci = CARE.scoreTCI(tciAns(d.tci, d.ch, 5));
-      var mbti = CARE.scoreMBTI(mbtiAns(d.m, d.at, d.cs));
-      var disc = CARE.scoreDiSC(discAns(d.disc));
-      var payload = CARE.toPayload({ tci: tci, mbti: mbti, disc: disc }, { nick: d.nick, group: d.group, promise: d.promise, isDemo: true });
+      var ip = demoIP(d.map);
+      var payload = CARE.toPayload(ip, { nick: d.nick, group: d.group, promise: d.promise, isDemo: true });
       return putRow('demo-' + (i + 1), payload);
     });
     return Promise.all(jobs);
   }
   function removeDemos() {
-    var keys = rows().filter(function (r) { return r.isDemo; }).map(function (r) { return r._id; });
+    var keys = rows().filter(function (r) { return r.rec.isDemo; }).map(function (r) { return r._id; });
     if (!keys.length) { toast('지울 샘플이 없어요'); return Promise.resolve(); }
     return Promise.all(keys.map(function (k) { return del('responses/' + encodeURIComponent(k)); }))
       .then(function () { toast('샘플 ' + keys.length + '명을 지웠어요'); fetchRows(true); });
@@ -425,7 +461,6 @@
   function drawQR(text, size) {
     var box = $('qrBox');
     box.innerHTML = '';
-    /* 화면용 QR은 ECC M (내장 생성기의 H 자동버전 처리에 버그가 있어 M 사용, 실사용 문제 없음) */
     var q = qrcode(0, 'M');
     q.addData(text);
     q.make();
