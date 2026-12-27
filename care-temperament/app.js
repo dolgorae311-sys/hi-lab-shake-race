@@ -419,7 +419,10 @@
         '<p style="margin-top:8px"><b>지치는 신호</b><br>' + esc(d.energy.drain) + '</p>' +
         '<p style="margin-top:8px"><b>충전법</b><br>' + esc(d.energy.recharge) + '</p>';
     }
-    if (ds) h += '<p style="margin-top:8px"><b>' + esc(ds.primaryInfo.name) + '의 충전 습관</b><br>' + esc(ds.primaryInfo.talk) + ' / 지칠 때: ' + esc(ds.primaryInfo.drain) + '</p>';
+    if (!t && ds) {
+      h += '<p><b>충전법</b><br>' + esc(CARE.txt.rechargeDisc[ds.primary]) + '</p>' +
+        '<p style="margin-top:8px"><b>지치는 신호</b><br>' + esc(ds.primaryInfo.drain) + '</p>';
+    }
     h += '</div></div>';
     /* 2 동료 */
     h += '<div class="secblock"><h3><em>2</em>🤝 동료가 나에게 이렇게 말해 주면 좋아요</h3><div class="txt">';
