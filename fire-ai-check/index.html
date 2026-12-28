@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F1E3A">
 <title>HI lab · 나의 AI 역량 레벨 &amp; 캐릭터 진단 (인천소방고 2학년)</title>
-<meta name="description" content="15문항, 약 2분. 로그인·비밀번호 없이 바로 시작! 지금 나의 AI 활용 수준을 5가지 축으로 진단하고, 나에게 맞는 AI 캐릭터와 오늘 바로 쓰는 프롬프트를 알려 드려요.">
+<meta name="description" content="35문항, 약 5~6분. 로그인·비밀번호 없이 바로 시작! 5가지 핵심 역량 축을 정밀 진단하고, 나에게 맞는 AI 캐릭터와 오늘 바로 쓰는 프롬프트 3종·4주 성장 루틴까지 알려 드려요.">
 <style>
 :root{
   --navy:#0F1E3A;--navy2:#1D3766;--red:#E13D2E;--red-d:#B92C20;--amber:#F59E0B;--amber-l:#FFD28A;
@@ -33,11 +33,11 @@ button:disabled{opacity:.45;cursor:default}
 .hero h1 b{color:var(--amber-l)}
 .hero-sub{color:#C8D5EA;font-size:16px;font-weight:500}
 .hero-sub strong{color:#fff;font-weight:800;background:#FFFFFF1F;border:1px solid #FFFFFF38;border-radius:99px;padding:2px 10px;display:inline-block;margin-top:4px}
-.strip{display:flex;gap:7px;margin-top:18px}
-.strip span{flex:1;background:#FFFFFF14;border:1px solid #FFFFFF2A;border-radius:14px;padding:8px 2px 7px;text-align:center;font-size:23px;line-height:1.2}
-.strip em{display:block;font-style:normal;font-size:10.5px;color:#DCE6F5;font-weight:600;margin-top:3px;line-height:1.3;letter-spacing:-.02em}
+.strip{display:flex;gap:6px;margin-top:18px}
+.strip span{flex:1;min-width:0;background:#FFFFFF14;border:1px solid #FFFFFF2A;border-radius:14px;padding:8px 1px 7px;text-align:center;font-size:22px;line-height:1.2}
+.strip em{display:block;font-style:normal;font-size:10px;color:#DCE6F5;font-weight:600;margin-top:3px;line-height:1.3;letter-spacing:-.03em}
 .sec{margin-top:22px}
-.sec h2{font-size:19px;font-weight:800;margin-bottom:11px;display:flex;align-items:baseline;gap:7px;letter-spacing:-.01em}
+.sec h2{font-size:19px;font-weight:800;margin-bottom:11px;display:flex;align-items:baseline;gap:7px;letter-spacing:-.01em;flex-wrap:wrap}
 .sec h2 small{font-size:12.5px;color:var(--sub);font-weight:500}
 .about{display:grid;gap:8px}
 .about li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14.5px;color:var(--sub);line-height:1.5}
@@ -55,68 +55,117 @@ button:disabled{opacity:.45;cursor:default}
 .note{background:var(--soft);border-radius:14px;padding:12px 15px;font-size:14px;margin-top:14px;line-height:1.55;color:var(--ink)}
 .note b{color:var(--red-d);font-weight:800}
 .foot{font-size:12.5px;color:var(--sub);text-align:center;margin-top:22px;line-height:1.55}
+.resume{background:var(--soft2);border:1.5px solid #C7D8FB;border-radius:16px;padding:13px 14px;margin-top:14px}
+.resume h3{font-size:15.5px;font-weight:800;margin-bottom:3px}
+.resume p{font-size:13.5px;color:var(--sub);line-height:1.5}
+.resume .rbtns{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:10px}
+.resume .rbtns button{min-height:48px;font-size:14.5px;font-weight:800;border-radius:12px}
+.resume .rbtns button.go{background:var(--navy);color:#fff}
+.resume .rbtns button.fresh{background:#fff;border:2px solid var(--line);color:var(--sub);font-size:13.5px}
 /* ---------- quiz ---------- */
-.top{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:2}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;color:var(--sub);font-weight:700}
-.meta .pn{display:inline-flex;align-items:center;gap:5px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px}
+.top{position:sticky;top:0;background:var(--bg);padding:12px 0 9px;z-index:2}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--sub);font-weight:700}
+.meta .pn{display:inline-flex;align-items:center;gap:5px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
 .meta .cnt b{color:var(--red);font-size:16px}
-.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:99px;transition:width .25s}
-.qzone{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 16px 5px;margin-top:4px}
-.qtag{display:inline-block;font-size:12px;font-weight:800;color:var(--red-d);background:var(--soft);border-radius:99px;padding:2px 9px;margin-bottom:6px}
-.q{font-size:clamp(19.5px,5.4vw,23px);font-weight:800;line-height:1.42;letter-spacing:-.015em}
-.qd{font-size:14px;color:var(--sub);margin-top:5px}
-.opts{display:grid;gap:9px;margin-top:14px;padding-bottom:12px}
-.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:11px 13px;font-size:16px;font-weight:600;min-height:58px;text-align:left;line-height:1.42;width:100%;transition:transform .12s,border-color .12s,background .12s}
-.opts button i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft2);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:14px}
-.opts button.on{border-color:var(--red);background:var(--soft);transform:scale(.985)}
-.opts button.on i{background:var(--red);color:#fff}
-.back{margin-top:16px;background:transparent;color:var(--sub);border:2px solid var(--line);width:100%;font-size:15.5px;font-weight:600;min-height:52px}
+.pagelead{margin-top:8px;font-size:13.5px;color:var(--sub);font-weight:600;line-height:1.45}
+.pagelead b{color:var(--ink);font-weight:800}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:15px 14px 13px;margin-top:11px;scroll-margin-top:92px}
+.qcard.miss{border-color:var(--red);box-shadow:0 0 0 3px #E13D2E22}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.qtag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--red-d);white-space:nowrap}
+.qtype{font-size:11px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.qnum{font-size:11.5px;font-weight:800;color:var(--sub);margin-left:auto;white-space:nowrap}
+.qcard h2{font-size:17.5px;font-weight:800;line-height:1.46;letter-spacing:-.012em}
+.qcard .qd{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45}
+.likert{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:11px}
+.likert button{background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:62px;padding:5px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .1s,border-color .1s,background .1s}
+.likert button i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--soft2);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.likert button em{font-style:normal;font-size:10.5px;line-height:1.2;color:var(--sub);font-weight:700;letter-spacing:-.045em;text-align:center;word-break:keep-all}
+.likert button.on{border-color:var(--red);background:var(--soft);transform:scale(.97)}
+.likert button.on i{background:var(--red);color:#fff}
+.likert button.on em{color:var(--red-d)}
+.navrow{display:grid;grid-template-columns:1fr 1.55fr;gap:9px;margin-top:14px}
+.navback{background:transparent;border:2px solid var(--line);color:var(--sub);font-weight:700;font-size:15.5px;min-height:56px}
+.navnext{background:var(--red);color:#fff;font-weight:800;font-size:17px;min-height:56px;box-shadow:0 8px 20px #E13D2E33}
+.qhint{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px;line-height:1.5}
 /* ---------- result ---------- */
 .rhead{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;margin:0 -18px;padding:24px 20px 22px;border-radius:0 0 28px 28px;text-align:center;position:relative;overflow:hidden}
 .rhead::before{content:"";position:absolute;left:-50px;top:-54px;width:180px;height:180px;border-radius:50%;background:var(--red);opacity:.3}
 .rhead>*{position:relative}
 .rhead .rlab{color:#C8D5EA;font-size:13.5px;font-weight:600;letter-spacing:.02em}
-.rchar{width:212px;height:212px;margin:12px auto 6px;border-radius:30px;overflow:hidden;background:#fff;border:4px solid #FFFFFF;box-shadow:0 12px 30px #00000040}
+.rchar{width:216px;height:216px;margin:12px auto 6px;border-radius:30px;overflow:hidden;background:#fff;border:4px solid #FFFFFF;box-shadow:0 12px 30px #00000040}
 .rchar img{display:block;width:100%;height:100%;object-fit:cover}
 .rlv{display:inline-block;background:var(--amber);color:#2B1D02;font-weight:900;font-size:13.5px;padding:3px 12px;border-radius:99px;letter-spacing:.02em}
 .rhead h1{font-size:clamp(28px,8.4vw,36px);font-weight:900;line-height:1.18;color:#FFE0A8;letter-spacing:-.02em;margin-top:6px}
 .rhead .rtag{font-size:15.5px;font-weight:700;margin-top:6px;color:#fff;line-height:1.45}
 .rscore{display:inline-flex;align-items:baseline;gap:5px;background:#FFFFFF1A;border:1px solid #FFFFFF38;border-radius:99px;padding:5px 16px;margin-top:12px;font-weight:700}
-.rscore b{font-size:25px;font-weight:900;color:#fff;line-height:1.1}
+.rscore b{font-size:26px;font-weight:900;color:#fff;line-height:1.1}
 .rscore span{font-size:14px;color:#C8D5EA}
+.rsub{display:inline-flex;align-items:center;gap:5px;background:#FFFFFF14;border:1px solid #FFFFFF2E;border-radius:99px;padding:4px 13px;margin-top:10px;font-size:13px;font-weight:700;color:#FFE0A8;line-height:1.4;text-align:left;max-width:100%}
+.rsub b{color:#fff;font-weight:800}
 .rwho{font-size:13.5px;color:#C8D5EA;margin-top:9px;line-height:1.5}
 .box{background:var(--card);border-radius:18px;padding:18px 16px;margin-top:14px;border:1px solid var(--line)}
-.box h2{font-size:18.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:11px;letter-spacing:-.015em}
+.box h2{font-size:18.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:11px;letter-spacing:-.015em;flex-wrap:wrap}
 .box h2 .n{flex:none;width:27px;height:27px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13.5px;font-weight:900}
 .box h2 small{font-size:12px;color:var(--sub);font-weight:500;margin-left:auto;text-align:right}
 .desc{font-size:15.5px;line-height:1.66;color:var(--ink)}
 .next-step{margin-top:11px;background:var(--soft);border-radius:13px;padding:11px 13px;font-size:14.5px;line-height:1.58}
 .next-step b{color:var(--red-d);font-weight:800}
+.corechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.corechips span{background:var(--soft2);color:var(--navy);font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px}
+.reltop{display:flex;align-items:center;gap:13px}
+.relring{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:11px;line-height:1.1;text-align:center;border:6px solid var(--line);color:var(--ink)}
+.relring b{display:block;font-size:21px;font-weight:900;line-height:1.05}
+.relring.good{border-color:#0F9D8A;color:#0B7A6B}
+.relring.mid{border-color:var(--amber);color:#B36B00}
+.relring.low{border-color:var(--red);color:var(--red-d)}
+.reltxt h3{font-size:16.5px;font-weight:800;line-height:1.35}
+.reltxt p{font-size:13px;color:var(--sub);line-height:1.5;margin-top:2px}
+.relnotes{margin-top:10px;display:grid;gap:6px}
+.relnotes li{background:var(--bg);border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:var(--ink);border-left:4px solid var(--line)}
+.relnotes li.ok{border-left-color:var(--ok)}
+.relnotes li.warn{border-left-color:var(--amber);background:var(--soft)}
 .radar-wrap{margin:2px auto 0;max-width:340px}
 .radar-wrap svg{display:block;width:100%;height:auto}
 .axis-rows{margin-top:8px;display:grid;gap:7px}
-.arow{display:grid;grid-template-columns:9.2em minmax(0,1fr) 3.2em;align-items:center;gap:7px;font-size:13px;color:var(--sub);font-weight:600}
-.arow>span{white-space:nowrap}
+.arow{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.3em;align-items:center;gap:7px;font-size:13px;color:var(--sub);font-weight:600}
+.arow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arow .tr{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
 .arow .tr i{display:block;height:100%;border-radius:99px;background:var(--ac)}
 .arow b{text-align:right;font-size:13px;font-weight:800;color:var(--ink)}
 .arow span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:5px;vertical-align:0}
+.axd{margin-top:12px;border-top:2px solid var(--line);padding-top:4px}
+.ax{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px dashed var(--line)}
+.ax:first-child{border-top:0}
+.ax .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft2);display:grid;place-items:center;font-size:20px;line-height:1}
+.ax h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.ax h3 .band{font-size:10.5px;font-weight:800;color:#fff;border-radius:99px;padding:1px 7px;background:var(--sub)}
+.ax h3 .band.high{background:var(--ok)}
+.ax h3 .band.mid{background:var(--amber);color:#2B1D02}
+.ax h3 .band.low{background:var(--sub)}
+.ax h3 small{font-size:12px;font-weight:800;color:var(--ac)}
+.ax p{font-size:13.5px;color:var(--sub);line-height:1.55;margin-top:3px}
 .sb{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px dashed var(--line)}
 .sb:first-child{border-top:0;padding-top:0}
-.sb .se{flex:none;width:44px;height:44px;border-radius:13px;background:var(--soft2);display:grid;place-items:center;font-size:22px;line-height:1}
-.sb h3{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.sb .se{flex:none;width:42px;height:42px;border-radius:13px;background:var(--soft2);display:grid;place-items:center;font-size:21px;line-height:1}
+.sb h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
 .sb h3 span{font-size:10.5px;background:var(--ok);color:#fff;font-weight:700;padding:2px 7px;border-radius:99px}
+.sb h3 small{font-size:12px;font-weight:800;margin-left:auto}
 .sb p{font-size:14px;color:var(--sub);line-height:1.55;margin-top:2px}
-.wk{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line)}
+.wk{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px dashed var(--line)}
 .wk:first-child{border-top:0;padding-top:0}
-.wk .se{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px;line-height:1}
-.wk h3{font-size:15.5px;font-weight:800}
-.wk p{font-size:14px;color:var(--sub);line-height:1.55;margin-top:1px}
-.cheat{background:var(--navy);color:#fff;border-radius:14px;padding:14px 14px 13px;font-size:15.5px;line-height:1.6;font-weight:600;letter-spacing:-.005em}
-.cheat::before{content:"💬 오늘 집에 가서 이 한 줄 그대로 복사!";display:block;font-size:11.5px;color:var(--amber-l);font-weight:700;margin-bottom:6px;letter-spacing:.01em}
-.copyline{width:100%;background:var(--navy);color:#fff;font-size:15.5px;font-weight:700;min-height:50px;margin-top:9px}
-.copyline.small{background:var(--soft2);color:var(--navy);min-height:46px;font-size:14.5px}
+.wk .se{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:19px;line-height:1}
+.wk h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.wk h3 small{font-size:12px;font-weight:800;margin-left:auto}
+.wk p{font-size:14px;color:var(--sub);line-height:1.55;margin-top:2px}
+.pblock{background:var(--navy);color:#fff;border-radius:14px;padding:13px 13px 12px;margin-top:10px}
+.pblock:first-child{margin-top:0}
+.pblock .pl{display:block;font-size:11.5px;color:var(--amber-l);font-weight:700;margin-bottom:5px;letter-spacing:.01em}
+.pblock p{font-size:14.5px;line-height:1.58;font-weight:600;letter-spacing:-.005em}
+.pcopy{width:100%;background:var(--soft2);color:var(--navy);font-weight:800;font-size:13.5px;min-height:44px;margin-top:9px;border-radius:11px}
+.wk .wkb{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--navy);border-radius:99px;padding:1px 8px;margin-bottom:3px}
 .pledge{background:linear-gradient(135deg,#FFF4E8,#FFE9D2);border:1.5px dashed var(--red);border-radius:14px;padding:14px 15px;font-size:16.5px;font-weight:800;line-height:1.5;color:var(--ink)}
 .pledge small{display:block;font-size:11.5px;color:var(--red-d);font-weight:700;margin-bottom:4px;letter-spacing:.02em}
 .pledge::after{content:"✍️";float:right;font-size:20px;margin-left:8px}
@@ -125,7 +174,7 @@ button:disabled{opacity:.45;cursor:default}
 .copy{width:100%;background:var(--red);color:#fff;font-size:17.5px;font-weight:800;min-height:56px}
 .save{width:100%;background:var(--navy);color:#fff;font-size:17.5px;font-weight:800;min-height:56px}
 .nextlink{display:flex;align-items:center;justify-content:center;width:100%;background:var(--amber);color:#2B1D02;font-size:17px;font-weight:800;min-height:58px;border-radius:14px;text-decoration:none;text-align:center;padding:10px 14px;line-height:1.35;box-shadow:0 8px 18px #F59E0B33}
-.again{width:100%;background:transparent;color:var(--ink);border:2px solid var(--line);font-size:15.5px;font-weight:700;min-height:52px}
+.again{width:100%;background:transparent;color:var(--ink);border:2px solid var(--line);font-size:15.5px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .againrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .againrow .nextlink,.againrow .again{font-size:15px;min-height:54px}
 /* ---------- modal ---------- */
@@ -147,7 +196,7 @@ button:disabled{opacity:.45;cursor:default}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:99px;font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:80;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 10px 26px #0005;line-height:1.45}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:350px){.arow{grid-template-columns:8em minmax(0,1fr) 3em;font-size:12px}}
+@media(max-width:350px){.arow{grid-template-columns:7.6em minmax(0,1fr) 3em;font-size:12px}.likert button em{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -158,7 +207,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="hero">
     <span class="badge">HI lab × 인천소방고 2학년</span>
     <h1>나의 AI 역량 레벨<br><b>&amp; 캐릭터 진단</b></h1>
-    <p class="hero-sub">15문항 · <strong>로그인·비밀번호 없이 2분 컷!</strong></p>
+    <p class="hero-sub">35문항 · 7쪽 · 약 5~6분 · <strong>로그인 없이 바로 시작!</strong></p>
     <div class="strip" aria-hidden="true">
       <span>🔥<em>Lv.1<br>불씨 새싹</em></span>
       <span>🔍<em>Lv.2<br>똑똑 검색러</em></span>
@@ -168,7 +217,7 @@ button:disabled{opacity:.45;cursor:default}
     </div>
   </div>
   <div class="sec">
-    <h2>검사로 알 수 있어요 <small>5가지 축 × 3문항</small></h2>
+    <h2>검사로 알 수 있어요 <small>5가지 축 × 7문항 = 35문항</small></h2>
     <ul class="about">
       <li><b><i>1</i><em>📱</em>활용 습관</b>일상·과제·진로에 AI를 얼마나 자연스럽게 쓰고 있나요?</li>
       <li><b><i>2</i><em>🎛️</em>프롬프트 설계력</b>역할·맥락·조건·출력 형식을 쪼개서 시킬 줄 아나요?</li>
@@ -188,80 +237,104 @@ button:disabled{opacity:.45;cursor:default}
       <button type="button" data-dept="아직 탐색 중">아직 탐색 중</button>
     </div>
   </div>
+  <div class="resume hide" id="resumeBox">
+    <h3 id="resumeTitle">이어서 할까요?</h3>
+    <p id="resumeDesc"></p>
+    <div class="rbtns">
+      <button type="button" class="go" id="resumeBtn">이어서 하기 →</button>
+      <button type="button" class="fresh" id="freshBtn">처음부터 새로</button>
+    </div>
+  </div>
   <button class="cta" id="startBtn">▶ 검사 바로 시작하기</button>
-  <p class="note">이름·연락처는 <b>어디에도 저장하지 않아요</b>. 정답도 없어요. 평소의 나를 떠올리며 편하게 골라 주세요.</p>
-  <p class="foot">HI lab · 강서연 · AI산업과 미래직업 특강<br>학습 참고용 간이 진단이에요.</p>
+  <p class="note">이름·연락처는 <b>어디에도 저장하지 않아요</b>. 정답도 없어요. 한 쪽에 5문항씩, 평소의 나를 떠올리며 1~5 중에서 편하게 골라 주세요. <b>진행 상황은 이 기기에만 자동 저장</b>돼서 중간에 끊겨도 이어서 할 수 있어요.</p>
+  <p class="foot">HI lab · 강서연 · AI산업과 미래직업 특강<br>학습 참고용 자기보고 진단이에요 (정식 심리검사 아님).</p>
 </section>
 
 <!-- ================= 문항 ================= -->
 <section id="s-quiz" class="hide">
   <div class="top">
-    <div class="meta"><span class="pn" id="axisName">활용 습관</span><span class="cnt"><b id="qn">1</b> / 15</span></div>
+    <div class="meta"><span class="pn" id="pageName">1쪽 / 7쪽</span><span class="cnt">응답 <b id="answered">0</b> / 35</span></div>
     <div class="bar"><i id="pbar"></i></div>
+    <div class="pagelead" id="pageLead"></div>
   </div>
-  <div class="qzone">
-    <span class="qtag" id="qtag">활용 습관</span>
-    <h2 class="q" id="qtext"></h2>
-    <p class="qd" id="qd"></p>
-    <div class="opts" id="opts"></div>
+  <div id="pages"></div>
+  <div class="navrow">
+    <button type="button" class="navback" id="backBtn">← 이전 쪽</button>
+    <button type="button" class="navnext" id="nextBtn">다음 5문항 →</button>
   </div>
-  <button class="back" id="backBtn">← 이전 질문</button>
+  <p class="qhint">1 = 전혀 아니야 · 3 = 반반이야 · 5 = 완전 그래<br>답은 자동 저장돼요. 맨 위로 올라가 ‘이전 쪽’으로 돌아가 고칠 수 있어요.</p>
 </section>
 
 <!-- ================= 결과 ================= -->
 <section id="s-result" class="hide">
   <div class="rhead">
-    <div class="rlab">나의 AI 역량 리포트</div>
+    <div class="rlab">나의 AI 역량 정밀 리포트 · 35문항</div>
     <div class="rchar"><img id="rImg" alt="나의 AI 캐릭터"></div>
     <div class="rlv" id="rLv">Lv.3</div>
     <h1 id="rName"></h1>
     <p class="rtag" id="rTag"></p>
-    <div class="rscore"><b id="rScore">0</b><span>/ 60점</span></div>
+    <div class="rscore"><b id="rScore">0</b><span>/ 100점</span></div>
+    <div><span class="rsub" id="rSub"></span></div>
     <p class="rwho" id="rWho"></p>
   </div>
 
   <div class="box">
-    <h2><span class="n">1</span>캐릭터 해설 <small id="rRole"></small></h2>
-    <p class="desc" id="rDesc"></p>
+    <h2><span class="n">1</span>내 캐릭터 핵심 성향 <small id="rRole"></small></h2>
+    <div class="corechips" id="rCore"></div>
+    <p class="desc" id="rDesc" style="margin-top:10px"></p>
     <div class="next-step"><b>다음 한 걸음 ·</b> <span id="rNext"></span></div>
   </div>
 
   <div class="box">
-    <h2><span class="n">2</span>나의 AI 역량 5축 <small>축마다 12점 만점</small></h2>
-    <div class="radar-wrap" id="radarBox"></div>
-    <div class="axis-rows" id="axisRows"></div>
+    <h2><span class="n">2</span>응답 패턴 신뢰도 <small>찍기·극단 응답 자동 점검</small></h2>
+    <div class="reltop">
+      <div class="relring" id="relRing"><span><b id="relScore">0</b>점</span></div>
+      <div class="reltxt"><h3 id="relLevel"></h3><p id="relIntro"></p></div>
+    </div>
+    <ul class="relnotes" id="relNotes"></ul>
   </div>
 
   <div class="box">
-    <h2><span class="n">3</span>내 강점 TOP 2</h2>
+    <h2><span class="n">3</span>나의 AI 역량 5축 <small>축마다 100점 환산</small></h2>
+    <div class="radar-wrap" id="radarBox"></div>
+    <div class="axis-rows" id="axisRows"></div>
+    <div class="axd" id="axisDetail"></div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">4</span>내 강점 3가지 <small id="strNote">가장 높은 3개 축</small></h2>
     <div id="strengthList"></div>
   </div>
 
   <div class="box">
-    <h2><span class="n">4</span>보완 포인트 <small>여기만 채우면 레벨 업!</small></h2>
-    <div id="weakList"></div>
+    <h2><span class="n">5</span>자주 빠지는 함정 2가지 <small>여기만 피해도 레벨 업!</small></h2>
+    <div id="trapList"></div>
   </div>
 
   <div class="box">
-    <h2><span class="n">5</span>맞춤 1줄 프롬프트 치트키</h2>
-    <div class="cheat" id="cheatText"></div>
-    <button class="copyline" id="cheatCopyBtn">📋 프롬프트 복사하기</button>
+    <h2><span class="n">6</span>오늘 바로 써먹는 프롬프트 3종</h2>
+    <div id="promptList"></div>
   </div>
 
   <div class="box">
-    <h2><span class="n">6</span>수업 필기용 · 나의 AI 다짐 한 줄</h2>
+    <h2><span class="n">7</span>4주 성장 루틴 <small id="routeNote"></small></h2>
+    <div id="routineList"></div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">8</span>수업 필기용 · 나의 AI 다짐 한 줄</h2>
     <div class="pledge" id="pledge"></div>
   </div>
 
-  <button class="gallery-btn" id="galleryBtn">👥 모든 캐릭터 도감 보기 (Lv.1 ~ Lv.5)</button>
+  <button class="gallery-btn" id="galleryBtn">👥 전체 5종 캐릭터 비교 보기 (Lv.1 ~ Lv.5)</button>
 
   <div class="actions">
     <button class="copy" id="copyBtn">📋 결과 텍스트 복사하기</button>
     <button class="save" id="saveBtn">🖼️ 결과 이미지 저장(PNG)</button>
-    <a class="nextlink" href="../fire-ai-career/">나에게 맞는 AI 미래 직업군 찾으러 가기 →</a>
+    <a class="nextlink" href="../fire-ai-career/">다음 3교시: AI 미래 직업군 찾기 →</a>
     <div class="againrow">
       <button class="again" id="againBtn">↻ 다시 검사하기</button>
-      <a class="again" href="../fire-ai-career/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">직업군 검사로 →</a>
+      <a class="again" href="../fire-ai-career/">미래 직업군 검사로 →</a>
     </div>
   </div>
   <p class="foot">서버에 개인정보가 저장되지 않아요. 결과를 캡처하거나 복사해서 보관하세요!<br>HI lab × 인천소방고 2학년 · AI산업과 미래직업</p>
@@ -284,6 +357,7 @@ button:disabled{opacity:.45;cursor:default}
    ============================================================ */
 const $ = s => document.querySelector(s);
 const AXIS_ORDER = ['usage', 'prompt', 'verify', 'ethics', 'field'];
+const STORE_KEY = 'hi_fire_ai_check_v2';
 
 const AXES = {
   usage: {
@@ -293,7 +367,13 @@ const AXES = {
     shortStrong: '일상·과제·진로에 AI를 먼저 켜는 습관',
     weak: '아직 AI가 내 일상에 들어올 자리가 적어요. 오늘부터 모르는 단어 하나만 AI에게 물어보는 것부터 시작하면 일주일이면 손에 익어요.',
     shortWeak: '모르는 단어 하나만 AI에게 물어보기부터',
-    tipTag: '활용 습관'
+    trap: 'AI를 ‘가끔 쓰는 검색창’으로만 두면 성장이 멈춰요. 켜는 횟수가 아니라, 한 번 켰을 때 한 번 더 묻는 습관이 차이를 만들어요.',
+    sub: { name: '호기심 탐험가형', desc: '새로운 도구를 일단 켜 보고 내 일에 붙여 보는 탐험가 기질이 가장 두드러져요.' },
+    interp: {
+      high: 'AI가 이미 공부·과제·일상의 기본 도구로 자리 잡았어요. 이제 “무엇을 나는 AI에게 맡기고, 무엇은 내가 꼭 할까?”를 나눠 설계하면 다음 단계로 갑니다.',
+      mid: '필요할 때는 쓰고, 안 쓸 때는 안 쓰는 균형 상태예요. 수업 끝 5분 “오늘 배운 것 3줄 요약”만 AI 루틴에 넣어도 활용력이 확 올라가요.',
+      low: '아직 AI와 거리가 좀 있어요. 거창하게 시작하지 말고, 모르는 용어 하나를 AI에게 묻고 “더 쉽게” 한 번 더 묻는 것부터 해 보세요.'
+    }
   },
   prompt: {
     name: '프롬프트 설계력', icon: '🎛️', color: '#F59E0B',
@@ -302,7 +382,13 @@ const AXES = {
     shortStrong: '역할·맥락·조건·형식을 쪼개 주문하는 힘',
     weak: '질문을 한두 문장으로 끝내기 쉬워요. “너는 ○○ 전문가야”, “고2 수준으로 표로”를 붙이는 것만으로 답의 품질이 확 달라져요.',
     shortWeak: '“너는 ○○ 전문가야, 고2 수준으로 표로” 붙이기',
-    tipTag: '프롬프트'
+    trap: '답이 마음에 안 들 때 질문을 통째로 새로 바꾸면, 왜 안 됐는지 알 수 없어요. “무엇이 빠졌는지” 짚어 주고 조건 하나씩 바꾸는 게 빠른 길이에요.',
+    sub: { name: '주문서 설계자형', desc: '역할·맥락·조건·형식을 쪼개 주문하는 설계자 기질이 가장 두드러져요.' },
+    interp: {
+      high: '주문서처럼 질문을 설계할 줄 알아요. 이제 예시(모범 답안 1개)를 함께 주고, 조건을 하나씩 바꿔 비교 실험까지 해 보면 프로 수준이에요.',
+      mid: '궁금한 것·원하는 형식은 잘 붙이는데, 역할·맥락·예시 중 하나가 빠지는 때가 있어요. 질문을 보내기 전 “역할·맥락·조건·형식·예시” 5칸을 눈으로 훑어보세요.',
+      low: '질문이 짧게 끝나는 편이에요. “너는 10년 차 소방설비 엔지니어야. 나는 인천소방고 2학년이고, 고2 눈높이 5단계 체크리스트로 정리해 줘.” 이 한 줄 틀만 외워도 답이 달라져요.'
+    }
   },
   verify: {
     name: '검증·비판적 사고', icon: '🔍', color: '#2563EB',
@@ -311,7 +397,13 @@ const AXES = {
     shortStrong: '출처를 대조하고 교차 확인하는 검증 습관',
     weak: 'AI 답이 그럴듯하면 그냥 넘어가기 쉬워요. “출처 알려 줘”라고 묻고, 법제처·소방청 같은 공식 기관 자료와 한 번 더 맞춰 보는 습관을 붙여 보세요.',
     shortWeak: '“출처 알려 줘” + 공식 기관 자료로 대조하기',
-    tipTag: '검증'
+    trap: 'AI가 자신 있게 말할수록 더 조심해야 해요. 숫자·법 조항·통계는 특히 틀리기 쉬워서, “출처”와 “공식 자료 대조” 없이 과제에 쓰면 위험해요.',
+    sub: { name: '의심 많은 수사관형', desc: '출처를 묻고 교차 확인하는 수사관 기질이 가장 두드러져요.' },
+    interp: {
+      high: 'AI 답을 검증하는 눈이 이미 생겼어요. 이제 “사실/확인 필요”를 구분해 표시하고, 친구의 AI 답까지 같이 검증해 주면 팀의 신뢰를 지키는 사람이 돼요.',
+      mid: '한 가지 확인은 하는데, “공식 자료 대조”까지 가는 날이 반반이에요. 법 조항·숫자·날짜가 나오면 무조건 “출처 알려 줘”를 붙이는 습관을 들여 보세요.',
+      low: 'AI 답이 자연스러워서 그냥 믿기 쉬워요. AI는 틀린 내용도 “당연한 것처럼” 말하는 ‘환각’이 있어요. 중요한 답은 꼭 두 가지 자료로 맞춰 보세요.'
+    }
   },
   ethics: {
     name: '윤리·보안 의식', icon: '🛡️', color: '#7C3AED',
@@ -320,7 +412,13 @@ const AXES = {
     shortStrong: '개인정보·저작권·출처 표기를 스스로 챙김',
     weak: '편해서 올리는 사진·자료 속 개인정보를 한 번 더 보는 습관이 필요해요. 친구 얼굴·이름·번호·성적은 가리고, 과제에는 AI를 쓴 부분을 꼭 밝혀요.',
     shortWeak: '사진 속 개인정보 가리기 + AI 사용 표시하기',
-    tipTag: '윤리·보안'
+    trap: '“친구 사진쯤은 괜찮겠지”, “AI를 썼다고 굳이 말할 필요 없겠지”가 가장 흔한 함정이에요. 한 번 올린 사진·정보는 되돌릴 수 없어요.',
+    sub: { name: '안전선 수호자형', desc: '개인정보·저작권·출처 표기의 선을 지키는 수호자 기질이 가장 두드러져요.' },
+    interp: {
+      high: '개인정보·저작권·출처 표기를 스스로 챙기는 수준이에요. 이제 친구에게 “어디를 AI로 도왔는지 밝혀야 하는 이유”를 알려 주는 사람이 되어 보세요.',
+      mid: '중요한 순간엔 챙기지만, 급할 때 한 번씩 건너뛰어요. 사진을 올리기 전 “얼굴·이름·번호·학교” 4가지를 눈으로 확인하는 3초 습관만 붙이면 돼요.',
+      low: '편하게 쓰는 쪽으로 기울어 있어요. 한 번 올라간 사진·정보는 지울 수 없다는 걸 기억하고, 과제에는 “AI로 도운 부분”을 꼭 밝혀 주세요.'
+    }
   },
   field: {
     name: '현장·전공 접목력', icon: '🚒', color: '#0F9D8A',
@@ -329,83 +427,147 @@ const AXES = {
     shortStrong: '소방·전공 지식을 AI와 현장으로 연결',
     weak: 'AI를 공부와 따로 떨어진 도구로 두기 쉬워요. 자격증 문제·실습·소방드론·무인소방로봇 같은 전공 이슈를 AI에게 직접 물어보며 연결해 보세요.',
     shortWeak: '자격증·실습·소방드론을 AI에게 직접 묻기',
-    tipTag: '전공 접목'
+    trap: 'AI를 “국어 숙제 도구”로만 쓰면, 정작 나의 경쟁력인 전공과 연결되지 않아요. 소방·전기·기계·설비 지식에 AI를 붙인 사람이 가장 희소해요.',
+    sub: { name: '현장 연결 엔지니어형', desc: '전공 지식을 실제 소방 현장과 연결하는 엔지니어 기질이 가장 두드러져요.' },
+    interp: {
+      high: '전공 지식을 AI와 현장으로 연결하는 힘이 커요. 이제 “내가 배운 것으로 어떤 작은 결과물을 만들까?”를 정해 소꿈디·프로젝트로 남겨 보세요.',
+      mid: '전공과 AI를 연결해 본 적은 있지만 자주는 아니에요. 자격증 오답노트를 AI로 “내 약점 퀴즈 5문제”로 바꾸는 것부터 시작하면 바로 매일 쓸 수 있어요.',
+      low: 'AI와 전공이 아직 따로 놀아요. 오늘 배운 소방·전기·기계 용어 하나를 AI에게 “실제 현장에서 어떻게 쓰여?”라고 물어보는 것만으로 연결이 시작돼요.'
+    }
   }
 };
 
-const QUESTIONS = [
-  /* ---------- 활용 습관 ---------- */
-  { axis: 'usage', q: '과제나 궁금한 게 생겼을 때, 나는?', d: '2026년, 요즘 학생들의 AI 사용 습관을 떠올려 보세요.',
-    opts: ['거의 검색해 본 적이 없다. 뭐가 뭔지 잘 모르겠다.', '가끔 궁금하면 검색하듯 한두 번 물어본다.', '숙제·정리·요약할 때 자주 챙겨서 쓴다.', '일상 루틴처럼 AI에게 먼저 묻는다. 안 쓰면 어색할 정도다.'] },
-  { axis: 'usage', q: '수업 필기와 복습, 나는 이렇게 해요.', d: '',
-    opts: ['손으로 적은 필기만 본다. AI는 수업과 따로 논다.', '모르는 용어만 검색해서 확인한다.', '필기 내용을 AI에 붙여 요약이나 예상 문제를 만들어 달라고 종종 한다.', '수업 뒤 AI로 요약 → 예상 문제 → 오답노트까지 내 루틴으로 돌린다.'] },
-  { axis: 'usage', q: '새로운 AI 도구나 사이트가 나오면?', d: '',
-    opts: ['그런 건 잘 모르겠고 익숙한 것만 쓴다.', '뉴스에서 본 게 뭔지 궁금하면 설명 영상을 찾아본다.', '일단 켜 보고 뭐가 되는지 두세 번 눌러 본다.', '어떤 일을 더 편하게 해 줄지 생각하며 내 과제·업무에 직접 붙여 비교해 본다.'] },
+/* ---------- 35문항: 5축 × 7문항 (일반 행동 + 상황판단 + 역채점) ---------- */
+const ITEMS = {
+  usage: [
+    { q: '과제나 궁금한 게 생기면 나는 AI(챗GPT·제미나이 등)에게 먼저 물어보는 편이다.', sit: false },
+    { q: '수업 필기 내용을 AI에 붙여 넣어 요약하거나 예상 문제를 만들어 달라고 해 본 적이 있다.', sit: true },
+    { q: '새로운 AI 도구가 나와도 귀찮아서 잘 챙겨 쓰지는 않는다.', rev: true, sit: false },
+    { q: '실습 보고서나 수행평가 자료를 준비할 때, AI에게 목차나 아이디어를 먼저 물어본다.', sit: true },
+    { q: '모르는 소방 용어나 전공 개념이 나오면 검색보다 AI에게 “고2 눈높이로 설명해 줘”라고 묻는다.', sit: false },
+    { q: 'AI는 재미로 한두 번 써 보고, 공부나 진로에는 거의 쓰지 않는다.', rev: true, sit: true },
+    { q: 'AI를 쓰는 나만의 루틴(예: 수업 끝나면 요약 → 예상 문제 → 오답 정리)이 하나 이상 있다.', sit: false }
+  ],
+  prompt: [
+    { q: 'AI에게 물을 때 “너는 ○○ 전문가야”처럼 역할을 먼저 정해 주는 편이다.', sit: false },
+    { q: 'AI에게 물을 때는 짧게 한두 문장으로 묻는 게 편하고, 조건을 붙이는 건 번거롭다.', rev: true, sit: true },
+    { q: '발표 자료를 만들 때 AI에게 “고2 수준으로, 3줄 표로”처럼 원하는 형식을 지정해 달라고 한다.', sit: true },
+    { q: 'AI 답이 내가 원한 것과 다르면 “왜 이렇게 나왔어?”라고 이유를 묻고 조건을 바꿔 다시 시킨다.', sit: true },
+    { q: 'AI 답이 마음에 안 들면 다른 질문을 새로 찾아보는 편이고, 같은 질문을 다듬어 다시 묻지는 않는다.', rev: true, sit: false },
+    { q: '“너는 10년 차 소방설비 엔지니어야. 스프링클러 점검을 고2 눈높이 5단계 체크리스트로 정리해 줘”처럼 역할·맥락·형식을 함께 주문해 본 적이 있다.', sit: true },
+    { q: 'AI에게 예시(좋은 답안 1개)를 먼저 보여 주고 그 형식대로 만들어 달라고 부탁한다.', sit: false }
+  ],
+  verify: [
+    { q: 'AI가 알려 준 법 조항이나 숫자가 나오면 “출처 알려 줘”라고 다시 확인한다.', sit: false },
+    { q: 'AI가 “2026년 소방법이 이렇게 바뀌었다”고 말하면, 법제처·소방청 같은 공식 자료에서 직접 대조해 본다.', sit: true },
+    { q: 'AI가 지어낸 답(환각)일 수 있다는 걸 알고, 중요한 내용은 두 가지 이상 자료로 교차 확인한다.', sit: false },
+    { q: 'AI가 숫자와 조항을 그럴듯하게 정리해 주면 굳이 또 확인할 필요는 없다고 생각한다.', rev: true, sit: true },
+    { q: '친구가 “AI가 이렇게 알려 줬는데?”라고 하면, 어느 AI에 뭐라고 물었는지 되묻고 같이 원문을 찾아본다.', sit: true },
+    { q: 'AI 답을 과제에 쓸 때 “사실”과 “확인 필요”를 구분해서 표시해 둔다.', sit: false },
+    { q: 'AI가 자신 있게 말하면 틀릴 가능성은 거의 없다고 믿는 편이다.', rev: true, sit: false }
+  ],
+  ethics: [
+    { q: 'AI에게 사진을 올리기 전에 친구 얼굴·이름·학교·번호가 보이면 지우거나 가린다.', sit: false },
+    { q: '과제에 AI가 만든 글이나 그림을 썼다는 걸 굳이 밝힐 필요는 없다고 생각한다.', rev: true, sit: true },
+    { q: '친구와 찍은 사진을 AI 편집에 쓰려고 할 때, 친구에게 먼저 물어보고 OK를 받는다.', sit: true },
+    { q: 'AI가 만든 그림·글을 발표 자료에 쓸 때 저작권·초상권이 걸릴 수 있는지 한 번 점검한다.', sit: true },
+    { q: '비밀번호·주민번호·집 주소처럼 민감한 정보는 AI 채팅창에 입력하지 않는다.', sit: false },
+    { q: '친구 얼굴이 나온 사진쯤은 AI로 바꿔 봐도 큰 문제는 없다고 생각한다.', rev: true, sit: false },
+    { q: 'AI 도움을 받은 부분은 “어디를 AI로 도왔는지” 밝히고, 최종 확인과 책임은 내가 진다.', sit: false }
+  ],
+  field: [
+    { q: '소방드론·무인소방로봇·AI 119 같은 뉴스를 보면 내 학과와 어떻게 연결되는지 생각해 본다.', sit: false },
+    { q: '자격증 공부를 할 때, 내가 틀린 문제만 모아 “내 약점 퀴즈 5문제”를 만들어 달라고 시킨 적이 있다.', sit: true },
+    { q: '수업(소방학개론·소방법규·설비 실습)에서 배운 내용을 AI에게 “실제 현장이라면?”으로 바꿔 질문해 본 적이 있다.', sit: true },
+    { q: 'AI는 공부와 따로 노는 도구라서, 전공 실습이나 자격증 준비에는 잘 안 쓴다.', rev: true, sit: false },
+    { q: '소방·전기·기계·설비 현장에서 AI가 어떤 일을 할 수 있을지 구체적인 예를 2가지 이상 말할 수 있다.', sit: false },
+    { q: '배운 전공 지식으로 작은 결과물(보고서·포스터·점검 체크리스트·자동화)을 AI와 함께 만들어 본 적이 있다.', sit: true },
+    { q: '드론·로봇·AI 같은 신기술은 소방 현장과는 거리가 멀다고 생각한다.', rev: true, sit: false }
+  ]
+};
 
-  /* ---------- 프롬프트 설계력 ---------- */
-  { axis: 'prompt', q: 'AI에게 물을 때 나는?', d: '같은 AI라도 묻는 방식에 따라 답의 질이 달라져요.',
-    opts: ['“소방 알려 줘”처럼 한두 단어만 던진다.', '궁금한 것을 다듬어 한두 문장으로 묻는다.', '상황·목표·원하는 형식을 붙여서 묻는다. 예: “고2 수준으로 표로 정리해 줘.”', '역할·맥락·조건·출력 형식·예시까지 나눠서 주문서처럼 쓴다.'] },
-  { axis: 'prompt', q: 'AI가 준 답이 내가 원한 것과 다를 때?', d: '',
-    opts: ['“안 되네” 하고 다른 걸 찾아본다.', '같은 질문을 살짝 바꿔서 다시 물어본다.', '“왜 이렇게 나왔어?”라고 이유를 묻고 다시 시킨다.', '무엇이 빠졌는지 짚어 주고, 조건을 하나씩 바꿔 가며 원하는 답이 나올 때까지 다듬는다.'] },
-  { axis: 'prompt', q: '보고서나 발표 자료를 AI의 도움으로 만들 때?', d: '',
-    opts: ['쓸 일이 없다. 직접 다 쓴다.', '아이디어만 몇 개 물어본다.', '목차(개요)를 AI로 잡고, 내용은 내가 채운다.', '“너는 10년 차 소방설비 엔지니어야”처럼 역할을 주고, 초안 받기 → 내가 고치기 → 다시 검토 맡기기 순서로 일한다.'] },
+/* 7쪽 × 5문항: 쪽마다 5개 축에서 1문항씩 → 한 쪽에 역채점 1~2개가 섞임 */
+const TOTAL_Q = 35;
+const PAGE_SIZE = 5;
+const TOTAL_PAGES = 7;
+const QUESTIONS = [];
+for (let p = 0; p < TOTAL_PAGES; p++) {
+  AXIS_ORDER.forEach(a => {
+    const it = ITEMS[a][p];
+    QUESTIONS.push({ axis: a, sub: p + 1, rev: !!it.rev, sit: !!it.sit, q: it.q });
+  });
+}
 
-  /* ---------- 검증·비판적 사고 ---------- */
-  { axis: 'verify', q: 'AI가 “소방법이 2026년에 이렇게 바뀌었다”고 말하면?', d: '',
-    opts: ['그런가 보다 하고 받아 적는다.', '너무 확신하면 좀 의심은 한다.', '“출처 알려 줘”라고 물어보고 확인한다.', '법제처·소방청 같은 공식 자료에서 직접 찾아 대조하고, 틀린 부분을 정정한다.'] },
-  { axis: 'verify', q: 'AI 답 안에 숫자나 법 조항이 들어 있을 때?', d: '',
-    opts: ['숫자가 있으니 맞는 줄 안다.', '말이 되는지 한 번 읽어 본다.', '최신인지, 지어낸 게 아닌지 한 가지는 다시 확인한다.', '두 가지 이상 자료를 교차 확인하고, “사실”과 “확인 필요”를 구분해 표시해 둔다.'] },
-  { axis: 'verify', q: '친구가 “AI가 이렇게 알려 줬는데?”라고 할 때?', d: '',
-    opts: ['그렇겠거니 믿는다.', '내가 아는 것과 다르면 “이상한데?” 하고 넘긴다.', '“어느 AI야? 뭐라고 물었는데?”라고 되묻는다.', '같이 원문을 찾아보고, AI마다 다르게 답할 수 있다는 점까지 짚어 준다.'] },
-
-  /* ---------- 윤리·보안 의식 ---------- */
-  { axis: 'ethics', q: 'AI에게 사진을 올리려고 할 때?', d: '',
-    opts: ['그냥 올린다. 별생각 없다.', '부끄러운 사진만 아니면 올려도 된다고 생각한다.', '얼굴·이름·학교 같은 게 보이면 지우거나 가려서 올린다.', '친구 얼굴·이름·번호·성적은 절대 올리지 않고, 꼭 필요하면 본인 동의를 받아야 한다는 걸 안다.'] },
-  { axis: 'ethics', q: 'AI가 만든 그림·글이 내 과제에 들어갔을 때?', d: '',
-    opts: ['내가 만든 것처럼 낸다.', '어디선가 봤지만 출처까지는 안 적는다.', '선생님께 AI를 썼다고 말씀드린다.', '“어디를 AI로 도왔는지”를 출처로 밝히고, 최종 확인과 책임은 내가 진다는 걸 안다.'] },
-  { axis: 'ethics', q: 'AI가 만든 답이나 그림을 발표 자료에 쓸 때?', d: '',
-    opts: ['그대로 복사해서 붙인다.', '내 말투로 조금만 고친다.', '저작권·초상권이 걸릴 수 있다는 걸 알고, 인용 표시를 하려고 노력한다.', '남의 저작물을 그대로 쓰지 않았는지, 초상권·개인정보 침해는 없는지 한 번 점검하고 쓴다.'] },
-
-  /* ---------- 현장·전공 접목력 ---------- */
-  { axis: 'field', q: '소방드론·무인소방로봇·AI 119 같은 뉴스를 보면?', d: '',
-    opts: ['“신기하다”로 끝난다.', '이게 우리 학과랑 무슨 상관인지 정도는 떠오른다.', '“내가 3학년 때 뭘 준비하면 저걸 다뤄 볼 수 있지?”를 생각해 본 적이 있다.', '안에 든 AI 기술(열화상 인식·경로 계획·자율주행)이 어떻게 작동하는지 찾아보고, 관련 자격증·프로젝트와 연결해 본다.'] },
-  { axis: 'field', q: '자격증 공부(소방시설·전기·기계·용접 등)를 할 때?', d: '',
-    opts: ['교재만 본다. AI는 안 쓴다.', '모르는 문제 하나 정도만 검색한다.', 'AI에게 문제를 내 달라거나, 틀린 이유를 설명해 달라고 한다.', '내가 틀린 문제를 모아 “내 약점만 공략하는 퀴즈 5문제”를 만들어 달라고 시킨다.'] },
-  { axis: 'field', q: '수업(소방학개론·소방법규·설비 실습)에서 AI를 써 볼 기회가 있다면?', d: '',
-    opts: ['귀찮다. 그냥 수업만 듣는다.', '실습 중 모르는 용어를 물어보는 정도는 해 볼 수 있다.', '내 전공과 비슷한 문제를 AI로 풀어 보고, 그 결과를 수업에서 말해 본 적이 있다.', '배운 것을 “실제 현장에서 어떻게 쓰일까?”로 바꿔 질문하고, 작은 결과물(보고서·포스터·자동화)까지 만들어 본다.'] }
-];
-const TOTAL_Q = QUESTIONS.length; // 15
-
-/* ---------- 레벨 (총점 15~60) ---------- */
+/* ---------- 레벨 (100점 환산 기준) ---------- */
 const LEVELS = [
-  { lv: 1, min: 15, max: 27, img: 'img/lv1_spark.jpg', emoji: '🔥', name: '불씨 새싹', role: 'AI 입문 탐색가',
+  { lv: 1, min: 0, max: 26, img: 'img/lv1_spark.jpg', emoji: '🔥', name: '불씨 새싹', role: 'AI 입문 탐색가',
     tag: '아직 불씨, 하지만 켜는 순간 달라져요',
+    core: ['궁금증이 많음', '시작하는 용기', '배우는 속도'],
     desc: 'AI를 궁금할 때 잠깐 만나는 도구로 두고 있어요. 대신 “해 볼까?” 하는 에너지가 좋아요. 오늘부터 AI에게 한 줄만 물어보는 습관을 붙이면, 일주일 뒤에는 친구들이 “너 어떻게 했어?”라고 물을 정도로 달라져요.',
     next: '오늘 저녁, 궁금한 것 하나를 AI에게 묻고 “더 쉽게 설명해 줘”라고 한 번만 더 물어보세요.',
-    pledge: '오늘부터 AI에게 한 번 더 “왜?”라고 물어보는 사람이 되겠다.' },
-  { lv: 2, min: 28, max: 36, img: 'img/lv2_retriever.jpg', emoji: '🔍', name: '똑똑 검색러', role: 'AI 질문 루키',
+    pledge: '오늘부터 AI에게 한 번 더 “왜?”라고 물어보는 사람이 되겠다.',
+    challenge: '나는 인천소방고 2학년이야. 오늘 수업에서 새로 나온 소방 용어 3개를 골라, 중학생도 이해할 수 있게 3줄씩 쉽게 설명해 줘.',
+    routine: [
+      { w: '1주차', h: '매일 질문 1개 + “더 쉽게”', p: '저녁에 궁금한 것 하나를 AI에게 묻고, “더 쉽게 설명해 줘”를 한 번 더 붙여요.' },
+      { w: '2주차', h: '“고2 눈높이로 3줄” 붙이기', p: '“나는 인천소방고 2학년이야. 고2 눈높이로 3줄로 정리해 줘”를 질문 끝에 붙여요.' },
+      { w: '3주차', h: '이상한 점 1개 찾아 묻기', p: 'AI 답에서 “어? 이건 아닌데” 싶은 부분을 골라 “출처 알려 줘”라고 물어요.' },
+      { w: '4주차', h: '친구에게 3줄로 설명', p: '내 학과 관련 질문 1개를 AI로 정리해, 친구에게 3줄로 설명해 봐요.' }
+    ] },
+  { lv: 2, min: 27, max: 46, img: 'img/lv2_retriever.jpg', emoji: '🔍', name: '똑똑 검색러', role: 'AI 질문 루키',
     tag: '질문 하나로 답을 찾고, 꼬리질문까지 가요',
+    core: ['빠른 검색 감각', '꼬리질문', '필요할 때 꺼내 쓰기'],
     desc: '궁금한 게 생기면 AI에게 먼저 묻고, 답이 이상하면 다시 묻는 힘이 있어요. 이미 검색의 달인이에요. 이제 “어떻게 묻는지”만 다듬으면 한 달 안에 실전형으로 레벨 업해요.',
     next: '질문 끝에 “고2 수준으로, 3줄 표로”처럼 조건과 형식을 한 가지만 붙여 보세요.',
-    pledge: '오늘부터 질문에 “조건 한 줄”을 꼭 붙여서 묻겠다.' },
-  { lv: 3, min: 37, max: 44, img: 'img/lv3_prompt.jpg', emoji: '🎧', name: '프롬프트 조율사', role: 'AI 실전 활용가',
+    pledge: '오늘부터 질문에 “조건 한 줄”을 꼭 붙여서 묻겠다.',
+    challenge: '나는 인천소방고 2학년이야. 아래 내 질문을 “질문 → 조건(고2 수준·3줄·표) → 예시” 순서로 더 좋은 질문으로 고쳐 줘. 내 질문: (여기에 내 질문을 붙여넣기)',
+    routine: [
+      { w: '1주차', h: '질문마다 조건 1줄', p: '질문 끝에 “고2 수준으로, 3줄 표로”처럼 조건과 형식을 하나씩 붙여요.' },
+      { w: '2주차', h: '“왜 이렇게 나왔어?” 묻기', p: '답이 마음에 안 들면 이유를 묻고, 조건 하나를 바꿔 다시 시켜요.' },
+      { w: '3주차', h: '숫자·법 조항 1개 대조', p: 'AI 답에 나온 숫자나 법 조항을 법제처·소방청 같은 공식 자료에서 직접 확인해요.' },
+      { w: '4주차', h: 'AI 도움 부분 밝히기', p: '내 과제에 “어디를 AI로 도왔는지”를 적는 문장을 한 줄 붙여 봐요.' }
+    ] },
+  { lv: 3, min: 47, max: 64, img: 'img/lv3_prompt.jpg', emoji: '🎧', name: '프롬프트 조율사', role: 'AI 실전 활용가',
     tag: '조건과 형식을 주문서처럼 쪼개는 중',
+    core: ['주문서형 질문', '초안 → 내 것으로 고치기', '작업 파트너 감각'],
     desc: '상황·목표·형식을 붙여 물을 줄 알고, 초안을 받아 내 것으로 고쳐요. AI를 “검색창”이 아니라 “작업 파트너”로 쓰고 있어요. 이제 “근거 확인”만 습관이 되면 완성형이에요.',
     next: 'AI 답을 받으면 “이 내용의 출처와 틀릴 수 있는 부분을 알려 줘”를 꼭 한 번 더 물어보세요.',
-    pledge: '오늘부터 AI의 답은 “초안”으로만 쓰고, 최종 확인은 내가 하겠다.' },
-  { lv: 4, min: 45, max: 51, img: 'img/lv4_verifier.jpg', emoji: '🛡️', name: '팩트체크 지휘관', role: 'AI 검증 마스터',
+    pledge: '오늘부터 AI의 답은 “초안”으로만 쓰고, 최종 확인은 내가 하겠다.',
+    challenge: '나는 인천소방고 2학년이야. 내가 받은 아래 답에서 ① 사실과 다른 부분 ② 더 확인이 필요한 부분 ③ 내가 덧붙이면 좋을 질문 1개를 표로 정리해 줘. 아래 답: (여기에 AI 답을 붙여넣기)',
+    routine: [
+      { w: '1주차', h: '4요소 질문 설계', p: '역할·맥락·조건·형식을 한 번에 넣어 질문을 주문서처럼 써요.' },
+      { w: '2주차', h: '모든 답에 “출처·틀릴 점”', p: '답을 받을 때마다 “출처와 틀릴 수 있는 부분을 알려 줘”를 붙여요.' },
+      { w: '3주차', h: '개인정보 체크 3항목', p: '사진·자료를 올리기 전 확인할 체크리스트 3가지를 만들어 메모해 둬요.' },
+      { w: '4주차', h: '“실제 현장이라면?” 질문', p: '수업 내용 1개를 현장 질문으로 바꿔 AI와 작은 결과물을 만들어요.' }
+    ] },
+  { lv: 4, min: 65, max: 80, img: 'img/lv4_verifier.jpg', emoji: '🛡️', name: '팩트체크 지휘관', role: 'AI 검증 마스터',
     tag: 'AI가 준 답을 검증하고 다시 지휘해요',
+    core: ['교차 검증', '윤리·출처 감각', 'AI를 다시 지휘'],
     desc: 'AI를 믿되, 공식 자료로 대조하고 출처·윤리까지 챙기는 수준이에요. AI가 지어낸 답(환각)을 골라내는 눈이 이미 생겼어요. 이제 “설계와 협업”을 더하면 학교에서 AI 프로젝트 리더를 맡을 수 있어요.',
     next: '친구 한 명에게 내가 쓰는 프롬프트 공식(역할·맥락·조건·형식)을 가르쳐 주고, 같이 작은 결과물을 만들어 보세요.',
-    pledge: '오늘부터 AI로 내 공부·실습 과정 하나를 직접 설계하고, 검증한 뒤 공유하겠다.' },
-  { lv: 5, min: 52, max: 60, img: 'img/lv5_architect.jpg', emoji: '🚀', name: 'AX 아키텍트', role: 'AI 설계·협업 리더',
+    pledge: '오늘부터 AI로 내 공부·실습 과정 하나를 직접 설계하고, 검증한 뒤 공유하겠다.',
+    challenge: '너는 10년 차 소방시설 점검 전문가야. 우리 학교 건물의 소방점검 체크리스트를 5단계로 설계하고, 단계마다 AI가 도울 수 있는 일과 내가 직접 확인해야 할 일을 나눠 표로 정리해 줘.',
+    routine: [
+      { w: '1주차', h: '사실/확인 필요 노트', p: 'AI 답을 “사실”과 “확인 필요”로 나눠 표시하는 나만의 노트를 만들어요.' },
+      { w: '2주차', h: '프롬프트 공식 가르치기', p: '친구 1명에게 역할·맥락·조건·형식 공식을 알려 주고 같이 써 봐요.' },
+      { w: '3주차', h: '내 약점 퀴즈 10문제', p: '전공·자격증 오답을 모아 AI로 “내 약점만 공략하는 퀴즈 10문제”를 만들어 풀어요.' },
+      { w: '4주차', h: '현장 문제 5단계 설계', p: '소방 현장 문제 1개를 골라 AI와 해결 과정 5단계를 설계해 발표해요.' }
+    ] },
+  { lv: 5, min: 81, max: 100, img: 'img/lv5_architect.jpg', emoji: '🚀', name: 'AX 아키텍트', role: 'AI 설계·협업 리더',
     tag: '일의 방식 자체를 AI로 다시 설계해요',
+    core: ['문제 정의', 'AI로 일 재설계', '검증·윤리까지 리드'],
     desc: 'AI를 도구로 넘어, 공부와 프로젝트의 과정을 설계하고 검증·윤리까지 챙겨요. 2026년 기업이 찾는 “AX 인재”의 씨앗이 이미 여기 있어요. 이제 친구에게 알려 주고, 실제 소방 현장 문제로 작은 프로젝트를 설계해 보세요.',
     next: '우리 학과와 관련된 현장 문제 하나(예: 소방점검 체크리스트 자동화)를 골라, AI로 해결 과정을 설계해 소꿈디 활동으로 발표해 보세요.',
-    pledge: '오늘부터 AI로 내 전공의 현장 문제 하나를 설계하고, 팀과 함께 검증하겠다.' }
+    pledge: '오늘부터 AI로 내 전공의 현장 문제 하나를 설계하고, 팀과 함께 검증하겠다.',
+    challenge: '너는 소방 AX 컨설턴트야. 우리 학교(또는 우리 학과)에서 반복되는 불편 한 가지를 골라, AI로 해결하는 4주 프로젝트 계획(목표·필요 자료·검증 방법·윤리 점검·발표)을 표로 설계해 줘. 내가 고른 문제: (여기에 적기)',
+    routine: [
+      { w: '1주차', h: '현장 문제 1개 정의', p: '우리 학과에서 반복되는 불편을 하나 고르고, AI로 해결 과정을 설계해요.' },
+      { w: '2주차', h: '팀 프로젝트로 확장', p: '같은 문제를 팀으로 넓혀 역할 분담과 검증 규칙을 정해요.' },
+      { w: '3주차', h: '출처·오류·윤리 검토서', p: '결과물의 출처·오류 가능성·개인정보 문제를 점검한 보고서를 써요.' },
+      { w: '4주차', h: '소꿈디 발표 · v2', p: '소꿈디·동아리에서 발표하고 피드백을 반영해 두 번째 버전을 만들어요.' }
+    ] }
 ];
 
-/* ---------- 맞춤 프롬프트 (가장 약한 축 기준) ---------- */
+/* ---------- 맞춤 프롬프트 (약한 축 기준) ---------- */
 function cheatPrompt(axis, dept) {
   const d = dept && dept !== '아직 탐색 중' ? dept : '';
   const who = d ? `나는 인천소방고 ${d} 2학년이야.` : '나는 인천소방고 2학년이야.';
@@ -428,9 +590,31 @@ function cheatPrompt(axis, dept) {
 }
 
 /* ============================================================
-   상태
+   상태 · 저장
    ============================================================ */
-const state = { ans: [], idx: 0, nick: '', dept: '', result: null, locked: false };
+const state = { ans: [], page: 0, nick: '', dept: '', result: null, saved: null };
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || o.v !== 2 || !Array.isArray(o.ans) || o.ans.length !== TOTAL_Q) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function saveStore(extra) {
+  try {
+    const base = {
+      v: 2, nick: state.nick, dept: state.dept, page: state.page,
+      ans: state.ans.map(a => (a === null || a === undefined) ? null : a),
+      done: false, updated: Date.now()
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign(base, extra || {})));
+  } catch (e) {}
+}
+function clearStore() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+const countDone = arr => arr.reduce((n, a) => n + (a !== null && a !== undefined ? 1 : 0), 0);
 
 /* ============================================================
    화면 전환
@@ -445,12 +629,34 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove('show'), 2400);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
 /* ============================================================
    시작 화면
    ============================================================ */
+function refreshStart() {
+  const o = loadStore();
+  state.saved = o;
+  const box = $('#resumeBox');
+  if (!o) { box.classList.add('hide'); return; }
+  const done = countDone(o.ans);
+  box.classList.remove('hide');
+  $('#nickname').value = o.nick || '';
+  state.dept = o.dept || '';
+  $('#deptChips').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.dept === state.dept));
+  if (o.done) {
+    $('#resumeTitle').textContent = '이전 검사 결과가 있어요';
+    $('#resumeDesc').textContent = '이 기기에 저장된 결과를 다시 볼 수 있어요. 새로 검사하려면 오른쪽 버튼을 눌러 주세요.';
+    $('#resumeBtn').textContent = '저장된 결과 다시 보기 →';
+    $('#resumeBtn').dataset.mode = 'result';
+  } else {
+    $('#resumeTitle').textContent = `이어서 할까요? (${done} / 35문항 완료)`;
+    $('#resumeDesc').textContent = `중간에 끊겨도 괜찮아요. 저장된 ${done}개 답부터 이어서 하면 돼요.`;
+    $('#resumeBtn').textContent = '이어서 하기 →';
+    $('#resumeBtn').dataset.mode = 'resume';
+  }
+}
 $('#deptChips').addEventListener('click', e => {
   const b = e.target.closest('button[data-dept]');
   if (!b) return;
@@ -459,137 +665,261 @@ $('#deptChips').addEventListener('click', e => {
   if (!was) b.classList.add('on');
   state.dept = was ? '' : b.dataset.dept;
 });
-$('#startBtn').addEventListener('click', () => {
+function startFresh() {
   state.nick = ($('#nickname').value || '').trim().slice(0, 12);
   state.ans = new Array(TOTAL_Q).fill(null);
-  state.idx = 0;
+  state.page = 0;
   state.result = null;
-  renderQuiz();
+  clearStore();
+  saveStore();
+  renderPage();
+  show('quiz');
+}
+$('#startBtn').addEventListener('click', startFresh);
+$('#freshBtn').addEventListener('click', () => { clearStore(); refreshStart(); startFresh(); });
+$('#resumeBtn').addEventListener('click', () => {
+  const o = loadStore();
+  if (!o) { refreshStart(); return; }
+  state.nick = o.nick || ($('#nickname').value || '').trim().slice(0, 12);
+  state.dept = o.dept || state.dept;
+  state.ans = o.ans.slice();
+  state.page = Math.min(TOTAL_PAGES - 1, Math.max(0, o.page || 0));
+  if (o.done && countDone(state.ans) === TOTAL_Q) {
+    finishQuiz(true);
+    return;
+  }
+  // 마지막 답한 다음 미응답 쪽으로 안내
+  renderPage();
   show('quiz');
 });
 
 /* ============================================================
-   문항 화면
+   문항 화면 (1쪽 5문항 × 7쪽)
    ============================================================ */
-function renderQuiz() {
-  const q = QUESTIONS[state.idx];
-  const A = AXES[q.axis];
-  $('#axisName').textContent = A.icon + ' ' + A.name;
-  $('#qtag').textContent = `${A.icon} ${A.name} · ${(state.idx % 3) + 1}/3`;
-  $('#qtag').style.color = A.color;
-  $('#qn').textContent = state.idx + 1;
-  $('#pbar').style.width = Math.round((state.idx / TOTAL_Q) * 100) + '%';
-  $('#qtext').textContent = q.q;
-  $('#qd').textContent = q.d || '';
-  $('#qd').classList.toggle('hide', !q.d);
-  const letters = ['A', 'B', 'C', 'D'];
-  $('#opts').innerHTML = q.opts.map((t, i) =>
-    `<button type="button" data-i="${i}"${state.ans[state.idx] === i ? ' class="on"' : ''}><i>${letters[i]}</i><span>${t}</span></button>`
-  ).join('');
-  $('#backBtn').style.visibility = state.idx === 0 ? 'hidden' : 'visible';
-  state.locked = false;
+const LIKERT = [
+  ['1', '전혀<br>아니야'], ['2', '별로<br>아니야'], ['3', '반반이야'], ['4', '대체로<br>그래'], ['5', '완전<br>그래']
+];
+function renderPage() {
+  const p = state.page;
+  const qs = QUESTIONS.slice(p * PAGE_SIZE, p * PAGE_SIZE + PAGE_SIZE);
+  $('#pageName').textContent = `${p + 1}쪽 / ${TOTAL_PAGES}쪽`;
+  $('#pageLead').innerHTML = `이번 쪽은 <b>${p * PAGE_SIZE + 1}~${p * PAGE_SIZE + PAGE_SIZE}번</b> 문항이에요. 5문항 모두 고르면 다음 쪽이 열려요.`;
+  const html = qs.map((q, k) => {
+    const idx = p * PAGE_SIZE + k;
+    const A = AXES[q.axis];
+    const cur = state.ans[idx];
+    const opts = LIKERT.map((L, i) =>
+      `<button type="button" data-i="${i}"${cur === i ? ' class="on"' : ''} aria-label="${i + 1}점 ${L[1].replace('<br>', ' ')}"><i>${L[0]}</i><em>${L[1]}</em></button>`
+    ).join('');
+    return `<div class="qcard" id="qc-${idx}" data-idx="${idx}">
+      <div class="qh">
+        <span class="qtag">${A.icon} ${A.name} · ${q.sub}/7</span>
+        <span class="qtype">${q.sit ? '상황 속 선택' : '평소의 나'}</span>
+        <span class="qnum">Q${String(idx + 1).padStart(2, '0')}</span>
+      </div>
+      <h2>${q.q}</h2>
+      <div class="likert" role="group" aria-label="1점 전혀 아니야부터 5점 완전 그래까지">${opts}</div>
+    </div>`;
+  }).join('');
+  $('#pages').innerHTML = html;
+  $('#backBtn').disabled = p === 0;
+  $('#nextBtn').textContent = p === TOTAL_PAGES - 1 ? '결과 보기 🎯' : '다음 5문항 →';
+  updateProgress();
+}
+function updateProgress() {
+  const done = countDone(state.ans);
+  $('#answered').textContent = done;
+  $('#pbar').style.width = Math.round(done / TOTAL_Q * 100) + '%';
+  // 현재 쪽 5문항 모두 답했으면 다음 버튼 강조
+  const start = state.page * PAGE_SIZE;
+  const pageDone = state.ans.slice(start, start + PAGE_SIZE).every(a => a !== null);
+  $('#nextBtn').style.opacity = pageDone ? '1' : '.72';
+}
+$('#pages').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  const card = b.closest('.qcard');
+  const idx = Number(card.dataset.idx);
+  const i = Number(b.dataset.i);
+  state.ans[idx] = i;
+  card.querySelectorAll('button[data-i]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  card.classList.remove('miss');
+  saveStore();
+  updateProgress();
+});
+function goNext() {
+  const start = state.page * PAGE_SIZE;
+  const missing = [];
+  for (let i = start; i < start + PAGE_SIZE; i++) if (state.ans[i] === null) missing.push(i);
+  if (missing.length) {
+    missing.forEach(i => { const el = document.getElementById('qc-' + i); if (el) el.classList.add('miss'); });
+    const first = document.getElementById('qc-' + missing[0]);
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`아직 안 고른 문항이 ${missing.length}개 있어요. 빨간 테두리 문항을 골라 주세요!`);
+    return;
+  }
+  if (state.page < TOTAL_PAGES - 1) {
+    state.page++;
+    saveStore();
+    renderPage();
+    window.scrollTo(0, 0);
+  } else {
+    finishQuiz(false);
+  }
+}
+function goBack() {
+  if (state.page === 0) return;
+  state.page--;
+  saveStore();
+  renderPage();
   window.scrollTo(0, 0);
 }
-
-$('#opts').addEventListener('click', e => {
-  const b = e.target.closest('button[data-i]');
-  if (!b || state.locked) return;
-  state.locked = true;
-  const i = Number(b.dataset.i);
-  state.ans[state.idx] = i;
-  $('#opts').querySelectorAll('button').forEach(x => x.classList.remove('on'));
-  b.classList.add('on');
-  setTimeout(() => {
-    if (state.idx < TOTAL_Q - 1) {
-      state.idx++;
-      renderQuiz();
-    } else {
-      finishQuiz();
-    }
-  }, 230);
-});
-
-$('#backBtn').addEventListener('click', () => {
-  if (state.idx === 0) return;
-  state.idx--;
-  renderQuiz();
-});
+$('#nextBtn').addEventListener('click', goNext);
+$('#backBtn').addEventListener('click', goBack);
 
 /* ============================================================
    채점
    ============================================================ */
-function finishQuiz() {
-  if (state.ans.some(a => a === null)) {
-    state.idx = state.ans.findIndex(a => a === null);
-    renderQuiz();
+function calcReliability(ans) {
+  const vals = ans.map(a => a + 1);
+  let run = 1, maxRun = 1;
+  for (let i = 1; i < vals.length; i++) {
+    if (vals[i] === vals[i - 1]) { run++; if (run > maxRun) maxRun = run; } else run = 1;
+  }
+  const extreme = vals.filter(v => v === 1 || v === 5).length;
+  const mid = vals.filter(v => v === 3).length;
+  const discord = [];
+  AXIS_ORDER.forEach(a => {
+    const fr = [], rr = [];
+    QUESTIONS.forEach((q, i) => {
+      if (q.axis !== a) return;
+      if (q.rev) rr.push(6 - vals[i]); else fr.push(vals[i]);
+    });
+    const mean = arr => arr.reduce((s, x) => s + x, 0) / arr.length;
+    const gap = Math.abs(mean(fr) - mean(rr));
+    if (gap >= 1.8) discord.push({ axis: a, gap });
+  });
+  let score = 100;
+  if (maxRun >= 30) score -= 40; else if (maxRun >= 20) score -= 25; else if (maxRun >= 12) score -= 10;
+  if (extreme >= 29 || mid >= 22) score -= 15;
+  score -= Math.min(discord.length * 8, 32);
+  score = Math.max(0, Math.min(100, score));
+  let level, tone;
+  if (score >= 85) { level = '매우 높음'; tone = 'good'; }
+  else if (score >= 70) { level = '높음'; tone = 'good'; }
+  else if (score >= 50) { level = '보통'; tone = 'mid'; }
+  else { level = '낮음'; tone = 'low'; }
+  const notes = [];
+  if (discord.length === 0) notes.push({ cls: 'ok', t: '같은 성향을 묻는 정방향·역방향 문항에 비슷하게 답했어요. 응답이 일관돼요.' });
+  else notes.push({ cls: 'warn', t: `‘${discord.map(d => AXES[d.axis].name).join('·')}’ 축에서 비슷한 내용의 문항에 서로 다른 답이 나왔어요. 그 축 해석은 조금 여유 있게 봐 주세요.` });
+  if (maxRun >= 12) notes.push({ cls: 'warn', t: `같은 번호를 ${maxRun}번 연속으로 골랐어요. 한 문항씩 천천히 다시 골라 보면 더 정확해져요.` });
+  if (extreme >= 29) notes.push({ cls: 'warn', t: `1점·5점을 많이 골랐어요(35문항 중 ${extreme}개). 결과가 선명하게 나오지만, 극단 응답은 신뢰도를 조금 낮춰요.` });
+  if (mid >= 22) notes.push({ cls: 'warn', t: `3점(반반)을 많이 골랐어요(35문항 중 ${mid}개). 느낌을 조금 더 솔직하게 골라 보면 결과가 더 선명해져요.` });
+  if (notes.length === 1 && score >= 85) notes.push({ cls: 'ok', t: '찍지 않고 문항마다 다르게 답했어요. 믿고 봐도 좋은 신뢰도예요!' });
+  return { score, level, tone, notes, maxRun, extreme, mid, discord };
+}
+
+function computeResult() {
+  const ans = state.ans;
+  const axisRaw = {}, axisPct = {};
+  AXIS_ORDER.forEach(a => { axisRaw[a] = 0; });
+  let scoredTotal = 0;
+  QUESTIONS.forEach((q, i) => {
+    const val = ans[i] + 1;
+    const sc = q.rev ? 6 - val : val;
+    axisRaw[q.axis] += sc;
+    scoredTotal += sc;
+  });
+  AXIS_ORDER.forEach(a => { axisPct[a] = Math.round((axisRaw[a] - 7) / 28 * 100); });
+  const totalPct = Math.max(0, Math.min(100, Math.round((scoredTotal - 35) / 140 * 100)));
+  const lv = LEVELS.find(l => totalPct >= l.min && totalPct <= l.max) || LEVELS[LEVELS.length - 1];
+  const ranked = AXIS_ORDER.slice().sort((a, b) => axisPct[b] - axisPct[a] || AXIS_ORDER.indexOf(a) - AXIS_ORDER.indexOf(b));
+  const asc = AXIS_ORDER.slice().sort((a, b) => axisPct[a] - axisPct[b] || AXIS_ORDER.indexOf(b) - AXIS_ORDER.indexOf(a));
+  const reliability = calcReliability(ans);
+  return {
+    axisRaw, axisPct, totalPct, lv, ranked, asc,
+    top3: ranked.slice(0, 3), low2: asc.slice(0, 2),
+    weakest: asc[0], secondWeak: asc[1],
+    subAxis: ranked[0],
+    sub: new Set(AXIS_ORDER.map(a => axisPct[a])).size === 1
+      ? { name: '균형 탐색형', desc: '어느 한 축에 치우치지 않고 고르게 답한 균형 탐색형이에요.' }
+      : AXES[ranked[0]].sub,
+    reliability
+  };
+}
+
+function finishQuiz(restore) {
+  if (state.ans.some(a => a === null || a === undefined)) {
+    const first = state.ans.findIndex(a => a === null || a === undefined);
+    state.page = Math.floor(first / PAGE_SIZE);
+    renderPage();
+    show('quiz');
     toast('아직 답하지 않은 문항이 있어요.');
     return;
   }
-  const scores = {}; AXIS_ORDER.forEach(k => scores[k] = 0);
-  QUESTIONS.forEach((q, i) => { scores[q.axis] += state.ans[i] + 1; }); // 1~4점
-  const total = AXIS_ORDER.reduce((s, k) => s + scores[k], 0);        // 15~60
-  const lv = LEVELS.find(l => total >= l.min && total <= l.max) || LEVELS[0];
-  const ranked = AXIS_ORDER.slice().sort((a, b) => scores[b] - scores[a] || AXIS_ORDER.indexOf(a) - AXIS_ORDER.indexOf(b));
-  const asc = AXIS_ORDER.slice().sort((a, b) => scores[a] - scores[b] || AXIS_ORDER.indexOf(b) - AXIS_ORDER.indexOf(a));
-  // 강점 TOP 2 (동점 처리 포함) / 보완 1~2 (최하점, 2위와 1점 차 이내면 함께)
-  const topScore = scores[ranked[0]];
-  const top = ranked.filter(k => scores[k] >= topScore - 1).slice(0, 2);
-  if (top.length < 2) top.push(ranked[1]);
-  const low = [asc[0]];
-  if (asc[1] && scores[asc[1]] - scores[asc[0]] <= 1) low.push(asc[1]);
-  state.result = { scores, total, lv, ranked, top, low, weakest: asc[0] };
+  state.result = computeResult();
+  saveStore({ done: true });
   buildResult();
   show('result');
 }
 
 /* ============================================================
-   레이더 차트 (순수 인라인 SVG)
+   레이더 차트 (순수 인라인 SVG · 0~100%)
    ============================================================ */
-function radarSVG(scores) {
-  const W = 440, H = 320, cx = 220, cy = 158, R = 86;
-  const n = 5;
+function radarSVG(pcts) {
+  const W = 440, H = 320, cx = 220, cy = 156, R = 86;
   const ang = i => (-90 + i * 72) * Math.PI / 180;
   const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AI 역량 5축 레이더 차트" xmlns="http://www.w3.org/2000/svg">`;
-  // grid rings
   [25, 50, 75, 100].forEach(p => {
     const pts = [0, 1, 2, 3, 4].map(i => pt(i, R * p / 100).map(v => v.toFixed(1)).join(',')).join(' ');
     s += `<polygon points="${pts}" fill="${p === 100 ? '#F4F6FB' : 'none'}" stroke="#DCE3EE" stroke-width="1"/>`;
   });
-  // spokes
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < 5; i++) {
     const [x, y] = pt(i, R);
     s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#DCE3EE" stroke-width="1"/>`;
   }
-  // data polygon
   const dpts = AXIS_ORDER.map((k, i) => {
-    const v = Math.max(0.06, scores[k] / 12);
+    const v = Math.max(0.06, pcts[k] / 100);
     return pt(i, R * v).map(x => x.toFixed(1)).join(',');
   }).join(' ');
   s += `<polygon points="${dpts}" fill="#E13D2E33" stroke="#E13D2E" stroke-width="2.6" stroke-linejoin="round"/>`;
-  // data dots
   AXIS_ORDER.forEach((k, i) => {
-    const v = Math.max(0.06, scores[k] / 12);
+    const v = Math.max(0.06, pcts[k] / 100);
     const [x, y] = pt(i, R * v);
     s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${AXES[k].color}" stroke="#fff" stroke-width="1.8"/>`;
   });
-  // labels
   AXIS_ORDER.forEach((k, i) => {
     const [x, y] = pt(i, R + 20);
     let anchor = 'middle';
     if (x > cx + 9) anchor = 'start';
     else if (x < cx - 9) anchor = 'end';
     const dy = i === 0 ? -4 : (y > cy + 20 ? 12 : 4);
-    s += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="12.5" font-weight="800" fill="#16223A">${AXES[k].name}</text>`;
-    s += `<text x="${x.toFixed(1)}" y="${(y + dy + 15).toFixed(1)}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${AXES[k].color}">${scores[k]}/12</text>`;
+    s += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="800" fill="#16223A">${AXES[k].name}</text>`;
+    s += `<text x="${x.toFixed(1)}" y="${(y + dy + 15).toFixed(1)}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${AXES[k].color}">${pcts[k]}점</text>`;
   });
   s += `</svg>`;
   return s;
 }
 
+function bandOf(pct) {
+  if (pct >= 70) return { key: 'high', label: '높음' };
+  if (pct >= 40) return { key: 'mid', label: '보통' };
+  return { key: 'low', label: '낮음' };
+}
+
 /* ============================================================
    결과 렌더링
    ============================================================ */
+function buildPrompts(r) {
+  return [
+    { label: `보완 1순위 · ${AXES[r.weakest].icon} ${AXES[r.weakest].name} (${r.axisPct[r.weakest]}점)`, text: cheatPrompt(r.weakest, state.dept) },
+    { label: `보완 2순위 · ${AXES[r.secondWeak].icon} ${AXES[r.secondWeak].name} (${r.axisPct[r.secondWeak]}점)`, text: cheatPrompt(r.secondWeak, state.dept) },
+    { label: `도전 · ${r.lv.emoji} Lv.${r.lv.lv} ${r.lv.name} 맞춤`, text: r.lv.challenge }
+  ];
+}
+
 function buildResult() {
   const r = state.result, L = r.lv;
   const who = [state.nick ? `${state.nick}의 결과` : '인천소방고 2학년의 결과', state.dept ? state.dept : ''].filter(Boolean).join(' · ');
@@ -598,43 +928,73 @@ function buildResult() {
   $('#rLv').textContent = `Lv.${L.lv} · ${L.role}`;
   $('#rName').textContent = L.name;
   $('#rTag').textContent = L.tag;
-  $('#rScore').textContent = r.total;
+  $('#rScore').textContent = r.totalPct;
   $('#rWho').textContent = who;
   $('#rRole').textContent = `${L.emoji} ${L.name}`;
+  $('#rSub').innerHTML = `2순위 성향(서브 타입) · <b>${AXES[r.subAxis].icon} ${r.sub.name}</b>`;
+  $('#rCore').innerHTML = L.core.map(c => `<span>#${c}</span>`).join('');
   $('#rDesc').textContent = L.desc;
   $('#rNext').textContent = L.next;
   document.title = `Lv.${L.lv} ${L.name} — 나의 AI 역량 레벨 진단 (인천소방고 2학년)`;
 
-  // radar
-  $('#radarBox').innerHTML = radarSVG(r.scores);
+  // 신뢰도
+  const rel = r.reliability;
+  $('#relRing').className = 'relring ' + rel.tone;
+  $('#relScore').textContent = rel.score;
+  $('#relLevel').textContent = `응답 신뢰도 · ${rel.level}`;
+  $('#relIntro').textContent = rel.tone === 'good'
+    ? '일관성과 응답 패턴을 점검했을 때 신뢰도가 높은 편이에요.'
+    : rel.tone === 'mid'
+    ? '쓸 만한 결과지만, 몇 가지 패턴은 한 번 더 생각해 보면 좋아요.'
+    : '응답 패턴에 주의할 점이 있어요. 결과는 참고용으로 보고, 시간이 되면 다시 해 보세요.';
+  $('#relNotes').innerHTML = rel.notes.map(n => `<li class="${n.cls}">${n.t}</li>`).join('');
+
+  // 5축
+  $('#radarBox').innerHTML = radarSVG(r.axisPct);
   $('#axisRows').innerHTML = AXIS_ORDER.map(k => {
-    const A = AXES[k], v = r.scores[k];
-    return `<div class="arow" style="--ac:${A.color}"><span>${A.icon} ${A.name}</span><div class="tr"><i style="width:${Math.round(v / 12 * 100)}%"></i></div><b>${v}/12</b></div>`;
+    const A = AXES[k], v = r.axisPct[k];
+    return `<div class="arow" style="--ac:${A.color}"><span>${A.icon} ${A.name}</span><div class="tr"><i style="width:${v}%"></i></div><b>${v}점</b></div>`;
+  }).join('');
+  $('#axisDetail').innerHTML = r.ranked.map(k => {
+    const A = AXES[k], v = r.axisPct[k], b = bandOf(v);
+    return `<div class="ax" style="--ac:${A.color}"><div class="ic">${A.icon}</div><div>
+      <h3>${A.name} <span class="band ${b.key}">${b.label}</span> <small>${v}점 · ${r.axisRaw[k]}/35</small></h3>
+      <p>${A.interp[b.key]}</p></div></div>`;
   }).join('');
 
-  // strengths
-  $('#strengthList').innerHTML = r.top.map((k, i) => {
+  // 강점 3
+  const badges = ['대표 강점', '강점 2', '강점 3'];
+  $('#strNote').textContent = '가장 높은 3개 축';
+  $('#strengthList').innerHTML = r.top3.map((k, i) => {
     const A = AXES[k];
-    return `<div class="sb"><div class="se">${A.icon}</div><div>
-      <h3>${A.name} ${i === 0 ? '<span>대표 강점</span>' : ''} <small style="font-size:12px;color:${A.color};font-weight:800">${r.scores[k]}/12</small></h3>
+    return `<div class="sb" style="--ac:${A.color}"><div class="se">${A.icon}</div><div>
+      <h3>${A.name} <span>${badges[i]}</span> <small style="color:${A.color}">${r.axisPct[k]}점</small></h3>
       <p>${A.strong}</p></div></div>`;
   }).join('');
 
-  // weaknesses
-  $('#weakList').innerHTML = r.low.map(k => {
+  // 함정 2
+  $('#trapList').innerHTML = r.low2.map((k, i) => {
     const A = AXES[k];
-    return `<div class="wk"><div class="se">${A.icon}</div><div>
-      <h3>${A.name} <small style="font-size:12px;color:${A.color};font-weight:800">${r.scores[k]}/12</small></h3>
-      <p>${A.weak}</p></div></div>`;
+    return `<div class="wk" style="--ac:${A.color}"><div class="se">${A.icon}</div><div>
+      <span class="wkb">함정 ${i + 1} · ${A.name} ${r.axisPct[k]}점</span>
+      <h3>${A.icon} ${A.name}에서 넘어지기 쉬워요</h3>
+      <p>${A.trap}</p></div></div>`;
   }).join('');
 
-  // cheat prompt
-  $('#cheatText').textContent = cheatPrompt(r.weakest, state.dept);
+  // 프롬프트 3종
+  $('#promptList').innerHTML = buildPrompts(r).map((p, i) => `<div class="pblock">
+    <span class="pl">${p.label}</span><p>${p.text}</p>
+    <button type="button" class="pcopy" data-p="${i}">📋 이 프롬프트 복사하기</button></div>`).join('');
 
-  // pledge
+  // 4주 루틴
+  $('#routeNote').textContent = `Lv.${L.lv} ${L.name} 맞춤`;
+  $('#routineList').innerHTML = L.routine.map(w => `<div class="wk"><div class="se">📅</div><div>
+    <span class="wkb">${w.w}</span><h3>${w.h}</h3><p>${w.p}</p></div></div>`).join('');
+
+  // 다짐
   $('#pledge').innerHTML = `<small>${L.lv}단계 · ${L.name}의 다짐</small>${L.pledge}`;
 
-  // gallery (내 캐릭터 표시)
+  // 도감
   const letters = LEVELS.map(lv => {
     const isMe = lv.lv === L.lv;
     return `<div class="gitem${isMe ? ' me' : ''}">
@@ -650,25 +1010,34 @@ function buildResult() {
    결과 텍스트
    ============================================================ */
 function resultText() {
-  const r = state.result, L = r.lv;
+  const r = state.result, L = r.lv, rel = r.reliability, ps = buildPrompts(r);
   const lines = [
-    '🔥 나의 AI 역량 레벨 & 캐릭터 진단 — HI lab × 인천소방고 2학년',
+    '🔥 나의 AI 역량 레벨 & 캐릭터 진단 (35문항 정밀) — HI lab × 인천소방고 2학년',
     '',
     `◆ 이름: ${state.nick || '인천소방고 2학년'}${state.dept ? ' / ' + state.dept : ''}`,
     `◆ 나의 캐릭터: Lv.${L.lv} ${L.name} (${L.role}) — ${L.tag}`,
-    `◆ 총점: ${r.total} / 60점`,
+    `◆ 종합 점수: ${r.totalPct} / 100점`,
+    `◆ 2순위 성향(서브 타입): ${AXES[r.subAxis].icon} ${r.sub.name} — ${r.sub.desc}`,
+    `◆ 핵심 성향: ${L.core.map(c => '#' + c).join(' ')}`,
     `◆ 한 줄 해설: ${L.desc}`,
     '',
-    '■ 나의 AI 역량 5축 (각 12점 만점)',
-    ...AXIS_ORDER.map(k => `   · ${AXES[k].icon} ${AXES[k].name}: ${r.scores[k]}/12`),
+    `■ 응답 패턴 신뢰도: ${rel.score}점 (${rel.level})`,
+    ...rel.notes.map(n => `   · ${n.t}`),
     '',
-    '■ 내 강점 TOP 2',
-    ...r.top.map((k, i) => `   ${i + 1}. ${AXES[k].name} — ${AXES[k].strong}`),
+    '■ 나의 AI 역량 5축 (100점 환산)',
+    ...r.ranked.map(k => `   · ${AXES[k].icon} ${AXES[k].name}: ${r.axisPct[k]}점 — ${AXES[k].interp[bandOf(r.axisPct[k]).key]}`),
     '',
-    '■ 보완 포인트',
-    ...r.low.map(k => `   · ${AXES[k].name} — ${AXES[k].weak}`),
+    '■ 내 강점 3가지',
+    ...r.top3.map((k, i) => `   ${i + 1}. ${AXES[k].name} (${r.axisPct[k]}점) — ${AXES[k].strong}`),
     '',
-    `■ 오늘 집에 가서 바로 쓰는 1줄 프롬프트: ${cheatPrompt(r.weakest, state.dept)}`,
+    '■ 자주 빠지는 함정 2가지',
+    ...r.low2.map((k, i) => `   ${i + 1}. ${AXES[k].name} (${r.axisPct[k]}점) — ${AXES[k].trap}`),
+    '',
+    '■ 오늘 바로 써먹는 프롬프트 3종',
+    ...ps.map((p, i) => `   ${i + 1}) [${p.label}] ${p.text}`),
+    '',
+    `■ 4주 성장 루틴 (Lv.${L.lv} 맞춤)`,
+    ...L.routine.map(w => `   · ${w.w}: ${w.h} — ${w.p}`),
     '',
     `■ 나의 AI 다짐 한 줄: ${L.pledge}`,
     '',
@@ -701,14 +1070,18 @@ async function copyText(text) {
   }
   return ok;
 }
-
 $('#copyBtn').addEventListener('click', async () => {
   if (!state.result) return;
   const ok = await copyText(resultText());
   toast(ok ? '복사했어요! 메모장·카톡에 붙여넣어 보관하세요.' : '복사에 실패했어요. 결과 화면을 길게 눌러 복사해 주세요.');
 });
-$('#cheatCopyBtn').addEventListener('click', async () => {
-  const ok = await copyText($('#cheatText').textContent);
+$('#promptList').addEventListener('click', async e => {
+  const b = e.target.closest('button.pcopy');
+  if (!b || !state.result) return;
+  const ps = buildPrompts(state.result);
+  const p = ps[Number(b.dataset.p)];
+  if (!p) return;
+  const ok = await copyText(p.text);
   toast(ok ? '프롬프트를 복사했어요! 바로 붙여넣어 보세요.' : '복사에 실패했어요. 프롬프트를 길게 눌러 복사해 주세요.');
 });
 
@@ -749,7 +1122,13 @@ function drawWrapped(ctx, text, x, y, maxW, lh, maxLines) {
   use.forEach((ln, i) => ctx.fillText(ln, x, y + i * lh));
   return y + use.length * lh;
 }
-function drawRadar(ctx, scores, cx, cy, R) {
+function fitFont(ctx, text, maxW, size, weight, family) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 14) { s -= 2; ctx.font = `${weight} ${s}px ${family}`; }
+  return s;
+}
+function drawRadar(ctx, pcts, cx, cy, R) {
   const ang = i => (-90 + i * 72) * Math.PI / 180;
   const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
   ctx.lineWidth = 2;
@@ -764,49 +1143,49 @@ function drawRadar(ctx, scores, cx, cy, R) {
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.strokeStyle = '#DCE3EE'; ctx.lineWidth = 1.5; ctx.stroke();
   }
   ctx.beginPath();
-  AXIS_ORDER.forEach((k, i) => { const [x, y] = pt(i, R * Math.max(0.06, scores[k] / 12)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  AXIS_ORDER.forEach((k, i) => { const [x, y] = pt(i, R * Math.max(0.06, pcts[k] / 100)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
   ctx.closePath();
   ctx.fillStyle = 'rgba(225,61,46,0.2)'; ctx.fill();
   ctx.strokeStyle = '#E13D2E'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke();
   AXIS_ORDER.forEach((k, i) => {
-    const [x, y] = pt(i, R * Math.max(0.06, scores[k] / 12));
-    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
+    const [x, y] = pt(i, R * Math.max(0.06, pcts[k] / 100));
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2);
     ctx.fillStyle = AXES[k].color; ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
   });
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   AXIS_ORDER.forEach((k, i) => {
-    const [x, y] = pt(i, R + 44);
-    ctx.fillStyle = '#16223A'; ctx.font = '800 25px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    ctx.fillText(AXES[k].name, x, y - 10);
-    ctx.fillStyle = AXES[k].color; ctx.font = '800 23px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    ctx.fillText(scores[k] + '/12', x, y + 18);
+    const [x, y] = pt(i, R + 48);
+    ctx.fillStyle = '#16223A'; ctx.font = '800 24px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    ctx.fillText(AXES[k].name, x, y - 11);
+    ctx.fillStyle = AXES[k].color; ctx.font = '800 22px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    ctx.fillText(pcts[k] + '점', x, y + 16);
   });
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 
 async function renderResultCard() {
-  const r = state.result, L = r.lv;
-  const W = 1080, H = 1880;
+  const r = state.result, L = r.lv, rel = r.reliability;
+  const FONT = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  const W = 1080, H = 1900;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  const FONT = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-  // bg
   ctx.fillStyle = '#F4F6FB'; ctx.fillRect(0, 0, W, H);
-  // header
   const g = ctx.createLinearGradient(0, 0, W, 430);
   g.addColorStop(0, '#0F1E3A'); g.addColorStop(1, '#1D3766');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 430);
-  ctx.fillStyle = '#FFD28A'; ctx.font = `800 34px ${FONT}`;
-  ctx.fillText('HI lab × 인천소방고 2학년 · AI 역량 레벨 진단', 60, 70);
-  ctx.fillStyle = '#fff'; ctx.font = `900 74px ${FONT}`;
-  ctx.fillText(`Lv.${L.lv} ${L.name}`, 60, 165);
-  ctx.fillStyle = '#FFE0A8'; ctx.font = `700 36px ${FONT}`;
-  ctx.fillText(L.tag, 60, 228);
-  ctx.fillStyle = '#C8D5EA'; ctx.font = `600 30px ${FONT}`;
+  ctx.fillStyle = '#FFD28A'; ctx.font = `800 32px ${FONT}`;
+  ctx.fillText('HI lab × 인천소방고 2학년 · AI 역량 레벨 진단 (35문항)', 56, 68);
+  ctx.fillStyle = '#fff'; ctx.font = `900 72px ${FONT}`;
+  fitFont(ctx, `Lv.${L.lv} ${L.name}`, 968, 72, 900, FONT);
+  ctx.fillText(`Lv.${L.lv} ${L.name}`, 56, 164);
+  ctx.fillStyle = '#FFE0A8'; ctx.font = `700 34px ${FONT}`;
+  fitFont(ctx, L.tag, 968, 34, 700, FONT);
+  ctx.fillText(L.tag, 56, 226);
+  ctx.fillStyle = '#C8D5EA'; ctx.font = `600 28px ${FONT}`;
   const who = [state.nick || '인천소방고 2학년', state.dept || ''].filter(Boolean).join(' · ');
-  ctx.fillText(who + '  |  총점 ' + r.total + ' / 60점', 60, 292);
+  ctx.fillText(`${who}  |  종합 ${r.totalPct} / 100점  |  신뢰도 ${rel.score}점`, 56, 288);
 
   // character
   const im = await loadImg(L.img);
@@ -814,71 +1193,73 @@ async function renderResultCard() {
   if (im) {
     ctx.save(); rr(ctx, 64, 328, 344, 344, 30); ctx.clip();
     ctx.drawImage(im, 64, 328, 344, 344); ctx.restore();
-  } else {
-    ctx.fillStyle = '#EAF1FF'; rr(ctx, 64, 328, 344, 344, 30); ctx.fill();
-  }
+  } else { rr(ctx, 64, 328, 344, 344, 30); ctx.fillStyle = '#EAF1FF'; ctx.fill(); }
   // score panel
   rr(ctx, 448, 320, 572, 360, 32); ctx.fillStyle = '#fff'; ctx.fill();
-  ctx.fillStyle = '#5A667A'; ctx.font = `700 28px ${FONT}`;
-  ctx.fillText(L.role, 484, 372);
-  ctx.fillStyle = '#E13D2E'; ctx.font = `900 116px ${FONT}`;
-  ctx.fillText(String(r.total), 484, 497);
-  ctx.fillStyle = '#16223A'; ctx.font = `800 38px ${FONT}`;
-  ctx.fillText('/ 60', 484 + ctx.measureText(String(r.total)).width + 128, 494);
-  ctx.fillStyle = '#5A667A'; ctx.font = `700 24px ${FONT}`;
-  ctx.fillText('💪 강점 TOP 2', 484, 556);
-  ctx.fillStyle = '#16223A'; ctx.font = `800 26px ${FONT}`;
-  ctx.fillText(r.top.map(k => AXES[k].name).join(' · '), 484, 598);
-  ctx.fillStyle = '#5A667A'; ctx.font = `700 24px ${FONT}`;
-  ctx.fillText('🎯 보완 포인트', 484, 636);
-  ctx.fillStyle = '#B92C20'; ctx.font = `800 26px ${FONT}`;
-  ctx.fillText(AXES[r.weakest].name + ' (' + r.scores[r.weakest] + '/12)', 484 + 168, 636);
+  ctx.fillStyle = '#5A667A'; ctx.font = `700 27px ${FONT}`;
+  ctx.fillText(L.role, 484, 366);
+  ctx.fillStyle = '#E13D2E'; ctx.font = `900 112px ${FONT}`;
+  ctx.fillText(String(r.totalPct), 484, 486);
+  ctx.fillStyle = '#16223A'; ctx.font = `800 36px ${FONT}`;
+  ctx.fillText('/ 100점', 484 + ctx.measureText(String(r.totalPct)).width + 128, 482);
+  ctx.fillStyle = '#5A667A'; ctx.font = `700 23px ${FONT}`;
+  ctx.fillText('2순위 성향(서브 타입)', 484, 530);
+  ctx.fillStyle = '#16223A';
+  fitFont(ctx, `${AXES[r.subAxis].icon} ${r.sub.name}`, 510, 27, 800, FONT);
+  ctx.fillText(`${AXES[r.subAxis].icon} ${r.sub.name}`, 484, 566);
+  ctx.fillStyle = '#5A667A'; ctx.font = `700 23px ${FONT}`;
+  ctx.fillText('💪 강점 TOP 3', 484, 606);
+  ctx.fillStyle = '#16223A';
+  fitFont(ctx, r.top3.map(k => AXES[k].name).join(' · '), 500, 25, 800, FONT);
+  ctx.fillText(r.top3.map(k => AXES[k].name).join(' · '), 484, 640);
+  ctx.fillStyle = '#B92C20'; ctx.font = `800 23px ${FONT}`;
+  fitFont(ctx, `🎯 함정: ${r.low2.map(k => AXES[k].name).join(', ')}`, 510, 23, 800, FONT);
+  ctx.fillText(`🎯 함정: ${r.low2.map(k => AXES[k].name).join(', ')}`, 484, 670);
 
   // radar
-  drawRadar(ctx, r.scores, 540, 905, 150);
+  drawRadar(ctx, r.axisPct, 540, 920, 136);
 
-  // strengths (short lines)
-  let by = 1130;
-  rr(ctx, 56, by, 968, 156, 26); ctx.fillStyle = '#fff'; ctx.fill();
-  ctx.fillStyle = '#16223A'; ctx.font = `800 30px ${FONT}`;
-  ctx.fillText('💪 내 강점 TOP 2', 92, by + 46);
-  ctx.font = `600 24px ${FONT}`;
-  r.top.slice(0, 2).forEach((k, i) => {
-    ctx.fillStyle = AXES[k].color; ctx.font = `800 24px ${FONT}`;
-    ctx.fillText(`${i + 1}. ${AXES[k].icon} ${AXES[k].name} ${r.scores[k]}/12`, 92, by + 88 + i * 36);
-    ctx.fillStyle = '#16223A'; ctx.font = `600 24px ${FONT}`;
-    ctx.fillText('— ' + AXES[k].shortStrong, 430, by + 88 + i * 36);
+  // strengths 3
+  let by = 1128;
+  rr(ctx, 56, by, 968, 164, 26); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = '#16223A'; ctx.font = `800 29px ${FONT}`;
+  ctx.fillText('💪 내 강점 3가지', 92, by + 44);
+  r.top3.forEach((k, i) => {
+    ctx.fillStyle = AXES[k].color; ctx.font = `800 23px ${FONT}`;
+    ctx.fillText(`${i + 1}. ${AXES[k].icon} ${AXES[k].name} ${r.axisPct[k]}점`, 92, by + 86 + i * 33);
+    ctx.fillStyle = '#16223A'; ctx.font = `600 23px ${FONT}`;
+    ctx.fillText('— ' + AXES[k].shortStrong, 450, by + 86 + i * 33);
   });
 
-  // weak
-  by = 1300;
-  const wLines = r.low.map(k => `${AXES[k].icon} ${AXES[k].name} ${r.scores[k]}/12 — ${AXES[k].shortWeak}`).join('  ·  ');
-  rr(ctx, 56, by, 968, 150, 26); ctx.fillStyle = '#FFF4E8'; ctx.fill();
-  ctx.fillStyle = '#B92C20'; ctx.font = `800 30px ${FONT}`;
-  ctx.fillText('🎯 보완 포인트', 92, by + 46);
-  ctx.fillStyle = '#16223A'; ctx.font = `600 24px ${FONT}`;
-  drawWrapped(ctx, wLines, 92, by + 86, 900, 34, 2);
+  // traps 2
+  by = 1306;
+  rr(ctx, 56, by, 968, 152, 26); ctx.fillStyle = '#FFF4E8'; ctx.fill();
+  ctx.fillStyle = '#B92C20'; ctx.font = `800 29px ${FONT}`;
+  ctx.fillText('⚠️ 자주 빠지는 함정 2가지', 92, by + 44);
+  ctx.fillStyle = '#16223A'; ctx.font = `600 23px ${FONT}`;
+  const trapTxt = r.low2.map(k => `${AXES[k].icon} ${AXES[k].name} ${r.axisPct[k]}점 — ${AXES[k].shortWeak}`).join('  /  ');
+  drawWrapped(ctx, trapTxt, 92, by + 84, 900, 32, 2);
 
-  // prompt
-  by = 1466;
-  rr(ctx, 56, by, 968, 206, 26); ctx.fillStyle = '#0F1E3A'; ctx.fill();
-  ctx.fillStyle = '#FFD28A'; ctx.font = `800 28px ${FONT}`;
-  ctx.fillText('💬 오늘 집에 가서 바로 쓰는 1줄 프롬프트', 92, by + 44);
-  ctx.fillStyle = '#fff'; ctx.font = `600 25px ${FONT}`;
-  drawWrapped(ctx, cheatPrompt(r.weakest, state.dept), 92, by + 86, 900, 35, 3);
+  // prompt 1
+  by = 1472;
+  rr(ctx, 56, by, 968, 188, 26); ctx.fillStyle = '#0F1E3A'; ctx.fill();
+  ctx.fillStyle = '#FFD28A'; ctx.font = `800 26px ${FONT}`;
+  ctx.fillText('💬 오늘 바로 쓰는 1순위 프롬프트', 92, by + 42);
+  ctx.fillStyle = '#fff'; ctx.font = `600 24px ${FONT}`;
+  drawWrapped(ctx, buildPrompts(r)[0].text, 92, by + 82, 900, 33, 3);
 
   // pledge
-  by = 1686;
-  rr(ctx, 56, by, 968, 126, 26); ctx.fillStyle = '#FFE9D2'; ctx.fill();
-  ctx.fillStyle = '#B92C20'; ctx.font = `800 23px ${FONT}`;
-  ctx.fillText('✍️ 나의 AI 다짐 한 줄', 92, by + 38);
-  ctx.fillStyle = '#16223A'; ctx.font = `800 26px ${FONT}`;
-  drawWrapped(ctx, L.pledge, 92, by + 76, 900, 34, 2);
+  by = 1674;
+  rr(ctx, 56, by, 968, 118, 26); ctx.fillStyle = '#FFE9D2'; ctx.fill();
+  ctx.fillStyle = '#B92C20'; ctx.font = `800 22px ${FONT}`;
+  ctx.fillText('✍️ 나의 AI 다짐 한 줄', 92, by + 36);
+  ctx.fillStyle = '#16223A'; ctx.font = `800 25px ${FONT}`;
+  drawWrapped(ctx, L.pledge, 92, by + 72, 900, 32, 2);
 
   // footer
-  ctx.fillStyle = '#5A667A'; ctx.font = `600 26px ${FONT}`;
+  ctx.fillStyle = '#5A667A'; ctx.font = `600 24px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText('HI lab · 강서연 · AI산업과 미래직업 특강  |  서버에 개인정보가 저장되지 않아요', 540, 1852);
+  ctx.fillText('HI lab · 강서연 · AI산업과 미래직업 특강  |  서버에 개인정보가 저장되지 않아요', 540, H - 32);
   ctx.textAlign = 'left';
   return cv;
 }
@@ -887,7 +1268,7 @@ $('#saveBtn').addEventListener('click', async () => {
   if (!state.result) return;
   try {
     const cv = await renderResultCard();
-    const name = `AI역량레벨_Lv${state.result.lv.lv}_${state.result.lv.name}.png`;
+    const name = `AI역량레벨_Lv${state.result.lv.lv}_${state.result.lv.name}_${state.result.totalPct}점.png`;
     const finish = url => {
       const a = document.createElement('a');
       a.href = url; a.download = name;
@@ -909,7 +1290,6 @@ function openGallery() {
   galOpen = true;
   $('#gallery').classList.remove('hide');
   document.body.style.overflow = 'hidden';
-  // 이미지 지연 로드
   $('#galleryList').querySelectorAll('img[data-src]').forEach(im => {
     if (!im.getAttribute('src')) im.src = im.dataset.src;
   });
@@ -925,15 +1305,20 @@ $('#gallery').addEventListener('click', e => { if (e.target === $('#gallery')) c
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && galOpen) closeGallery(); });
 
 /* ============================================================
-   다시 검사하기
+   다시 검사하기 · 초기화
    ============================================================ */
 $('#againBtn').addEventListener('click', () => {
+  clearStore();
   state.ans = new Array(TOTAL_Q).fill(null);
-  state.idx = 0; state.result = null;
+  state.page = 0; state.result = null;
   document.title = 'HI lab · 나의 AI 역량 레벨 & 캐릭터 진단 (인천소방고 2학년)';
   closeGallery();
+  refreshStart();
   show('start');
 });
+
+/* 시작 화면 초기화 */
+refreshStart();
 </script>
 </body>
 </html>
