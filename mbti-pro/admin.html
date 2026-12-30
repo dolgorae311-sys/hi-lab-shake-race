@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E3A5F">
+<meta name="color-scheme" content="light">
+<title>강사용 대시보드 · MBTI 심화 5축 진단 (HI lab)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<!-- 잠금 -->
+<div id="lock">
+  <div class="box">
+    <div class="ico">🔐</div>
+    <h1>강사용 대시보드</h1>
+    <p>MBTI 심화 5축 진단 · 참여 현황과 결과를 실시간으로 봅니다.<br>선생님 4자리 번호를 입력해 주세요.</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4자리 비밀번호" placeholder="••••">
+      <button class="go" type="submit">열기</button>
+    </form>
+    <p class="err" id="lockErr"></p>
+    <p class="tiny">번호는 화면과 소스에 저장되지 않아요. 세션을 닫으면 다시 잠깁니다.</p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <div class="hbar">
+    <div class="ttl">MBTI 심화 5축 · 강사 대시보드<small>HI lab · 에이치아이랩 · 참여 요약만 수신(원응답 없음)</small></div>
+    <div class="sesspill"><span class="lb">세션</span><input id="sessionCode" type="text" maxlength="32" aria-label="세션 코드"><button class="btn sm sage" id="applySession" type="button">연결</button></div>
+    <span class="live" id="live"><i></i><span>연결 중…</span></span>
+    <span class="sp"></span>
+    <button class="btn sm" id="newSession" type="button">＋ 새 세션</button>
+    <button class="btn sm terra" id="qrBtn" type="button">QR 보기</button>
+    <button class="btn sm" id="csvBtn" type="button">CSV 저장</button>
+    <button class="btn sm" id="refreshBtn" type="button">새로고침</button>
+  </div>
+</header>
+
+<main>
+  <section class="card hero-card">
+    <div class="statrow"><b id="totalNum">0</b><span id="statMeta">응답 0명</span></div>
+    <p class="hint" id="participantUrlText"></p>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">1</span> 유형 분포 · 5축 평균 <small id="distMeta"></small></h2>
+    <div class="grid3">
+      <div class="card"><h3>16유형 분포 <small>기본 4글자</small></h3><div id="typeDist" class="typedist"></div></div>
+      <div class="card"><h3>-A / -T 분포 <small>자기확신 · 민감성</small></h3><div id="atDist"></div><h3 style="margin-top:16px">4그룹 분포</h3><div id="groupDist"></div></div>
+      <div class="card"><h3>5축 평균 <small>왼쪽 극 % 평균</small></h3><div id="axisAvg"></div></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">2</span> 참여자 카드 <small id="filterCount"></small></h2>
+    <div class="card filters">
+      <input id="fSearch" type="search" placeholder="별명 검색" aria-label="별명 검색">
+      <select id="fGroup" aria-label="소속 조"><option value="">전체 조</option></select>
+      <select id="fGrp" aria-label="성향 그룹"><option value="">전체 그룹(NF·NT·SJ·SP)</option><option value="NF">NF 외교관·이상가</option><option value="NT">NT 분석가</option><option value="SJ">SJ 관리자·수호자</option><option value="SP">SP 탐험가</option></select>
+      <select id="fType" aria-label="유형"><option value="">전체 16유형</option></select>
+      <select id="fAt" aria-label="-A/-T"><option value="">전체 A/T</option><option value="A">-A 자기확신형</option><option value="T">-T 민감형</option></select>
+      <button class="btn sm ghost" id="clearFilter" type="button">필터 지우기</button>
+    </div>
+    <div id="cards" class="cards"></div>
+    <p class="empty hide" id="cardsEmpty">아직 응답이 없어요. 참여자가 QR로 검사를 마치면 카드가 자동으로 나타납니다.<br><b>샘플 6명</b>을 넣어 화면을 미리 점검해 볼 수 있어요.</p>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">3</span> 자동 조 편성 <small id="teamMeta"></small></h2>
+    <div class="card">
+      <div class="filters" style="margin:0;padding:0;border:0;box-shadow:none;background:none">
+        <div class="seg" id="teamMode"><button type="button" class="on" data-mode="balance">균형형 — 성향 고루 섞기</button><button type="button" data-mode="similar">유사형 — 비슷한 성향끼리</button></div>
+        <label style="font-size:12.5px;font-weight:800;color:var(--sub)">조 수 <select id="teamCount" aria-label="조 수"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <button class="btn sm sage" id="teamBtn" type="button">조 편성하기</button>
+      </div>
+      <div id="teamsOut" class="teams"></div>
+      <p class="empty hide" id="teamsEmpty">응답이 2명 이상이면 조를 편성할 수 있어요.</p>
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">4</span> 샘플 · 세션 관리 <small>테스트 후 샘플은 꼭 지워 주세요</small></h2>
+    <div class="card">
+      <div class="filters" style="margin:0;padding:0;border:0;box-shadow:none;background:none">
+        <button class="btn" id="demoBtn" type="button">샘플 6명 넣기</button>
+        <button class="btn" id="demoDelBtn" type="button">샘플만 지우기</button>
+        <button class="btn terra" id="delAllBtn" type="button">이 세션 응답 전체 지우기</button>
+      </div>
+      <p class="hint" style="margin-top:10px">응답은 Firebase <code>mbti_pro_sessions/{세션}/responses</code>에만 저장해요. 실명·연락처·문항별 원응답은 받지 않습니다.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- 확인 모달 -->
+<div class="modal" id="confirmModal"><div class="mcard"><h3 id="cTitle"></h3><p id="cText"></p><div class="mrow"><button class="btn" id="cCancel" type="button">취소</button><button class="btn terra" id="cOk" type="button">확인</button></div></div></div>
+<!-- QR 모달 -->
+<div class="modal" id="qrModal"><div class="mcard qr"><h3>참여자 QR · 세션 <span id="qrSes"></span></h3><div id="qrBox"></div><p class="qurl" id="qrUrl"></p><div class="mrow"><button class="btn" id="qrCopy" type="button">주소 복사</button><button class="btn terra" id="qrClose" type="button">닫기</button></div></div></div>
+<!-- 상세 모달 -->
+<div class="modal" id="detailModal"><div class="mcard wide"><div id="detailBody"></div><div class="mrow"><button class="btn terra" id="detailClose" type="button">닫기</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script src="data-mbti.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

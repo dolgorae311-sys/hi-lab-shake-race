@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F5C5C">
+<meta name="color-scheme" content="light">
+<title>강사용 대시보드 · TCI 기질·성격 7축 진단 (HI lab)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="lock">
+  <div class="box">
+    <div class="ico">🔐</div>
+    <h1>강사용 대시보드</h1>
+    <p>TCI 기질·성격 7축 진단 · 참여 현황과 결과를 실시간으로 봅니다.<br>선생님 4자리 번호를 입력해 주세요.</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4자리 비밀번호" placeholder="••••">
+      <button class="go" type="submit">열기</button>
+    </form>
+    <p class="err" id="lockErr"></p>
+    <p class="tiny">번호는 화면과 소스에 저장되지 않아요. 세션을 닫으면 다시 잠깁니다.</p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <div class="hbar">
+    <div class="ttl">TCI 기질·성격 7축 · 강사 대시보드<small>HI lab · 에이치아이랩 · 참여 요약만 수신(원응답 없음)</small></div>
+    <div class="sesspill"><span class="lb">세션</span><input id="sessionCode" type="text" maxlength="32" aria-label="세션 코드"><button class="btn sm sage" id="applySession" type="button">연결</button></div>
+    <span class="live" id="live"><i></i><span>연결 중…</span></span>
+    <span class="sp"></span>
+    <button class="btn sm" id="newSession" type="button">＋ 새 세션</button>
+    <button class="btn sm terra" id="qrBtn" type="button">QR 보기</button>
+    <button class="btn sm" id="csvBtn" type="button">CSV 저장</button>
+    <button class="btn sm" id="refreshBtn" type="button">새로고침</button>
+  </div>
+</header>
+
+<main>
+  <section class="card hero-card">
+    <div class="statrow"><b id="totalNum">0</b><span id="statMeta">응답 0명</span></div>
+    <p class="hint" id="participantUrlText"></p>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">1</span> 7축 평균 · 고득점자 분포 <small id="distMeta"></small></h2>
+    <div class="grid3">
+      <div class="card"><h3>7축 평균 <small>기질 4축 · 성격 3축</small></h3><div id="axisAvg"></div></div>
+      <div class="card"><h3>축별 고득점자 <small>높음(67↑) 인원</small></h3><div id="highDist"></div></div>
+      <div class="card"><h3>주 기질 분포 <small>기질 4축 중 최고점</small></h3><div id="primDist"></div><h3 style="margin-top:14px">해당 패턴 <small>주의 패턴 인원</small></h3><div id="patDist"></div></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">2</span> 참여자 카드 <small id="filterCount"></small></h2>
+    <div class="card filters">
+      <input id="fSearch" type="search" placeholder="별명 검색" aria-label="별명 검색">
+      <select id="fGroup" aria-label="소속 조"><option value="">전체 조</option></select>
+      <select id="fPrim" aria-label="주 기질"><option value="">전체 주 기질</option><option value="NS">NS 자극추구</option><option value="HA">HA 위험회피</option><option value="RD">RD 사회적 민감성</option><option value="P">P 인내력</option></select>
+      <select id="fHigh" aria-label="높음 축"><option value="">전체 (높은 축 무관)</option><option value="NS">NS 높음</option><option value="HA">HA 높음</option><option value="RD">RD 높음</option><option value="P">P 높음</option><option value="SD">SD 높음</option><option value="CO">CO 높음</option><option value="ST">ST 높음</option></select>
+      <select id="fPat" aria-label="주의 패턴"><option value="">전체 패턴</option><option value="NS_P">NS↑ + P↓</option><option value="HA_RD">HA↑ + RD↑</option><option value="NS_HA">NS↑ + HA↑</option><option value="P_SD">P↑ + SD↓</option></select>
+      <button class="btn sm ghost" id="clearFilter" type="button">필터 지우기</button>
+    </div>
+    <div id="cards" class="cards"></div>
+    <p class="empty hide" id="cardsEmpty">아직 응답이 없어요. 참여자가 QR로 검사를 마치면 카드가 자동으로 나타납니다.<br><b>샘플 6명</b>을 넣어 화면을 미리 점검해 볼 수 있어요.</p>
+  </section>
+
+  <section class="sect">
+    <h2><span class="n">3</span> 샘플 · 세션 관리 <small>테스트 후 샘플은 꼭 지워 주세요</small></h2>
+    <div class="card">
+      <div class="filters" style="margin:0;padding:0;border:0;box-shadow:none;background:none">
+        <button class="btn" id="demoBtn" type="button">샘플 6명 넣기</button>
+        <button class="btn" id="demoDelBtn" type="button">샘플만 지우기</button>
+        <button class="btn terra" id="delAllBtn" type="button">이 세션 응답 전체 지우기</button>
+      </div>
+      <p class="hint" style="margin-top:10px">응답은 Firebase <code>tci_pro_sessions/{세션}/responses</code>에만 저장해요. 실명·연락처·문항별 원응답은 받지 않습니다.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal" id="confirmModal"><div class="mcard"><h3 id="cTitle"></h3><p id="cText"></p><div class="mrow"><button class="btn" id="cCancel" type="button">취소</button><button class="btn terra" id="cOk" type="button">확인</button></div></div></div>
+<div class="modal" id="qrModal"><div class="mcard qr"><h3>참여자 QR · 세션 <span id="qrSes"></span></h3><div id="qrBox"></div><p class="qurl" id="qrUrl"></p><div class="mrow"><button class="btn" id="qrCopy" type="button">주소 복사</button><button class="btn terra" id="qrClose" type="button">닫기</button></div></div></div>
+<div class="modal" id="detailModal"><div class="mcard wide"><div id="detailBody"></div><div class="mrow"><button class="btn terra" id="detailClose" type="button">닫기</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script src="data-tci.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

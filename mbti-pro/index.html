@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F8F7F4">
+<meta name="color-scheme" content="light">
+<title>MBTI 심화 5축 진단 — HI lab</title>
+<meta name="description" content="E/I · S/N · T/F · J/P에 자기확신·민감성(-A/-T)까지 더한 MBTI 심화 5축 진단(60문항). 어르신과의 갈등 상황 3개에서 내 유형의 생각과 반응까지 바로 확인하고 결과 카드를 저장하세요.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="brand">
+      <span class="mark">HI</span>
+      <div><b>MBTI 심화 5축 진단</b><small>HI lab · 에이치아이랩</small></div>
+    </div>
+    <span class="ses" id="sesChip">세션 <b id="sesCode">—</b></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ============ 시작 ============ -->
+  <section id="scStart" class="screen">
+    <div class="hero">
+      <span class="kicker">HI lab · MBTI DEEP 5 AXES</span>
+      <h1>MBTI 최신 심화형,<br><em>5축</em>으로 읽는 <span class="hl">나의 성향</span></h1>
+      <p class="lead">E/I · S/N · T/F · J/P 네 축에 <b>자기확신·민감성(-A/-T)</b>까지 더한 5축 심화 진단이에요. 검사가 끝나면 <b>어르신과의 갈등 상황 3개</b>에서 내 유형의 속마음과 반응까지 바로 볼 수 있어요.</p>
+      <div class="facts">
+        <span>60문항 · 약 7~8분</span>
+        <span>가입·로그인 없음</span>
+        <span>별명(번호)만 입력</span>
+        <span>5축 스펙트럼 + 16유형</span>
+        <span>결과 카드 PNG 저장</span>
+      </div>
+      <div class="axis-strip">
+        <span><b>E</b> 외향 ↔ <b>I</b> 내향</span>
+        <span><b>S</b> 감각 ↔ <b>N</b> 직관</span>
+        <span><b>T</b> 사고 ↔ <b>F</b> 감정</span>
+        <span><b>J</b> 계획 ↔ <b>P</b> 유연</span>
+        <span class="at"><b>A</b> 자기확신 ↔ <b>T</b> 민감성</span>
+      </div>
+    </div>
+
+    <div class="academic">
+      <span class="ic">📚</span>
+      <span>공개 이론을 바탕으로 자체 설계한 <b>교육·코칭용 심화 진단</b>이에요. 공식 유료 검사 원문이 아니며, 의학적·임상적 진단이나 채용 선발 도구가 아닙니다.</span>
+    </div>
+
+    <div class="card">
+      <div class="sec-kick"><i></i>STEP 1 · 누구세요?</div>
+      <h2 class="sec-title">결과에 표시할 이름을 알려 주세요</h2>
+      <p class="sec-sub">실명·연락처는 받지 않아요. 별명이나 번호만 적으면 충분해요.</p>
+      <div class="formgrid">
+        <div class="field">
+          <label for="nick">별명 또는 번호 <small>(필수)</small></label>
+          <input id="nick" type="text" maxlength="16" placeholder="예: 3번 서연, 하늘" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="field">
+          <label for="grp">소속 조 <small>(선택)</small></label>
+          <input id="grp" type="text" maxlength="12" placeholder="예: 1조" autocomplete="off">
+        </div>
+      </div>
+      <div class="share-row">
+        <div class="txt">
+          <b>강사 화면으로 결과 요약 보내기</b>
+          <small>별명(번호)·조·유형 코드·5축 점수만 전송돼요. 문항별 원응답은 보내지 않아요. 끄면 내 폰에만 저장돼요.</small>
+        </div>
+        <label class="switch"><span class="sr">강사 공유 동의</span><input type="checkbox" id="shareChk" checked><i></i></label>
+      </div>
+      <p class="err" id="startErr"></p>
+      <button class="btn primary block big" id="startBtn" type="button">검사 시작하기 (60문항 · 약 7~8분) →</button>
+      <div class="resume hide" id="resumeBox">
+        <b id="resumeTitle">이어서 할 검사가 있어요</b>
+        <p id="resumeDesc"></p>
+        <div class="row">
+          <button class="btn primary small" id="resumeBtn" type="button">이어서 하기 →</button>
+          <button class="btn ghost small" id="discardBtn" type="button">처음부터 새로</button>
+        </div>
+      </div>
+      <div class="resume last hide" id="lastBox">
+        <b id="lastTitle">지난 결과가 있어요</b>
+        <p id="lastDesc"></p>
+        <div class="row"><button class="btn soft small" id="lastBtn" type="button">지난 결과 다시 보기 →</button></div>
+      </div>
+    </div>
+
+    <p class="foot"><b>HI lab · 에이치아이랩</b><br>MBTI 심화 5축(60문항) · 공개 이론 기반 자체 심화 진단 · <span id="copyNote1"></span></p>
+  </section>
+
+  <!-- ============ 검사 ============ -->
+  <section id="scTest" class="screen hide">
+    <div class="testhead">
+      <div class="row">
+        <div>
+          <div class="pk" id="partKick">MBTI 심화 · 5축</div>
+          <div class="pt" id="partTitle">나의 성향 60문항</div>
+        </div>
+        <div class="pn" id="progText">0 / 60</div>
+      </div>
+      <div class="prog"><i id="progFill"></i></div>
+    </div>
+    <div class="legend">
+      <span>1 전혀 아니다</span><span>2 아니다</span><span>3 보통</span><span>4 그렇다</span><span>5 매우 그렇다</span>
+    </div>
+    <div id="qlist" class="qlist"></div>
+    <div class="pager">
+      <button class="btn ghost" id="btnPrev" type="button">← 이전</button>
+      <button class="btn primary" id="btnNext" type="button">다음 →</button>
+    </div>
+    <p class="autosave">답을 고를 때마다 이 기기에 자동 저장돼요. 중간에 나갔다가 이어서 할 수 있어요.</p>
+  </section>
+
+  <!-- ============ 계산 중 ============ -->
+  <section id="scLoad" class="screen hide">
+    <div class="loading">
+      <div class="orb"></div>
+      <h2>5축 스펙트럼을 계산하고 있어요</h2>
+      <p>E·I · S·N · T·F · J·P · A·T 60문항 채점 중…</p>
+    </div>
+  </section>
+
+  <!-- ============ 결과 ============ -->
+  <section id="scResult" class="screen hide">
+    <div class="res-top">
+      <div class="res-who" id="resWho"></div>
+      <span class="substate" id="subState">—</span>
+    </div>
+    <nav class="rnav" aria-label="결과 바로가기">
+      <a href="#secType">① 내 유형</a>
+      <a href="#secAxes">② 5축 스펙트럼</a>
+      <a href="#secDetail">③ 유형 상세</a>
+      <a href="#secSit">④ 갈등 3상황</a>
+      <a href="#secSave">⑤ 저장</a>
+    </nav>
+    <div id="resBody"></div>
+    <p class="foot"><b>HI lab · 에이치아이랩</b><br>MBTI 심화 5축(60문항) · 공개 이론 기반 자체 심화 진단 · 교육·코칭용</p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="row" id="mRow"></div>
+  </div>
+</div>
+
+<canvas id="cardCanvas" width="1080" height="1920" class="hide" aria-hidden="true"></canvas>
+
+<script src="data-mbti.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
