@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="color-scheme" content="light">
+<title>성향 × 기질 통합 캐릭터 진단 — HI lab</title>
+<meta name="description" content="MBTI형 5축 성향 검사와 7축 기질·성격 검사(IPIP-NEO-120)를 합쳐 16종 통합 캐릭터를 찾고, 복지관·직장 8가지 상황별 대사까지. 가입·로그인 없이 80문항(10~12분) 또는 180문항(15~20분).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="brand">
+      <span class="mark">HI</span>
+      <div><b>성향 × 기질 통합 캐릭터 진단</b><small>HI lab · 에이치아이랩</small></div>
+    </div>
+    <span class="ses" id="sesChip">세션 <b id="sesCode">—</b></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ============================== 시작 ============================== -->
+  <section id="scStart" class="screen">
+    <div class="hero">
+      <span class="kicker">HI lab · Integrated Persona</span>
+      <h1>성향과 기질,<br>두 겹으로 읽는 <em>나의 캐릭터</em></h1>
+      <p class="lead"><b>MBTI형 5축 성향</b>과 <b>7축 기질·성격</b>을 각각 검사한 뒤, 두 결과를 하나로 합쳐 <b>16종 통합 캐릭터</b>를 찾아드려요. 그 캐릭터로 지금 마주하는 상황의 대사까지 바로 꺼내 쓸 수 있어요.</p>
+      <div class="facts">
+        <span>가입·로그인 없음</span>
+        <span>별명(번호)만 입력</span>
+        <span>결과 카드 PNG 저장</span>
+        <span>상황별 대사 8종</span>
+      </div>
+      <div class="strip">
+        <div class="faces">
+          <img src="assets/chars/ns-nt.webp" alt="번뜩이는 실험실 탐험가" loading="lazy">
+          <img src="assets/chars/rd-nf.webp" alt="따뜻한 불꽃 조율가" loading="lazy">
+          <img src="assets/chars/ha-sj.webp" alt="꼼꼼한 체크 신중가" loading="lazy">
+          <img src="assets/chars/p-sp.webp" alt="굳센 아침 러너 실행가" loading="lazy">
+        </div>
+        <p><b>16종 캐릭터</b>가 기다리고 있어요 · 기질 주축 4 × 성향군 4</p>
+      </div>
+    </div>
+
+    <div class="academic">
+      <span class="ic">📚</span>
+      <span>국제 공개 성격 연구(<b>IPIP-NEO-120 · Big Five</b>, Johnson 2014 · Public Domain)와 5축 성향·7축 기질 모형을 바탕으로 한 <b>교육·코칭용 진단</b>입니다.</span>
+    </div>
+
+    <div class="card">
+      <div class="sec-kick"><i></i>STEP 1 · 누구세요?</div>
+      <h2 class="sec-title">결과에 표시할 이름을 알려 주세요</h2>
+      <p class="sec-sub">실명·연락처는 받지 않아요. 별명이나 번호만 적으면 충분해요.</p>
+      <div class="formgrid">
+        <div class="field">
+          <label for="nick">별명 또는 번호 <small>(필수)</small></label>
+          <input id="nick" type="text" maxlength="16" placeholder="예: 3번 서연, 하늘" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="field">
+          <label for="grp">소속 조 <small>(선택)</small></label>
+          <input id="grp" type="text" maxlength="12" placeholder="예: 1조" autocomplete="off">
+        </div>
+      </div>
+      <div class="share-row">
+        <div class="txt">
+          <b>강사 화면으로 결과 요약 보내기</b>
+          <small>별명(번호)·조·5축·7축 점수·캐릭터만 전송돼요. 끄면 내 폰에만 저장돼요.</small>
+        </div>
+        <label class="switch"><span class="sr">강사 공유 동의</span><input type="checkbox" id="shareChk" checked><i></i></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-kick"><i></i>STEP 2 · 현장 모드 선택</div>
+      <h2 class="sec-title">어느 쪽으로 검사할까요?</h2>
+      <p class="sec-sub">두 모드 모두 결과는 똑같이 <b>4탭 풀 리포트 + 통합 캐릭터</b>로 나와요.</p>
+      <div class="modes">
+        <button class="mode quick" id="modeQuick" type="button">
+          <span class="mo-badge">추천 · 현장용</span>
+          <span class="mo-emoji">⚡</span>
+          <h3>빠른 현장형</h3>
+          <span class="mo-meta">총 80문항 · 약 10~12분</span>
+          <p>성향 5축 40문항 + 기질·성격 7축 40문항. 현장에서 가볍게, 지금 바로 시작하기 좋아요.</p>
+          <span class="mo-go">이 모드로 시작 →</span>
+        </button>
+        <button class="mode deep" id="modeDeep" type="button">
+          <span class="mo-badge">정밀 · 심층</span>
+          <span class="mo-emoji">🔬</span>
+          <h3>심층 정밀형</h3>
+          <span class="mo-meta">총 180문항 · 약 15~20분</span>
+          <p>성향 5축 60문항 + <b>IPIP-NEO-120</b> 120문항. Big Five 5요인 × 30세부지표까지 펼쳐 볼 수 있어요.</p>
+          <span class="mo-go">이 모드로 시작 →</span>
+        </button>
+      </div>
+      <div class="resume hide" id="resumeBox">
+        <b id="resumeTitle">이어서 할 검사가 있어요</b>
+        <p id="resumeDesc"></p>
+        <div class="row">
+          <button class="btn primary small" id="resumeBtn" type="button">이어서 하기 →</button>
+          <button class="btn ghost small" id="discardBtn" type="button">처음부터 새로</button>
+        </div>
+      </div>
+      <div class="resume hide" id="lastBox" style="background:var(--sage-xl);border-color:#C9DDD5">
+        <b id="lastTitle">지난 결과가 있어요</b>
+        <p id="lastDesc"></p>
+        <div class="row"><button class="btn soft small" id="lastBtn" type="button">지난 결과 다시 보기 →</button></div>
+      </div>
+    </div>
+
+    <p class="foot"><b>HI lab · 에이치아이랩</b><br>이 진단은 자기 이해와 소통 연습을 돕는 교육용 도구이며, 의학적·임상적 진단이나 채용 선발 도구가 아닙니다.</p>
+  </section>
+
+  <!-- ============================== 검사 ============================== -->
+  <section id="scTest" class="screen hide">
+    <div class="testhead">
+      <div class="row">
+        <div>
+          <div class="pk" id="partKick">PART 1 · 성향</div>
+          <div class="pt" id="partTitle">나의 성향 5축</div>
+        </div>
+        <div class="pn" id="progText">0 / 80</div>
+      </div>
+      <div class="prog"><i id="progFill"></i></div>
+    </div>
+    <div class="legend">
+      <span>1 전혀 아니다</span><span>2 아니다</span><span>3 보통</span><span>4 그렇다</span><span>5 매우 그렇다</span>
+    </div>
+    <div id="qlist" class="qlist"></div>
+    <div class="pager">
+      <button class="btn ghost" id="btnPrev" type="button">← 이전</button>
+      <button class="btn primary" id="btnNext" type="button">다음 →</button>
+    </div>
+  </section>
+
+  <!-- ============================== 브릿지 ============================== -->
+  <section id="scBridge" class="screen hide">
+    <div class="card" style="margin-top:16px">
+      <div class="bridge-hero">
+        <div class="tick">✓</div>
+        <div class="k">PART 1 · 성향 검사 완료</div>
+        <h2>1단계 성향 완료!<br>잠시 기질로 넘어가요</h2>
+        <p>성향 결과를 먼저 살짝 보여드려요. 기질 검사까지 마치면 두 결과를 합친 <b>통합 캐릭터</b>가 열려요.</p>
+      </div>
+      <div class="codebig" id="bridgeCode"></div>
+      <div class="bridge-type" id="bridgeType"></div>
+      <div class="mini-axes" id="bridgeAxes"></div>
+      <button class="btn terra block" id="btnPart2" type="button" style="margin-top:20px">PART 2 기질 검사 시작 →</button>
+      <button class="btn ghost block small" id="btnBackP1" type="button" style="margin-top:8px">← 성향 답 다시 보기</button>
+      <p class="sec-sub" style="text-align:center;margin-top:12px">여기까지 적은 답은 이 기기에 자동 저장돼요.</p>
+    </div>
+  </section>
+
+  <!-- ============================== 계산 중 ============================== -->
+  <section id="scLoad" class="screen hide">
+    <div class="loading">
+      <div class="orb"></div>
+      <h2>두 결과를 합쳐 캐릭터를 찾고 있어요</h2>
+      <p>성향 5축 × 기질 7축 → 16종 캐릭터 매칭 중…</p>
+    </div>
+  </section>
+
+  <!-- ============================== 결과 ============================== -->
+  <section id="scResult" class="screen hide">
+    <div class="res-top">
+      <div class="res-who" id="resWho"></div>
+      <span class="substate" id="subState">—</span>
+    </div>
+    <div class="tabs" role="tablist" aria-label="결과 탭">
+      <button type="button" class="on" data-tab="1"><b>🧭</b>성향 5축</button>
+      <button type="button" data-tab="2"><b>🌿</b>기질·성격</button>
+      <button type="button" data-tab="3"><b>✨</b>통합 캐릭터</button>
+      <button type="button" data-tab="4"><b>💬</b>상황별 적용</button>
+    </div>
+    <div class="panel" id="panel1"></div>
+    <div class="panel hide" id="panel2"></div>
+    <div class="panel hide" id="panel3"></div>
+    <div class="panel hide" id="panel4"></div>
+    <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost small" id="btnRestart" type="button">↺ 새로 검사하기</button>
+      <button class="btn soft small" id="btnResend" type="button">📤 강사 화면으로 다시 보내기</button>
+    </div>
+    <p class="foot"><b>HI lab · 에이치아이랩</b><br>IPIP-NEO-120(Johnson, 2014 · Public Domain) · 5축 성향 · 7축 기질 모형 기반 교육·코칭용 진단</p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="row" id="mRow"></div>
+  </div>
+</div>
+
+<canvas id="cardCanvas" width="1080" height="1500" class="hide" aria-hidden="true"></canvas>
+
+<script src="data-ipip.js"></script>
+<script src="data-traits.js"></script>
+<script src="data-temperament.js"></script>
+<script src="data-characters.js"></script>
+<script src="data-situations-care.js"></script>
+<script src="data-situations-work.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
