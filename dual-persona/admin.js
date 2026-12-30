@@ -516,7 +516,11 @@
       var d = new Date();
       var prefix = pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-';
       var letter = 'A';
-      for (var i = 0; i < 26; i++) { var cand = prefix + String.fromCharCode(65 + i); if (keys.indexOf(cand) < 0) { letter = String.fromCharCode(65 + i); break; } }
+      for (var i = 0; i < 26; i++) {
+        var cand = prefix + String.fromCharCode(65 + i);
+        if (cand === S.session) continue;
+        if (keys.indexOf(cand) < 0) { letter = String.fromCharCode(65 + i); break; }
+      }
       var next = prefix + letter;
       ask('새 세션을 열까요?', '새 세션 코드: <b>' + esc(next) + '</b><br>지금 세션(<b>' + esc(S.session) + '</b>)의 응답은 그대로 남고, 화면만 새 세션으로 바뀝니다.', '새 세션 열기', function () {
         S.session = next; saveSession(); $('sessionCode').value = next; S.rows = {}; S.teams = null; S.teamsShown = false; $('teamsOut').innerHTML = ''; $('teamsEmpty').classList.remove('hide'); $('teamMeta').textContent = '';
